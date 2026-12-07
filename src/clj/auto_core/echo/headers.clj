@@ -11,19 +11,22 @@
 ;; ********************************************************************************
 (defn- current-left-margin
   "Returns the string of the margin to add."
-  []
-  (->> (-> @build-echo-base/echo-param
-           (get :section 0)
-           (repeat \space))
-       (apply str)))
+  ([] (current-left-margin 0))
+  ([delta]
+   (->> (-> @build-echo-base/echo-param
+            (get :section 0)
+            (+ delta)
+            (repeat \space))
+        (apply str))))
 
 ;; Standardized echoing functions
-(defn- pure-printing [texts] (apply println (conj texts (current-left-margin))))
+(defn- pure-printing [texts] (apply println (conj texts (current-left-margin 2))))
 
 (defn header-printing
   "Print `texts` with the header prefix called `prefix`."
   [prefix texts]
-  (apply println (apply str (butlast (current-left-margin))) prefix texts))
+  (print (apply str (butlast (current-left-margin))))
+  (apply println prefix texts))
 
 ;; ********************************************************************************
 ;; Overridden echoing functions
@@ -64,14 +67,14 @@
   (swap! build-echo-base/echo-param assoc :section 1)
   (print build-text/font-red)
   (header-printing "!" texts)
-  (print build-text/font-default)
   (print build-text/font-default))
 
 (defn h1-valid
   [& texts]
   (swap! build-echo-base/echo-param assoc :section 1)
   (print build-text/font-green)
-  (header-printing ">" texts))
+  (header-printing ">" texts)
+  (print build-text/font-default))
 
 (defn h2
   [& texts]
