@@ -27,4 +27,4 @@ If every tool, when ordered, or even of its own accord, could do the work that b
 * LICENCE
 See license information in [[LICENSE.md][Attribution-NonCommercial 4.0 International]]
 
-Copyright © 2020-2024 Hephaistox
+Copyright © 2020-2026 Hephaistox
