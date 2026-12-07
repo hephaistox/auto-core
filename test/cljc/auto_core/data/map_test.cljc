@@ -183,3 +183,14 @@
                                          2 :c})
                                   32)))
     (is (nil? (sut/get-key-or-before (into (sorted-map) {}) 32)))))
+
+(deftest get-key-or-after-test
+  (testing "Returns the key if it exists, the first one after it otherwise"
+    (is (= 1 (sut/get-key-or-after (sorted-map 1 :a 5 :b 9 :c) 0)))
+    (is (= 1 (sut/get-key-or-after (sorted-map 1 :a 5 :b 9 :c) 1)))
+    (is (= 5 (sut/get-key-or-after (sorted-map 1 :a 5 :b 9 :c) 4)))
+    (is (= 5 (sut/get-key-or-after (sorted-map 1 :a 5 :b 9 :c) 1.3)))
+    (is (= 9 (sut/get-key-or-after (sorted-map 1 :a 5 :b 9 :c) 9))))
+  (testing "Returns nil when no key is after"
+    (is (nil? (sut/get-key-or-after (sorted-map 1 :a 5 :b 9 :c) 10)))
+    (is (nil? (sut/get-key-or-after (sorted-map) 32)))))

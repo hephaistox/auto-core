@@ -20,3 +20,16 @@
                           [:foo {:default "bar"}
                            :string]]
                          {}))))
+
+(deftest validate-data-humanize-test
+  (testing "Valid data returns nil"
+    (is (nil? (sut/validate-data-humanize [:tuple :string :int] ["hey" 12]))))
+  (testing "Invalid data returns the error"
+    (is (some? (:error (sut/validate-data-humanize [:tuple :string :int] [12 12])))))
+  (testing "Schemas of the registry, e.g. malli.util ones, are explained too"
+    (is (= [:b]
+           (-> (sut/validate-data-humanize [:merge [:map [:a :int]] [:map [:b :int]]]
+                                           {:a 1
+                                            :b "x"})
+               :error
+               keys)))))

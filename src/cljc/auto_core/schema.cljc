@@ -38,7 +38,7 @@
   (when-not (-> schema
                 (malli/schema {:registry registry})
                 (validate-data data))
-    {:error (-> (malli/explain schema data)
+    {:error (-> (malli/explain schema data {:registry registry})
                 malli-error/with-spell-checking
                 malli-error/humanize)
      :schema schema
