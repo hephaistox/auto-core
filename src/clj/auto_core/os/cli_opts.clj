@@ -20,8 +20,8 @@
   "Returns the string for the summary of the task."
   [{:keys [summary]
     :as _parsed-cli-opts}
-   current-task-name]
-  (normalln "Usage: bb" current-task-name "[options]")
+   current-task]
+  (normalln "Usage: bb" (:name current-task) "[options]")
   (normalln)
   (normalln "Options:")
   (normalln summary))
@@ -30,42 +30,44 @@
   "Returns the string for the summary of the task."
   [{:keys [summary]
     :as _parsed-cli-opts}
-   current-task-name
+   current-task
    argument-name
    argument-desc]
-  (normalln "Usage: bb" current-task-name "[options]" argument-name)
+  (normalln "Usage: bb" (:name current-task) "[options]" argument-name)
   (normalln)
   (normalln argument-name "should be" argument-desc)
   (normalln "Options:")
   (normalln summary))
 
 (defn- print-error-message
-  [cli-opts current-task-name]
+  [cli-opts current-task]
   (when-let [errors (:errors cli-opts)]
     (errorln (str/join \newline errors))
-    (print-usage-msg cli-opts current-task-name)
-    build-exit-codes/command-not-found))
+    (print-usage-msg cli-opts current-task)
+    build-exit-codes/misuse))
 
 (defn- print-verbose
   [cli-opts]
-  (when (get-in cli-opts [:options :verbose])
+  (when (and (number? (get-in cli-opts [:options :verbose]))
+             (<= 2 (get-in cli-opts [:options :verbose])))
     (normalln "Options are:")
     (normalln (pr-str cli-opts))
     nil))
 
 (defn print-help-message
-  [cli-opts current-task-name]
-  (print-usage-msg cli-opts current-task-name)
+  "Prints the usage of the task. Returns the exit code 0."
+  [cli-opts current-task]
+  (print-usage-msg cli-opts current-task)
   build-exit-codes/ok)
 
 (defn- print-help
-  [cli-opts current-task-name]
-  (when (get-in cli-opts [:options :help]) (print-help-message cli-opts current-task-name)))
+  [cli-opts current-task]
+  (when (get-in cli-opts [:options :help]) (print-help-message cli-opts current-task)))
 
 (defn- print-help-with-args
-  [cli-opts current-task-name argument-name argument-desc]
+  [cli-opts current-task argument-name argument-desc]
   (when (get-in cli-opts [:options :help])
-    (print-usage-msg-with-args cli-opts current-task-name argument-name argument-desc)
+    (print-usage-msg-with-args cli-opts current-task argument-name argument-desc)
     build-exit-codes/ok))
 
 (defn- print-no-args-required
@@ -79,9 +81,17 @@
 ;; ********************************************************************************
 
 ;; Definitions
+(defn current-task
+  "The running babashka task, as `babashka.tasks/current-task` returns it, or `{:name \"<task>\"}` outside a bb task
+  (e.g. in a JVM REPL). Lets a task parse its options without asking its caller for the current task."
+  []
+  (or (try ((requiring-resolve 'babashka.tasks/current-task)) (catch Exception _ nil))
+      {:name "<task>"}))
+
 (def help-options [["-h" "--help" "Print usage."]])
 
-(def verbose-options [["-v" "--verbose" "Verbose"]])
+(def verbose-options
+  [["-v" "--verbose" "Verbose" :update-fn (fn [val] (if (nil? val) 1 (inc val)))]])
 
 (defn str-to-kw
   "Turn a string starting with : and turn it into an actual keyword. Returns `nil` otherwise"
@@ -100,14 +110,27 @@
   ([cli-options] (tools-cli/parse-opts *command-line-args* cli-options))
   ([cli-args cli-options] (tools-cli/parse-opts cli-args cli-options)))
 
+(declare parse-argument-list)
+
+(defn parse-list-task-args
+  "Parses the options and arguments of a task taking a list of arguments (e.g. test aliases): `arg-list` are the
+  arguments the task proposes, `defined-args` those the project defines."
+  [arg-list defined-args]
+  (-> (concat help-options verbose-options)
+      parse-cli-args
+      (parse-argument-list arg-list defined-args)))
+
 (defn- replace-all
   [{:keys [arguments]
     :as cli-opts}
    arg-list]
   (cond-> cli-opts
-    (contains? (set arguments) "all") (assoc :arguments arg-list)))
+    (contains? (set arguments) "all") (assoc :arguments arg-list)
+    (empty? arguments) (assoc :arguments arg-list)))
 
 (defn parse-argument-list
+  "Adds to `parsed-cli-opts` the arguments the task can take: `:valid-args` are those asked, proposed by the task
+  (`arg-list`) and defined by the project (`defined-args`); `all` or no argument asks for all of them."
   [parsed-cli-opts arg-list defined-args]
   (let [parsed-cli-opts (replace-all parsed-cli-opts arg-list)
         defined-args (set defined-args)
@@ -130,14 +153,13 @@
 
   Returns `nil` if ok or an exit code if an error occured."
   [cli-opts current-task]
-  (let [current-task-name (:name current-task)]
-    (or (print-verbose cli-opts)
-        (print-help cli-opts current-task-name)
-        (print-error-message cli-opts current-task-name)
-        (print-no-args-required cli-opts))))
+  (or (print-verbose cli-opts)
+      (print-help cli-opts current-task)
+      (print-error-message cli-opts current-task)
+      (print-no-args-required cli-opts)))
 
 (defn- print-arg-in-list
-  [cli-opts current-task-name argument-name argument-desc]
+  [cli-opts current-task argument-name argument-desc]
   (let [{:keys [valid-args not-arg-list not-defined-arg-list]} cli-opts]
     (when (empty? valid-args) (errorln "A valid argument is mandatory"))
     (when-not (empty? not-defined-arg-list)
@@ -147,8 +169,8 @@
       (normalln "Warning: these arguments are skipped as they are not part of the list: "
                 (str/join ", " not-arg-list)))
     (when (empty? valid-args)
-      (print-usage-msg-with-args cli-opts current-task-name argument-name argument-desc)
-      build-exit-codes/invalid-argument)))
+      (print-usage-msg-with-args cli-opts current-task argument-name argument-desc)
+      build-exit-codes/misuse)))
 
 (defn enter-args-in-a-list
   "As enter, but with arguments that should be in  `arg-list`.
@@ -157,12 +179,11 @@
 
   Returns `nil` if ok or an exit code if an error occured."
   [cli-opts current-task argument-name arg-list]
-  (let [argument-desc (apply str (concat ["["] (str/join "|" arg-list) ["]"]))
-        current-task-name (:name current-task)]
+  (let [argument-desc (apply str (concat ["["] (str/join "|" arg-list) ["]"]))]
     (or (print-verbose cli-opts)
-        (print-help-with-args cli-opts current-task-name argument-name argument-desc)
-        (print-error-message cli-opts current-task-name)
-        (print-arg-in-list cli-opts current-task-name argument-name argument-desc))))
+        (print-help-with-args cli-opts current-task argument-name argument-desc)
+        (print-error-message cli-opts current-task)
+        (print-arg-in-list cli-opts current-task argument-name argument-desc))))
 
 (comment
  ;; For an example:

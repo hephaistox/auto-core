@@ -3,7 +3,8 @@
   (:require
    [auto-core.os.edn-utils.impl.reader]
    [auto-core.os.file      :as build-file]
-   [auto-core.os.formatter :as build-formatter]))
+   [auto-core.os.formatter :as build-formatter]
+   [clojure.string         :as str]))
 
 (defn read-edn
   "Read `edn-filename` and returns a map with:
@@ -21,20 +22,32 @@
   (auto-core.os.edn-utils.impl.reader/read-edn printers edn-filename))
 
 (defn write-edn
-  "Spit the `content` in the edn file called `edn-filename`.
+  "Writes `content` in the edn file `edn-filepath`, then formats it with zprint.
 
   Params:
   * `edn-filepath` Filepath
-  * `content` What is spitted
-  Return nil if successful else map with :exception"
+  * `printers` Printers telling the file is updated, or why it could not be written
+  * `content` What is written: a string, or data printed as edn, without namespaced map syntax. The file ends
+  with a newline.
+
+  Returns a map with:
+  * `:edn-filepath` as given as a parameter
+  * `:status` `:success`, or the status of the failing writing or formatting
+  * `:filedesc` the writing, as returned by `auto-core.os.file/write-file` (with `:exception` when it fails)
+  * `:formatting` the formatting, as returned by `auto-core.os.formatter/format-file`, when the file is written"
   [edn-filepath printers content]
-  (let [filedesc (build-file/write-file edn-filepath printers content)
+  (let [text
+        (if (string? content) content (binding [*print-namespace-maps* false] (pr-str content)))
+        filedesc (build-file/write-file edn-filepath
+                                        printers
+                                        (cond-> text
+                                          (not (str/ends-with? text "\n")) (str "\n")))
         {:keys [status]} filedesc]
     (merge {:edn-filepath edn-filepath
             :status status
             :filedesc filedesc}
            (when (= :success status)
-             (let [formatting-res (build-formatter/format-file printers edn-filepath)
+             (let [formatting-res (build-formatter/format-file printers "." edn-filepath)
                    {formatting-status :status} formatting-res]
                {:status formatting-status
                 :formatting formatting-res

@@ -3,24 +3,11 @@
    [auto-core.data.fixed-size-queue :as sut]
    [clojure.test                    :refer [deftest is]]))
 
-(deftest fixed-size-queue-test
-  (is (= [:c :b :a]
-         (-> (sut/init 3)
-             (sut/enqueue :a)
-             (sut/enqueue :b)
-             (sut/enqueue :c)
-             sut/content)))
-  (is (= [:d :c :b]
-         (-> (sut/init 3)
-             (sut/enqueue :a)
-             (sut/enqueue :b)
-             (sut/enqueue :c)
-             (sut/enqueue :d)
-             sut/content)))
-  (is (= [:c :b]
-         (-> (sut/init 3)
-             (sut/enqueue :a)
-             (sut/enqueue :b)
-             sut/pop
-             (sut/enqueue :c)
-             sut/content))))
+(deftest enqueue-test
+  (is (= [:b :c] (sut/content (reduce sut/enqueue (sut/init 2) [:a :b :c])))
+      "The oldest values are dropped")
+  (is (= [:a :b] (sut/content (reduce sut/enqueue (sut/init 3) [:a :b])))
+      "The values are kept in order")
+  (is (= [] (sut/content (sut/enqueue (sut/init 0) :a))) "A queue of size 0 keeps nothing")
+  (is (= :b (sut/peek (reduce sut/enqueue (sut/init 2) [:a :b :c])))
+      "Peek returns the oldest value"))

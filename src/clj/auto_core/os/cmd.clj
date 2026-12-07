@@ -9,12 +9,24 @@
   (:refer-clojure :exclude [delay])
   (:require
    [auto-core.data.fixed-size-queue :as build-fix-size-queue]
+   [auto-core.os.exit-codes         :as build-exit-codes]
    [auto-core.os.filename           :as build-filename]
    [babashka.process                :as p]
    [clojure.java.io                 :as io]
    [clojure.string                  :as str]))
 
-(defn parameterize "Turns `cmd` to a cmd parameter" [cmd] (str "'\"" cmd "\"'"))
+(defn parameterize
+  "Turns `cmd` to an edn string parameter of a clojure command, e.g. `:version '\"1.0\"'`."
+  [cmd]
+  (str "'\"" cmd "\"'"))
+
+(defn quote-arg
+  "Quotes `s` so the command tokenizer passes it as one argument, unchanged, even with spaces, apostrophes or double
+  quotes (e.g. a commit message). The tokenizer takes all between single quotes literally, and reads `\\\"` as a
+  double quote between double quotes: a backslash followed by a double quote, or ending `s`, is not supported
+  when `s` holds an apostrophe."
+  [s]
+  (if (str/includes? s "'") (str "\"" (str/replace s "\"" "\\\"") "\"") (str "'" s "'")))
 
 (defn when-success?
   "Returns `printers` if `res` is successful, `nil` otherwise"
@@ -117,12 +129,12 @@
                                             :err nil
                                             :dir adir}
                                            cmd-str)]
-                    (future (watch-proc-stream out-lines bb-proc :out on-out delay)
-                            (when on-end (on-end)))
-                    (future (watch-proc-stream err-lines bb-proc :err on-err delay))
                     {:bb-proc bb-proc
                      :out-stream out-lines
-                     :err-stream err-lines})
+                     :err-stream err-lines
+                     :readers [(future (watch-proc-stream out-lines bb-proc :out on-out delay)
+                                       (when on-end (on-end)))
+                               (future (watch-proc-stream err-lines bb-proc :err on-err delay))]})
                   (catch Exception exception
                     (when cant-start (cant-start cmd))
                     {:exception exception
@@ -141,13 +153,17 @@
   Otherwise, the process is executed, if it is failing:
      * functions `out-print-ln` and `on-err` are called with `(on-out line)`. That functions could be `nil`.
 
-  Returns the `process` with `out-stream` and `err-stream` turned into vector of strings."
-  [{:keys [bb-proc cmd out-stream err-stream status]
+  Returns the `process` with `out-stream` and `err-stream` turned into vector of strings, once all the lines of
+  the process are read."
+  [{:keys [bb-proc cmd out-stream err-stream status readers]
     :as process}
    on-out
    on-err]
   (if (and (= :wip status) bb-proc)
-    (let [process (update process :bb-proc deref)
+    (let [process (-> process
+                      (update :bb-proc deref)
+                      (dissoc :readers))
+          _ (run! deref readers)
           exit (get-in process [:bb-proc :exit])
           status (if (= 0 exit) :success :fail)]
       (when (and on-err (not= :success status))
@@ -175,10 +191,11 @@
   [{:keys [bb-proc cmd-str]
     :as process}
    on-out]
-  (when (and still-running? process bb-proc)
-    (p/destroy-tree bb-proc)
-    (when (fn? on-out) (on-out "process `" cmd-str "is killed"))
-    (assoc process :killed? true :success? false)))
+  (if (still-running? process)
+    (do (p/destroy-tree bb-proc)
+        (when (fn? on-out) (on-out (str "process `" cmd-str "` is killed")))
+        (assoc process :killed? true :success? false))
+    process))
 
 (defn exec-cmd
   "Returns the string of the execution of a command `cmd`"
@@ -213,24 +230,144 @@
 
   This command is non blocking"
   [cmd dir on-out on-err on-end delay]
-  (create-process cmd dir on-out on-err on-end delay #(on-err "Cant' start" %) 0 0))
+  (create-process cmd dir on-out on-err on-end delay #(on-err "Cant' start" % "in dir" dir) 0 0))
 
 (defn printing
   "Print the whole command execution on the terminal. Is blocking until the end."
   [cmd dir on-out on-err delay]
-  (when on-out (on-out "Execute" cmd))
-  (-> (create-process cmd dir on-out on-err nil delay #(on-err "Cant' start" %) 0 0)
+  (-> (create-process cmd dir on-out on-err nil delay #(on-err "Cant' start" % "in dir" dir) 0 0)
       (wait-for nil nil)))
 
 (defn print-on-error
   "Does not print on the terminal, except if an error occur."
   [cmd dir on-out on-err delay max-out-lines max-err-lines]
-  (->
-    (create-process cmd dir nil nil nil delay #(on-err "Cant' start" %) max-out-lines max-err-lines)
-    (wait-for on-out on-err)))
+  (-> (create-process cmd
+                      dir
+                      nil
+                      nil
+                      nil
+                      delay
+                      #(on-err "Cant' start" % "in dir" dir)
+                      max-out-lines
+                      max-err-lines)
+      (wait-for on-out on-err)))
 
 (defn print-verbosely
+  "Prints the whole execution of `cmd` when `verbose`, only its errors otherwise."
   [verbose cmd dir on-out on-err delay max-out-lines max-err-lines]
   (if verbose
     (printing cmd dir on-out on-err delay)
     (print-on-error cmd dir on-out on-err delay max-out-lines max-err-lines)))
+
+(defn execute-whateverstatus
+  "Executes `cmd` in `app-dir` whatever `previous-res` status, printing `subtitle-msg`, the command output only on
+  error unless `verbose`, and `error-msg` on failure. Returns `previous-res` with the process under `concept-kw`;
+  its `:status` stays the one of `previous-res` when it has failed, otherwise it is `:success` or `:cmd-failed`."
+  [previous-res
+   {:keys [normalln errorln subtitle]
+    :as _printers}
+   app-dir
+   verbose
+   cmd
+   subtitle-msg
+   error-msg
+   concept-kw]
+  (when (fn? subtitle) (subtitle subtitle-msg))
+  (when verbose (normalln "Execute" cmd))
+  (let [res (if verbose
+              (printing cmd app-dir normalln errorln 10)
+              (print-on-error cmd app-dir normalln errorln 10 100 100))
+        {:keys [status]} res
+        previous-status (:status previous-res)]
+    (merge previous-res
+           {:status status
+            concept-kw res}
+           (when-not (= status :success) (errorln error-msg) {:status :cmd-failed})
+           (when (and previous-status (not= :success previous-status)) {:status previous-status}))))
+
+(defn analyze-res
+  "Executes `cmd` in `app-dir`, then analyzes its result with `stream-to-res-fn`, which returns a map with its own
+  `:status` and any data. Returns `previous-res` with the merged result under `concept-kw`."
+  [previous-res
+   {:keys [normalln errorln subtitle]
+    :as _printers}
+   app-dir
+   verbose
+   cmd
+   subtitle-msg
+   error-msg
+   concept-kw
+   stream-to-res-fn]
+  (when (fn? subtitle) (subtitle subtitle-msg))
+  (when verbose (normalln "Execute" cmd))
+  (let [res (as-string cmd app-dir 100 100)
+        {:keys [status]} res
+        _
+        (when (and (number? verbose) (<= 3 verbose)) (normalln "Command result is") (normalln res))
+        updated-res
+        (if (and (= status :success) (fn? stream-to-res-fn)) (stream-to-res-fn res) res)]
+    (merge
+     previous-res
+     {:status status
+      concept-kw (merge res updated-res)}
+     (when-not (= (:status updated-res) :success) (errorln error-msg) {:status :cmd-failed}))))
+
+(defn analyze-if-success
+  "As `analyze-res` when `previous-res` is successful; otherwise prints that the step is skipped."
+  [{previous-status :status
+    :as previous-res}
+   {:keys [subtitle]
+    :as printers}
+   app-dir
+   verbose
+   cmd
+   subtitle-msg
+   error-msg
+   concept-kw
+   stream-to-res-fn]
+  (if (= :success previous-status)
+    (analyze-res previous-res
+                 printers
+                 app-dir
+                 verbose
+                 cmd
+                 subtitle-msg
+                 error-msg
+                 concept-kw
+                 stream-to-res-fn)
+    (do (subtitle "Skip:" subtitle-msg) (assoc previous-res concept-kw :skipped))))
+
+(defn execute-if-success
+  "As `execute-whateverstatus` when `previous-res` is successful; otherwise prints that the step is skipped and
+  marks `concept-kw` as `:skipped`."
+  [{previous-status :status
+    :as previous-res}
+   {:keys [subtitle]
+    :as printers}
+   app-dir
+   verbose
+   cmd
+   subtitle-msg
+   error-msg
+   concept-kw]
+  (if (and (some? cmd) (= :success previous-status))
+    (execute-whateverstatus previous-res
+                            printers
+                            app-dir
+                            verbose
+                            cmd
+                            subtitle-msg
+                            error-msg
+                            concept-kw)
+    (do (subtitle "Skip:" subtitle-msg) (assoc previous-res concept-kw :skipped))))
+
+(defn status-to-exit-code
+  "Prints whether the task titled `message` succeeded or failed, and returns the matching exit code (0 or 1)."
+  [{:keys [status]
+    :as _previous-res}
+   {:keys [title-valid title-error]
+    :as _printers}
+   message]
+  (if (= :success status)
+    (do (title-valid message "is successful") build-exit-codes/ok)
+    (do (title-error message "has failed") build-exit-codes/general-errors)))
