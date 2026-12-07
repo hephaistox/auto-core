@@ -3,4 +3,7 @@
   (:require
    [org.httpkit.client :as http]))
 
-(defn http-get ([url] (get url nil)) ([url opts] (http/get url opts)))
+(defn http-get
+  "Sends a GET request to `url`, with http-kit `opts`. Returns a promise of the response."
+  ([url] (http-get url nil))
+  ([url opts] (http/get url opts)))
