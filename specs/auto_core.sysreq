@@ -347,7 +347,7 @@ requirements "Textes portables" scoped-to Textes {
 
   REQ-TXT-001 "Format identique" : ubiquitous
     source "AC-010-01"
-    :: "Déduite pour la liste des directives : le format de Clojure et celui de goog.string ne partagent que celles-ci"
+    :: "Le format de Clojure et celui de goog.string ne partagent que ces directives"
     "auto-core doit produire le même texte en Clojure et en ClojureScript pour un même format et les mêmes arguments,
      avec les directives %s, %d et %%."
     priority should
