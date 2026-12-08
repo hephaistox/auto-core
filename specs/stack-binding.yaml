@@ -1,0 +1,110 @@
+# Liaison technique de auto_core.arch : bibliothèques et outils effectivement utilisés, avec les versions du dépôt
+# (deps.edn, package.json, bb.edn, .github/workflows).
+stack: clojure
+
+conventions:
+  rootNamespace: auto-core
+  build: deps-edn
+  sources:
+    portable: src/cljc            # NoyauPortable : cljc, adaptateurs clj et cljs
+    jvm: src/clj                  # OutilsSysteme et adaptateurs JVM
+  namespaces:                     # composant de l'architecture → espaces de noms
+    Journal: auto-core.log, auto-core.log.strategy, auto-core.log.static-ns-level, auto-core.log.registry, auto-core.log.log-levels, auto-core.log.mask
+    JournalServeur: auto-core.log.be-log, auto-core.log.be-registry, auto-core.log.log4j2, auto-core.log.terminal
+    JournalNavigateur: auto-core.log.fe-log, auto-core.log.fe-registry, auto-core.log.print
+    LectureDeLEnvironnement: auto-core.env, auto-core.java-properties
+    Validation: auto-core.schema
+    Identifiants: auto-core.uuid
+    Donnees: auto-core.data.map, auto-core.data.sequence, auto-core.data.priority-map, auto-core.data.fixed-size-queue
+    TextesPortables: auto-core.string, auto-core.string.format, auto-core.string.regexp
+    Traducteur: auto-core.i18n.language, auto-core.i18n.translator, auto-core.i18n.translator.tempura, auto-core.i18n.missing-translation-report
+    LigneDeCommande: auto-core.os.cli-opts
+    Commandes: auto-core.os.cmd
+    Echo: auto-core.echo, auto-core.echo.base, auto-core.echo.headers, auto-core.os.colorized-text
+    Fichiers: auto-core.os.file, auto-core.os.filename
+    Edn: auto-core.os.edn-utils, auto-core.os.edn-utils.impl.reader
+    Formateur: auto-core.os.formatter
+    Sortie: auto-core.os.exit-codes, auto-core.os.exiting
+  distribution:
+    consommation: "git :git/sha dans le deps.edn de chaque projet (com.github.hephaistox/auto-core)"
+    licence: "CC BY-NC 4.0 (LICENSE.md)"
+
+types:
+  string: string
+  int: long
+  double: double
+  boolean: boolean
+  list<T>: vector
+  set<T>: set
+  map<K,V>: map
+  struct: map                     # décrite par un schéma malli quand elle est validée
+  enum: keyword
+  NomDEnvironnement: keyword
+  interface: fonctions publiques ou macros d'un espace de noms
+
+protocols:
+  "Appel de fonction":                   { client: fonction-clojure, endpoint: fonction-clojure, codec: aucun }
+  "Appel de fonction, à la compilation": { client: macro, endpoint: fonction-clojure, codec: aucun }
+  "Expansion de macro clj":              { client: macro-clojure, endpoint: "code clj généré", codec: aucun }
+  "Expansion de macro cljs":             { client: "macro exécutée sur la JVM", endpoint: "code cljs généré", codec: aucun }
+  "tools.logging":                       { client: org.clojure/tools.logging, endpoint: log4j2, codec: aucun }
+  "Appel JavaScript":                    { client: clojurescript, endpoint: "console du navigateur ou de Node.js", codec: aucun }
+  "Ligne de commande":                   { client: terminal, endpoint: "fonction -main", codec: arguments-de-ligne-de-commande }
+  "Processus":                           { client: babashka.process, endpoint: outil-en-ligne-de-commande, codec: lignes-de-texte }
+
+# Composant → bibliothèque (deps.edn, :deps)
+libraries:
+  langage:          { lib: org.clojure/clojure, version: "fournie par la CLI 1.12.8.1686" }
+  journalJvm:       { lib: org.clojure/tools.logging, version: "1.3.2" }                         # JournalServeur
+  log4j2:           { lib: org.apache.logging.log4j/log4j-core, version: "2.26.1", avec: "log4j-api, log4j-slf4j2-impl 2.26.1" }
+  schemas:          { lib: metosin/malli, version: "0.20.4" }                                    # Validation
+  uuid:             { lib: danlentz/clj-uuid, version: "0.2.5" }                                 # Identifiants, clj
+  uuidChronologique: { lib: com.yetanalytics/colossal-squuid, version: "0.1.5", exclusions: "org.clojure/clojurescript" }
+  traduction:       { lib: com.taoensso/tempura, version: "1.5.4" }                              # Traducteur
+  lignesDeCommande: { lib: org.clojure/tools.cli, version: "1.4.256" }                           # LigneDeCommande
+  fichiers:         { lib: babashka/fs, version: "0.5.34" }                                      # Fichiers
+  processus:        { lib: babashka/process, version: "0.6.26" }                                 # Commandes
+
+# Bibliothèques des alias (développement, tests, CI)
+outillage:
+  clojurescript:    { lib: thheller/shadow-cljs, version: "3.5.15", portee: "alias :cljs-deps ; npm shadow-cljs ^3.5.15" }
+  sourceMaps:       { lib: source-map-support, version: "^0.5.21", portee: "npm, tests sous Node.js" }
+  testsGeneratifs:  { lib: org.clojure/test.check, version: "1.1.3", portee: "alias :test-clj, :cljs-deps" }
+  lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git 3f288f1f16d167723ad87cc35b1dfee3c1681e10", portee: "alias :clj-test-runner" }
+  benchmark:        { lib: criterium/criterium, version: "0.4.6", portee: "alias :bench" }
+  documentation:    { lib: codox/codox, version: "0.10.8", portee: "alias :codox" }
+  miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
+  outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé dans bb.edn sur son dernier commit" }
+
+# Outils (versions fixées en CI dans commit_validation.yml)
+outils:
+  java:       { version: "21 (Temurin)" }
+  clojureCli: { version: "1.12.8.1686" }
+  babashka:   { version: "1.13.230" }
+  cljKondo:   { version: "2026.12.01" }
+  zprint:     { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet" }
+  nodejs:     { version: "celle du runner Ubuntu" }
+  osvDev:     { version: "API publique https://api.osv.dev/v1, sans jeton" }
+
+# Chaîne de validation (« Commit validation », à chaque push), dans l'ordre
+chaineCI:
+  - { etape: epinglage,      outil: "bb auto-build-pin",                      bloque: oui }
+  - { etape: lint,           outil: "bb lint -v",                             bloque: oui }
+  - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-003" }
+  - { etape: tests,          outil: "bb gha (tests clj, puis cljs sous Node.js)", bloque: oui, exigences: "REQ-NFR-007" }
+  - { etape: vulnerabilites, outil: "bb vulns (OSV.dev)",                     bloque: oui, exigences: "REQ-NFR-010" }
+  - { etape: benchmark,      outil: "clojure -M:bench check",                 bloque: oui, exigences: "REQ-DON-013" }
+  - { etape: informations,   outil: "bb heph-info",                           bloque: non }
+
+# Workflows périodiques
+periodiques:
+  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, antq)", fusion: "automatique si la validation réussit" }
+  benchmark:   { workflow: benchmark.yml, cadence: "mensuelle", outil: "clojure -M:bench update", fusion: "automatique si la validation réussit", exigences: "REQ-DON-013" }
+
+actionsGitHub:
+  checkout:   { action: actions/checkout, version: "v7" }
+  java:       { action: actions/setup-java, version: "v6" }
+  clojure:    { action: DeLaGuardo/setup-clojure, version: "v13.7.0 (6d46099eae24853c33c0482f2bb54edf4f1a4c74)" }
+  cache:      { action: actions/cache, version: "v6" }
+  statutGit:  { action: CatChen/check-git-status-action, version: "v1.4.4 (145c6862ec36429d009388546d022b5ae4d0ebae)" }
+  pullRequest: { action: peter-evans/create-pull-request, version: "v8" }
