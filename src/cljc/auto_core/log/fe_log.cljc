@@ -34,20 +34,20 @@
     `((apply juxt ~log-fns) ~ns ~level ~@message)))
 
 (defmacro log-exception
+  "Logs `exception`, after `additional-message` when it is given, in one log."
   [logger-id level exception & additional-message]
-  (when additional-message `(log ~logger-id ~level ~@additional-message))
   (warn-unknown-loggers logger-id)
   (let [ns (str *ns*)
         log-fns `(auto-core.log.fe-log/logger-ids-to-logger-fns ~logger-id)]
-    `((apply juxt ~log-fns) ~ns ~level ~exception)))
+    `((apply juxt ~log-fns) ~ns ~level ~@additional-message ~exception)))
 
 (defmacro log-data
+  "Logs `data`, after `additional-message` when it is given, in one log."
   [logger-id level data & additional-message]
-  (when additional-message `(log ~logger-id ~level ~@additional-message))
   (warn-unknown-loggers logger-id)
   (let [ns (str *ns*)
         log-fns `(auto-core.log.fe-log/logger-ids-to-logger-fns ~logger-id)]
-    `((apply juxt ~log-fns) ~ns ~level ~data)))
+    `((apply juxt ~log-fns) ~ns ~level ~@additional-message ~data)))
 
 (defmacro log-format
   [logger-id level fmt & data]

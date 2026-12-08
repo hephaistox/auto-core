@@ -47,3 +47,10 @@
       "A logger without implementation is discarded, the others still log")
   (is (= "" (with-out-str (sut/log [:unknown/logger] :info "foo")))
       "With no known logger, the log does nothing"))
+
+(deftest additional-message-test
+  (is (= "Why {:a 1}"
+         (with-out-str (sut/log-data [:auto-core.log.registry/print] :info {:a 1} "Why")))
+      "The message given with data is written with them")
+  (is (= "{:a 1}" (with-out-str (sut/log-data [:auto-core.log.registry/print] :info {:a 1})))
+      "Without message, only the data are written"))
