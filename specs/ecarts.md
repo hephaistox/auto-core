@@ -1,8 +1,8 @@
 # auto-core — Écarts
 
-Écarts relevés entre le code et les exigences de `auto_core.sysreq`, à corriger avant R1.
+Écarts relevés entre le code et les exigences de `auto_core.sysreq`, tous corrigés avant R1.
 
-Chaque écart décrit l'existant et sa source ; chaque écart restant a son issue.
+Chaque écart décrit l'existant relevé, sa source et sa correction.
 
 ## Anomalies
 
