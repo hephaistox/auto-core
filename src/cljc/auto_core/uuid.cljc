@@ -11,7 +11,8 @@
   (com.yetanalytics.squuid/generate-squuid))
 
 (defn unguessable
-  "Generate a `uuid`, when the uuid should not be guessed"
+  "Generate a `uuid`, when the uuid should not be guessed: drawn from a cryptographic generator, `SecureRandom` on the
+  JVM, `crypto.randomUUID` in the browser and Node.js."
   []
   #?(:clj (uuid/v4)
-     :cljs (random-uuid)))
+     :cljs (uuid (.randomUUID js/globalThis.crypto))))
