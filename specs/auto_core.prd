@@ -2,7 +2,6 @@
 // Ce qui est proposé pour la relecture porte la mention « proposé ».
 // Les fonctionnalités décrivent l'existant : leur statut est delivered, sauf celles marquées proposed.
 
-
 product "auto-core" {
 
   vision "auto-core rassemble les fonctions que l'on souhaite mettre à disposition de tous les projets utilisant automaton.
