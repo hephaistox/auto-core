@@ -25,7 +25,7 @@ product "auto-core" {
   }
 
   non-goals {
-    "Partager un socle de code commun avec auto-build — les couches système et affichage existent dans les deux projets, en copies identiques"
+    "Partager un socle de code commun avec auto-build — auto-build construit les projets, il ne peut donc pas être une dépendance d'exécution partagée ; les couches système et affichage vivent dans les deux projets en copies identiques, tenues synchronisées à la main (duplication assumée)"
     "Fournir les tâches de construction, de test et de publication des projets — cela relève d'auto-build"
     "Dépendre d'un environnement d'exécution particulier — ce qui ne tourne que sur une plateforme est isolé dans un espace de noms clj ou cljs"
     "Fournir des composants web (routage, rendu, middleware, sessions) — cela relève d'auto-web (proposé)"
