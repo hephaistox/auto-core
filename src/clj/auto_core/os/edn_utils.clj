@@ -3,7 +3,7 @@
   (:require
    [auto-core.os.edn-utils.impl.reader]
    [auto-core.os.file      :as build-file]
-   [auto-core.os.formatter :as build-formatter]
+   [auto-core.code.formatter :as build-formatter]
    [clojure.string         :as str]))
 
 (defn read-edn
@@ -34,7 +34,7 @@
   * `:edn-filepath` as given as a parameter
   * `:status` `:success`, or the status of the failing writing or formatting
   * `:filedesc` the writing, as returned by `auto-core.os.file/write-file` (with `:exception` when it fails)
-  * `:formatting` the formatting, as returned by `auto-core.os.formatter/format-file`, when the file is written"
+  * `:formatting` the formatting, as returned by `auto-core.code.formatter/format-file`, when the file is written"
   [edn-filepath printers content]
   (let [text
         (if (string? content) content (binding [*print-namespace-maps* false] (pr-str content)))

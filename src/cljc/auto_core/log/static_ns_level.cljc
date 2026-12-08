@@ -30,15 +30,6 @@
   * `:logger` - seq of loggers ids to apply, loggers themselves are defined later on, in clj and cljs sides as their implementation depends on the technology most of the time.
 "
   [{:rule-id :default
-    :env :production
-    :min-level :trace
-    :max-level :warn
-    :logger ::log-registry/error-tracking-context}
-   {:rule-id :default
-    :env :production
-    :min-level :error
-    :logger ::log-registry/error-tracking-alert}
-   {:rule-id :default
     :logger ::log-registry/text-based
     :min-level :info}])
 

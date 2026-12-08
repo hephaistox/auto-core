@@ -1,7 +1,7 @@
-(ns auto-core.os.formatter-test
+(ns auto-core.code.formatter-test
   (:require
    [auto-core.os.file      :as build-file]
-   [auto-core.os.formatter :as sut]
+   [auto-core.code.formatter :as sut]
    [clojure.java.io        :as io]
    [clojure.test           :refer [deftest is testing]]))
 
