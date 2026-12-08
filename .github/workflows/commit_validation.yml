@@ -73,6 +73,9 @@ jobs:
           push-if-not-clean: false
       - name: test
         run: bb gha
+      - name: Dependencies without known critical or high vulnerability
+        # OSV.dev audit of every Maven dependency, transitive ones included (REQ-NFR-010)
+        run: bb vulns
       - name: Priority map benchmark guard
         # Fails when the gain of the priority map over a sorted vector falls under its threshold (REQ-DON-013)
         run: clojure -M:bench check

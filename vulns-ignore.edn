@@ -1,0 +1,3 @@
+;; Advisories accepted after review, with their reason: `bb vulns` reports them without failing (REQ-NFR-010).
+;; {"GHSA-xxxx-xxxx-xxxx" "Reason: why the advisory does not apply to auto-core, and until when"}
+{}
