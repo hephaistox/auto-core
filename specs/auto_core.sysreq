@@ -253,7 +253,7 @@ requirements "Structures de données" scoped-to Donnees {
 
   REQ-DON-002 "Valeurs nil retirées" : event-driven
     source "AC-007-02"
-    :: "Déduite : une clé à nil ne porte pas d'information"
+    :: "une clé à nil ne porte pas d'information"
     "Quand les valeurs nil d'une map sont retirées, auto-core doit rendre la map sans les clés dont la valeur est nil."
     priority should
 
