@@ -259,7 +259,7 @@ requirements "Structures de données" scoped-to Donnees {
 
   REQ-DON-003 "Différence de deux maps" : event-driven
     source "AC-007-02"
-    :: "Déduite : voir ce qui change entre deux états"
+    :: "voir ce qui change entre deux états"
     "Quand la différence de deux maps est calculée, auto-core doit rendre les clés présentes dans une seule des deux,
      avec leur valeur, et les clés de valeurs différentes, avec la valeur de la première map."
     priority should
