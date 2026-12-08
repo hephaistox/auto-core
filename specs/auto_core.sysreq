@@ -411,11 +411,12 @@ requirements "Traduction" scoped-to Traduction {
      manquant, en français ou en anglais."
     priority should
 
-  REQ-TRD-004 "Langues connues" : ubiquitous
-    source "AC-011-03"
-    :: "Une application ne traduit que dans des langues décrites une fois pour toutes"
-    "auto-core doit décrire les langues qu'il connaît, le français, l'anglais et le polonais, chacune avec son
-     identifiant, son libellé court et son nom."
+  REQ-TRD-004 "Langues de base" : ubiquitous
+    source "AC-011-03 ; issue #45"
+    :: "auto-core fournit un jeu de langues de base, décrites une fois pour toutes, que chaque application peut
+        étendre avec les siennes"
+    "auto-core doit décrire ses langues de base, le français, l'anglais et le polonais, chacune avec son identifiant,
+     son libellé court et son nom."
     priority should
 
   REQ-TRD-005 "Message de texte manquant dans chaque langue du dictionnaire" : ubiquitous
@@ -426,10 +427,11 @@ requirements "Traduction" scoped-to Traduction {
     priority should
 
   REQ-TRD-006 "Langues d'une application" : event-driven
-    source "AC-011-03"
-    :: "Une application restreint et enrichit les langues d'auto-core sans les redéfinir"
-    "Quand une application déclare ses langues, auto-core doit ne garder que celles qu'il connaît aussi, en
-     fusionnant leur description avec la sienne."
+    source "AC-011-03 ; écart E-16 ; issue #45"
+    :: "Une application enrichit le jeu de base d'auto-core avec ses propres langues, sans le redéfinir"
+    "Quand une application déclare ses langues, auto-core doit garder l'union de ses langues de base et de celles de
+     l'application, en fusionnant les descriptions ; une langue que seule l'application déclare est ajoutée, non
+     écartée (à construire, avant R1, issue #45)."
     priority could
 
   REQ-TRD-007 "Rapport des traductions manquantes" : event-driven
