@@ -18,6 +18,7 @@
   key-exceptions is a sequence or set of all keys that should be excluded from the error list
   `expected-languages` is the languages the report is limited to"
   [dictionary expected-languages key-exceptions]
-  (let [key-set-exceptions (into #{} key-exceptions)]
+  (let [key-set-exceptions (into #{} key-exceptions)
+        expected-languages (set expected-languages)]
     (filterv (fn [[k v]] (and (not (contains? key-set-exceptions k)) (not= v expected-languages)))
              (language-report dictionary expected-languages))))

@@ -29,6 +29,9 @@
   (testing "Return keys with missing languages"
     (is (= [[:esp-only #{:esperanto}] [:nested #{:en}] [:en-only #{:en}]]
            (sut/key-with-missing-languages dic-sample #{:en :esperanto} []))))
+  (testing "Expected languages may be given in a vector"
+    (is (= #{[:esp-only #{:esperanto}] [:nested #{:en}] [:en-only #{:en}]}
+           (set (sut/key-with-missing-languages dic-sample [:en :esperanto] [])))))
   (testing "Keys could be excluded"
     (is (= [[:esp-only #{:esperanto}] [:nested #{:en}] [:en-only #{:en}]]
            (sut/key-with-missing-languages dic-sample #{:en :esperanto} [:nested.one])))
