@@ -1,28 +1,15 @@
-// auto-core — Fiche produit (issue #27)
-// Sources : README.org (« Main features »), wiki du projet (Home.org ; ADR.org : ADR-core-1 à 4 et décisions de conception),
-// wiki hephaistox (design/adr.org, design/Automaton-conception-fr.md), docstrings des espaces de noms, description
-// du dépôt GitHub (« Hephaistox apps core features »), usages relevés dans auto-opti, auto-js, auto-web, auto-sim et
-// landing le 2026-12-08, socle Hephaistox (dépôt hephaistox/socle), décisions d'Anthony Caumond du 2026-12-08.
-// Base analysée : branche main, commit 10baeff du 2026-12-08.
-// Les ADR du wiki d'auto-core (ADR.org, ADR-core-1 à 4) sont reprises ici, en contraintes ; la page a été supprimée
-// du wiki le 2026-12-08.
-// Ce qui vient d'une source la cite en commentaire « Source : … ». Ce qui est proposé pour la relecture (issue #28)
-// porte la mention « proposé », dans le texte ou en commentaire.
-// Les fonctionnalités décrivent l'existant (main) : leur statut est delivered, sauf celles marquées proposed.
-// Écrite avant la rétro-spécification (issue #26) : la traçabilité des exigences vers ces fonctionnalités sera
-// établie par le `source` de chaque exigence de auto_core.sysreq.
+// auto-core — Fiche produit
+// Ce qui est proposé pour la relecture porte la mention « proposé ».
+// Les fonctionnalités décrivent l'existant : leur statut est delivered, sauf celles marquées proposed.
+
 
 product "auto-core" {
 
-  // Source : README.org et Home.org (« all core technical functionalities we may need to start a project »,
-  // « agnostic of any environment ») ; description du dépôt GitHub
-  vision "auto-core rassemble les fonctions techniques de base dont tout projet Hephaistox a besoin pour démarrer :
-          journaux, validation des données, identifiants, structures de données, textes, traduction, configuration
-          et outils système. Écrites une fois, en cljc quand c'est possible, elles se comportent de la même façon en
-          ligne de commande, côté serveur et dans le navigateur."
+  vision "auto-core rassemble les fonctions que l'on souhaite mettre à disposition de tous les projets utilisant automaton.
+          Les fonctionnalités typiques sont les journaux, validation des données, identifiants, structures de données,
+          textes, traduction, configuration, et outils système. Écrites une fois, en cljc quand c'est possible, elles se
+          comportent de la même façon en ligne de commande, côté serveur et dans le navigateur."
 
-  // Source : README.org (« Create cljc versions of features which are not naturally behaving the same between clj
-  // and cljs ») ; contrainte ADR-core-4 ; formulation de la complication : proposé
   problem {
     situation "Hephaistox développe des bibliothèques (auto-opti, auto-js, auto-web, auto-sim) et des applications
                (landing, applications clientes) en Clojure et en ClojureScript. Toutes ont besoin de journaliser,
@@ -38,10 +25,8 @@ product "auto-core" {
               d'aucune technologie ?"
   }
 
-  // Source : Home.org (« agnostic of any environment ») et décision du 2026-12-08 (doublons assumés) pour les trois
-  // premiers ; les suivants : proposé
   non-goals {
-    "Partager un socle de code commun avec auto-build — les couches système et affichage existent dans les deux projets, en copies identiques (décision du 2026-12-08)"
+    "Partager un socle de code commun avec auto-build — les couches système et affichage existent dans les deux projets, en copies identiques"
     "Fournir les tâches de construction, de test et de publication des projets — cela relève d'auto-build"
     "Dépendre d'un environnement d'exécution particulier — ce qui ne tourne que sur une plateforme est isolé dans un espace de noms clj ou cljs"
     "Fournir des composants web (routage, rendu, middleware, sessions) — cela relève d'auto-web (proposé)"
@@ -50,59 +35,10 @@ product "auto-core" {
     "Servir des projets hors Hephaistox — la licence CC BY-NC 4.0 en exclut l'usage commercial (proposé)"
   }
 
-  evidence "Décisions d'architecture du wiki d'auto-core" {
-    type domain-expertise
-    summary "ADR-core-1 (environnements différents), ADR-core-2 (monorepo), ADR-core-3 (le journal dépend de la
-             configuration, la configuration doit en être indépendante), ADR-core-4 (le journal est en cljc, pour
-             que pousser du code en cljc n'empêche pas de journaliser et que le choix serveur ou navigateur soit
-             repoussé). La configuration est choisie par une propriété d'environnement et non par le classpath,
-             qui rassemblait toutes les versions dans le monorepo."
-    source-reference "Wiki auto-core, ADR.org (titres ADR-core-1 à 4 et deux « Design decision » ; page supprimée le 2026-12-08, reprise dans les contraintes de cette fiche)"
-    date 2025-01-20
-    confidence moderate
-    supports "Comportement identique en Clojure et en ClojureScript"
-  }
-
-  evidence "Usages par les projets du monorepo" {
-    type analytics
-    summary "auto-opti utilise schema (9 fichiers) et data.map ; auto-js string.format, os.colorized-text et
-             data.map ; auto-web uuid, log et http.url ; auto-sim uuid ; landing log (15 fichiers). Seuls
-             auto-opti et auto-web-cljc déclarent auto-core dans leur deps.edn ; auto-js, auto-sim et landing
-             l'utilisent par transitivité. Les deux déclarations épinglent c170d42, 14 commits avant main.
-             Aucun projet n'utilise os, echo, i18n, configuration, keyword, numbers ni http.request."
-    source-reference "Recherche des espaces de noms auto-core dans les sources et deps.edn des projets, 2026-12-08"
-    date 2026-12-08
-    confidence strong
-    supports "Une base technique commune à jour dans tous les projets"
-  }
-
-  evidence "Document de conception d'Automaton" {
-    type domain-expertise
-    summary "Automaton enchaîne des briques typées par des schémas Malli nommés, de façon reproductible et
-             parallélisable ; le moteur de simulation comprend un ordonnanceur d'événements ; les briques sont
-             instrumentées par des événements de début et de fin ; les tests par propriétés utilisent test.check."
-    source-reference "Wiki hephaistox, design/Automaton-conception-fr.md"
-    date 2026-12-08
-    confidence moderate
-    supports "Comportement identique en Clojure et en ClojureScript"
-  }
-
-  evidence "Décision sur les doublons avec auto-build" {
-    type domain-expertise
-    summary "Les espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd existent dans auto-core et
-             dans auto-build, volontairement : auto-core en a besoin à l'exécution, pour des traitements par lots
-             dont on écrit et consulte les journaux. Les deux copies doivent rester comparables, voire identiques."
-    source-reference "Décision d'Anthony Caumond du 2026-12-08 ; alignement fait par la PR #39 d'auto-core"
-    date 2026-12-08
-    confidence strong
-    supports "Copies partagées identiques à auto-build"
-  }
-
   // ---------------------------------------------------------------------------
   // Utilisateurs
   // ---------------------------------------------------------------------------
 
-  // Source : usages relevés (auto-opti, auto-js, auto-web, auto-sim) ; rôle, objectifs et frustrations : proposé
   persona "Développeur d'une bibliothèque Automaton" {
     role "Développeur d'auto-opti, auto-js, auto-web ou auto-sim, qui écrit du code métier en cljc"
     goals {
@@ -119,7 +55,6 @@ product "auto-core" {
     weight primary
   }
 
-  // Source : landing (log dans 15 fichiers) ; auto-web (uuid, log, http.url) ; le reste : proposé
   persona "Développeur d'une application Hephaistox" {
     role "Développeur de landing ou d'une application cliente, côté serveur et navigateur"
     goals {
@@ -135,7 +70,6 @@ product "auto-core" {
     weight primary
   }
 
-  // Source : décision du 2026-12-08 (« des batchs à faire tourner, des logs à écrire et à regarder ») ; le reste : proposé
   persona "Exploitant d'un traitement par lots" {
     role "Personne qui lance un traitement long en ligne de commande (calcul, simulation, import) et suit son déroulement"
     goals {
@@ -150,7 +84,6 @@ product "auto-core" {
     weight secondary
   }
 
-  // Proposé : explicite la licence non commerciale
   persona "Projet extérieur à Hephaistox" {
     role "Équipe qui voudrait réutiliser auto-core pour ses propres projets"
     goals { "Disposer d'utilitaires Clojure et ClojureScript prêts à l'emploi" }
@@ -272,7 +205,7 @@ product "auto-core" {
   }
 
   // ---------------------------------------------------------------------------
-  // Objectifs (proposés : aucun objectif chiffré dans les sources)
+  // Objectifs (proposés)
   // ---------------------------------------------------------------------------
 
   goal "Comportement identique en Clojure et en ClojureScript" {
@@ -306,12 +239,11 @@ product "auto-core" {
     metric {
       indicator "Lignes différentes entre les copies, hors nom d'espace de noms et alignement"
       target "0"
-      baseline "0 au 2026-12-08, après la PR #39 (avant : plusieurs centaines)"
+      baseline "0 au 2026-12-08"
       measurement "diff des fichiers après renommage auto-build → auto-core (proposé : contrôle automatique en CI)"
     }
   }
 
-  // Proposé : hypothèse tirée d'ADR-core-4
   hypothesis "Des fonctions de base en cljc gardent le code métier portable" {
     intervention "Offrir en cljc les fonctions qui diffèrent entre plateformes, dont le journal"
     expected-outcome "Le code métier des bibliothèques Automaton reste en cljc ; aucune brique ne passe en clj ou en cljs pour une raison technique de base"
@@ -326,8 +258,6 @@ product "auto-core" {
   // Fonctionnalités
   // ---------------------------------------------------------------------------
 
-  // Source : README (« Logging in clj and cljs with a proxy from cljc ») ; contraintes ADR-core-3 et 4 ; log.cljc,
-  // log/static_ns_level.cljc, log/be_log.clj, log/fe_log.cljc, log/log4j2.clj, log/print.cljs, log/registry.cljc
   feature FEAT-001 "Journaux en Clojure et en ClojureScript" {
     summary "Journaliser depuis du code clj, cljs ou cljc avec la même API, à six niveaux, en choisissant selon l'espace de noms et l'environnement ce qui est affiché et où"
     persona "Développeur d'une application Hephaistox"
@@ -360,7 +290,6 @@ product "auto-core" {
           AC-002-05 "Une destination inconnue est signalée, sans empêcher les autres destinations"
         }
       }
-      // Proposé : socle, REQ-JRN-004 ; aujourd'hui les données sont écrites telles quelles
       US-003 "En tant que développeur, je veux que les journaux n'écrivent ni secret ni donnée personnelle,
               afin qu'un journal qui fuit ne révèle rien (proposé)." {
         acceptance-criteria {
@@ -370,7 +299,6 @@ product "auto-core" {
     }
   }
 
-  // Source : schema.cljc (« Is a proxy for malli ») ; usages d'auto-opti ; Automaton-conception-fr.md (schémas Malli nommés)
   feature FEAT-002 "Validation des données par schéma" {
     summary "Vérifier une donnée ou un schéma Malli, obtenir une explication lisible en cas d'erreur, et compléter une donnée avec les valeurs par défaut de son schéma"
     persona "Développeur d'une bibliothèque Automaton"
@@ -394,7 +322,6 @@ product "auto-core" {
           AC-004-06 "Les valeurs par défaut déclarées dans le schéma complètent une donnée, y compris les clés optionnelles"
         }
       }
-      // Proposé : socle, REQ-SEC-004
       US-005 "En tant que développeur d'une application, je veux convertir sans perte les données reçues vers les types
               de leur schéma, afin de valider une requête en une étape (proposé)." {
         acceptance-criteria {
@@ -404,7 +331,6 @@ product "auto-core" {
     }
   }
 
-  // Source : uuid.cljc ; usages d'auto-web et d'auto-sim
   feature FEAT-003 "Identifiants uniques" {
     summary "Générer des identifiants uniques, soit triables par date de création, soit impossibles à deviner"
     persona "Développeur d'une application Hephaistox"
@@ -424,8 +350,6 @@ product "auto-core" {
     }
   }
 
-  // Source : README (« Data structure helpers ») ; data/map.cljc, sequence.cljc, fixed_size_queue.clj,
-  // priority_map.cljc ; issue #25
   feature FEAT-004 "Structures de données" {
     summary "Fonctions sur les maps et les séquences, file de taille fixe, et priority-map immuable clé → priorité"
     persona "Développeur d'une bibliothèque Automaton"
@@ -461,9 +385,6 @@ product "auto-core" {
     }
   }
 
-  // Source : README (« cljc versions of features … utf8 text coloring, format, regexp », « strings, keywords ») ;
-  // string.cljc, string/format.cljc, string/regexp.cljc, keyword.cljc, os/colorized_text.cljc, numbers.cljc ;
-  // usages d'auto-js
   feature FEAT-005 "Textes portables" {
     summary "Formater, raccourcir et découper des chaînes, construire des expressions régulières, convertir des mots-clés et colorer du texte pour le terminal, à l'identique en clj et en cljs"
     persona "Développeur d'une bibliothèque Automaton"
@@ -486,8 +407,6 @@ product "auto-core" {
     }
   }
 
-  // Source : README (« Translation ») ; i18n/language.cljc, translator.cljc, translator/tempura.cljc,
-  // missing_translation_report.cljc. Aucun projet ne l'utilise au 2026-12-08
   feature FEAT-006 "Traduction" {
     summary "Traduire des textes avec tempura, parmi les langues connues, avec repli sur une autre langue et rapport des traductions manquantes"
     persona "Développeur d'une application Hephaistox"
@@ -512,8 +431,6 @@ product "auto-core" {
     }
   }
 
-  // Source : README (« Configuration management ») ; contraintes ADR-core-1 à 3 ;
-  // configuration.clj, env.cljc, java_properties.clj
   feature FEAT-007 "Configuration et environnement" {
     summary "Connaître l'environnement d'exécution et lire la configuration de l'application dans un fichier edn"
     persona "Développeur d'une application Hephaistox"
@@ -533,8 +450,6 @@ product "auto-core" {
     }
   }
 
-  // Source : décision du 2026-12-08 ; os/cli_opts.clj, os/exit_codes.clj, os/exiting.clj, echo.clj, echo/*.clj ;
-  // copies d'auto-build (auto_build.prd, FEAT-001 et FEAT-002)
   feature FEAT-008 "Traitements en ligne de commande" {
     summary "Lancer un traitement avec ses options, l'afficher en titres et étapes colorés, et rendre un code de sortie fiable"
     persona "Exploitant d'un traitement par lots"
@@ -563,7 +478,6 @@ product "auto-core" {
     }
   }
 
-  // Source : décision du 2026-12-08 ; os/cmd.clj, os/file.clj, os/filename.clj, os/edn_utils.clj, os/formatter.clj
   feature FEAT-009 "Fichiers et commandes système" {
     summary "Lancer des commandes externes et suivre leur sortie, manipuler fichiers et chemins, lire et écrire des fichiers edn"
     persona "Exploitant d'un traitement par lots"
@@ -592,7 +506,6 @@ product "auto-core" {
     }
   }
 
-  // Source : http/url.cljc (commit « url-parsing »), http/request.clj ; usage d'auto-web
   feature FEAT-010 "Adresses et requêtes HTTP" {
     summary "Analyser une adresse web en ses parties et paramètres, et envoyer une requête GET côté serveur"
     persona "Développeur d'une application Hephaistox"
@@ -613,7 +526,6 @@ product "auto-core" {
     }
   }
 
-  // Proposé : socle, REQ-TST-005 ; Automaton-conception-fr.md (reproductibilité)
   feature FEAT-011 "Horloge réglable" {
     summary "Une date et une heure de référence que les tests et la recette peuvent fixer et avancer (proposé)"
     persona "Développeur d'une application Hephaistox"
@@ -628,7 +540,6 @@ product "auto-core" {
   // Parcours
   // ---------------------------------------------------------------------------
 
-  // Proposé. Canal « app » : le terminal (pas de canal ligne de commande dans le métamodèle)
   journey "Diagnostiquer un traitement par lots en échec" for "Exploitant d'un traitement par lots" {
     trigger "Un traitement lancé la veille a échoué"
     outcome "La cause est trouvée et le traitement relancé avec le bon réglage"
@@ -664,16 +575,14 @@ product "auto-core" {
   // Hypothèses de travail, risques, contraintes, questions
   // ---------------------------------------------------------------------------
 
-  // Source : Home.org (« This project should be agnostic of any environment … Android ») ; validation : proposé
   assumption "Les mêmes fonctions suffisent à toutes les plateformes visées" {
     statement "Les plateformes visées (ligne de commande, serveur, navigateur, Android) se contentent des mêmes fonctions de base, avec une implémentation clj et une cljs"
     impact-if-wrong "Une plateforme demande des adaptations propres, et le code cljc doit être découpé"
-    validation-plan "Lister à la relecture (issue #28) les plateformes réellement visées, dont Android"
+    validation-plan "Lister à la relecture les plateformes réellement visées, dont Android"
     status unvalidated
     underpins "FEAT-001", "FEAT-003", "FEAT-005"
   }
 
-  // Source : log/static_ns_level.cljc (ns-rules)
   assumption "Les règles de journalisation conviennent à tous les projets" {
     statement "Les règles de journalisation écrites dans auto-core, qui citent des espaces de noms d'auto-web et de monorepo-app, conviennent à toutes les applications"
     impact-if-wrong "Une application ne peut pas régler ses propres journaux sans modifier auto-core"
@@ -692,7 +601,7 @@ product "auto-core" {
   }
 
   risk "Copies divergentes avec auto-build" {
-    statement "Une correction faite dans une seule des deux copies rouvre l'écart, comme avant la PR #39"
+    statement "Une correction faite dans une seule des deux copies rouvre l'écart"
     likelihood medium
     impact medium
     mitigation mitigate
@@ -700,7 +609,6 @@ product "auto-core" {
     threatens "Copies partagées identiques à auto-build"
   }
 
-  // Source : wiki hephaistox, design/adr.org, ADR 001 « Domain code is in cljc » (reprise dans auto_build.prd)
   constraint "Code de domaine en cljc" {
     statement "Tout code qui ne dépend pas d'une technologie est écrit en cljc ; chaque technologie est enveloppée dans
                un espace de noms dédié, clj ou cljs"
@@ -708,9 +616,7 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-010"
   }
 
-  // Source : wiki auto-core, ADR.org, ADR-core-1 « Different env » et la première « Design decision »
-  // (page supprimée le 2026-12-08, reprise ici)
-  constraint "ADR-core-1 — Réglages par environnement" {
+  constraint "Réglages par environnement" {
     statement "La configuration et le détail des journaux varient selon l'environnement : production, recette,
                développement, test, REPL, et application seule ou monorepo. L'environnement est choisi au lancement,
                par une propriété système que chaque alias peut fixer"
@@ -718,9 +624,7 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-007"
   }
 
-  // Source : wiki auto-core, ADR.org, ADR-core-2 « monorepo » et la première « Design decision » ; énoncé déduit de
-  // cette décision, l'ADR n'ayant qu'un titre (page supprimée le 2026-12-08, reprise ici)
-  constraint "ADR-core-2 — Utilisable dans le monorepo" {
+  constraint "Utilisable dans le monorepo" {
     statement "auto-core fonctionne quand plusieurs projets sont chargés ensemble, comme dans le monorepo : il ne
                choisit pas un réglage d'après un fichier trouvé dans le classpath, qui rassemble alors les fichiers de
                tous les projets, mais d'après l'environnement déclaré au lancement"
@@ -728,18 +632,14 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-007"
   }
 
-  // Source : wiki auto-core, ADR.org, ADR-core-3 « log requires configuration, config should be independant » et la
-  // seconde « Design decision » ; docstring de log.cljc (page supprimée le 2026-12-08, reprise ici)
-  constraint "ADR-core-3 — Journal dépendant de la configuration, configuration indépendante du journal" {
+  constraint "Journal dépendant de la configuration, configuration indépendante du journal" {
     statement "Le journal s'appuie sur la configuration : rien n'est journalisé avant qu'elle soit connue. La
                configuration ne journalise pas et ne dépend pas du journal, pour pouvoir être chargée la première"
     source technical
     constrains "FEAT-001", "FEAT-007"
   }
 
-  // Source : wiki auto-core, ADR.org, ADR-core-4 « log is cljc » et la seconde « Design decision » ; docstring de
-  // log.cljc (page supprimée le 2026-12-08, reprise ici)
-  constraint "ADR-core-4 — Journal en cljc" {
+  constraint "Journal en cljc" {
     statement "L'API du journal est en cljc, point d'entrée unique des implémentations clj et cljs : décider de mettre
                du code en cljc ne doit pas empêcher de journaliser, et le choix d'héberger un code côté serveur ou
                navigateur doit pouvoir être repoussé"
@@ -747,28 +647,24 @@ product "auto-core" {
     constrains "FEAT-001"
   }
 
-  // Source : décision du 2026-12-08 ; auto_build.prd (non-goal « Partager un socle commun avec auto-core »)
   constraint "Copies identiques à auto-build" {
     statement "Les espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd reprennent le code d'auto-build, au nom près ; toute correction est faite dans les deux"
     source organizational
     constrains "FEAT-008", "FEAT-009"
   }
 
-  // Source : os/*.clj (babashka.fs, babashka.process) ; .github/workflows/commit_validation.yml
   constraint "Linux et macOS" {
     statement "Les outils système appellent des commandes Unix ; Windows n'est pas pris en charge"
     source technical
     constrains "FEAT-008", "FEAT-009"
   }
 
-  // Source : LICENSE.md
   constraint "Licence CC BY-NC 4.0" {
     statement "auto-core est distribué sous licence Creative Commons Attribution-NonCommercial 4.0"
     source contractual
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009", "FEAT-010"
   }
 
-  // Source : socle, socle_commun.sysreq, REQ-COD-001 et REQ-SEC-014 (proposé : le socle vise les applications)
   constraint "Règles du socle applicables à une bibliothèque" {
     statement "Le code ne décrit pas l'historique de ses modifications (REQ-COD-001) et aucune dépendance ne présente
                de vulnérabilité publiée critique ou haute (REQ-SEC-014). Les autres exigences du socle visent les
@@ -797,7 +693,7 @@ product "auto-core" {
 
   open-question "Fonctions que personne n'utilise" {
     question "La traduction, la configuration, les mots-clés, les nombres et la requête HTTP, utilisés par aucun projet, sont-ils gardés ?"
-    context "Le wiki les présente comme des fonctions de base ; aucun projet ne les appelle au 2026-12-08. La décision du 2026-12-08 garde os et echo pour les traitements par lots"
+    context "Aucun projet ne les appelle au 2026-12-08 ; os et echo sont gardés pour les traitements par lots"
     owner "Anthony Caumond"
     deadline 2027-01-31
     status open
@@ -806,7 +702,7 @@ product "auto-core" {
 
   open-question "Chargement de la configuration" {
     question "La configuration doit-elle être lue au chargement de l'espace de noms, depuis run_config.edn, ou à la demande de l'application ?"
-    context "Aujourd'hui, la lecture se fait dès le require, avec un nom de fichier imposé ; le wiki parle de config.edn par environnement"
+    context "Aujourd'hui, la lecture se fait dès le require, dans un fichier au nom imposé, le même pour tous les environnements"
     owner "Anthony Caumond"
     deadline 2027-01-31
     status open
@@ -835,7 +731,6 @@ product "auto-core" {
     }
   }
 
-  // Proposé : correspond à l'issue #29
   release "R1 — Conformité aux spécifications" {
     target-date "2027-01-31"
     theme "Code conforme aux spécifications validées, et tous les projets utilisateurs sur la même version"
