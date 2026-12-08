@@ -798,9 +798,11 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-005 "Copies identiques à auto-build" : ubiquitous
     source "Constraint: Copies identiques à auto-build ; Goal: Copies partagées identiques à auto-build"
-    :: "Une correction faite d'un seul côté rouvre l'écart"
+    :: "Une correction faite d'un seul côté rouvre l'écart. La file de taille fixe sert aussi aux structures de
+        données portables d'auto-core, d'où sa variante cljs, dont auto-build, outillage babashka, n'a pas besoin"
     "auto-core doit garder ses espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd identiques à
-     ceux d'auto-build, au préfixe près (auto-core au lieu d'auto-build) et à l'alignement près."
+     ceux d'auto-build, au préfixe près (auto-core au lieu d'auto-build) et à l'alignement près ; par dérogation, la
+     file de taille fixe d'auto-core est en cljc et ne diffère de celle d'auto-build que par sa variante cljs."
     priority must
 
   REQ-NFR-006 "Systèmes de type Unix" : ubiquitous
