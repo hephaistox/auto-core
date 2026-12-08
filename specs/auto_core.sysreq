@@ -497,7 +497,7 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
 
   REQ-TRT-003 "Argument non attendu" : unwanted
     source "AC-013-02"
-    :: "Déduite : un argument superflu révèle une erreur d'usage"
+    :: "un argument superflu révèle une erreur d'usage"
     "Si un développeur passe un argument à un traitement qui n'en accepte aucun, alors auto-core doit afficher
      « No arguments are required » avec les arguments reçus, ne pas exécuter le traitement et terminer avec le code 2."
     priority must
@@ -511,7 +511,7 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
 
   REQ-TRT-005 "Options affichées en verbosité 2" : state-driven
     source "AC-013-03"
-    :: "Déduite : diagnostiquer l'analyse de la ligne de commande"
+    :: "diagnostiquer l'analyse de la ligne de commande"
     "Tant que la verbosité d'un traitement est au moins de 2, auto-core doit afficher les options analysées avant
      d'exécuter le traitement."
     priority could
