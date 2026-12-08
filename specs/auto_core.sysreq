@@ -327,10 +327,14 @@ requirements "Structures de données" scoped-to Donnees {
     priority should
 
   REQ-DON-013 "Gain mesuré" : ubiquitous
-    source "AC-009-04"
-    :: "Le choix d'une structure dédiée doit rester justifié par une mesure reproductible"
+    source "AC-009-04 ; issue #44"
+    :: "Le choix d'une structure dédiée doit rester justifié par une mesure reproductible, et protégé d'une régression
+        par un garde-fou en intégration continue"
     "auto-core doit fournir un benchmark qui compare la file de priorité à une liste triée de nouveau à chaque
-     opération, et en documenter les résultats dans l'espace de noms de la file."
+     opération, et en documenter les résultats dans l'espace de noms de la file ; une version courte, lancée en
+     intégration continue, doit échouer si le rapport file/vecteur tombe sous un seuil (à construire, avant R1,
+     issue #44), et le benchmark complet doit être relancé périodiquement (mensuel) pour tenir les résultats
+     documentés à jour."
     priority could
 }
 
