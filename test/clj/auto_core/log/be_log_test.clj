@@ -75,3 +75,14 @@
                   (macroexpand `(core-log/trace "Hey")))
                "trace is printed, where auto-core's default would silence it"))
          (finally (log-static-ns-level/reset-project-rules! [])))))
+
+(deftest additional-message-test
+  (testing "The message given with an exception or data is written with it"
+    (is (= "Why {:a 1}\n"
+           (with-out-str (sut/log-data [:auto-core.log.registry/print] :info {:a 1} "Why"))))
+    (is (re-find
+         #"^Why #error"
+         (with-out-str
+           (sut/log-exception [:auto-core.log.registry/print] :info (ex-info "e" {}) "Why")))))
+  (testing "Without message, only the exception or data are written"
+    (is (= "{:a 1}\n" (with-out-str (sut/log-data [:auto-core.log.registry/print] :info {:a 1}))))))
