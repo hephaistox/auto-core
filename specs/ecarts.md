@@ -25,6 +25,7 @@ REQ-SCH-008) n'ont pas encore de code : elles ne sont pas listées ici.
 | E-08 | La file de taille fixe est un fichier `.clj` (`clojure.lang.PersistentQueue`) rangé dans `src/cljc` : elle n'existe pas en ClojureScript. | `src/cljc/auto_core/data/fixed_size_queue.clj` | REQ-DON-007, REQ-NFR-004 |
 | E-10 | Le rapport des traductions manquantes compare l'ensemble des langues d'une clé aux langues attendues telles quelles : si elles sont données en vecteur, toutes les clés sont signalées. | `src/cljc/auto_core/i18n/missing_translation_report.cljc:key-with-missing-languages` | REQ-TRD-007 |
 | E-15 | L'identifiant « impossible à deviner » est tiré par `clj-uuid/v4` côté clj (SecureRandom) mais par `cljs.core/random-uuid` côté cljs, qui s'appuie sur `Math.random` : non cryptographique, donc prévisible. Un jeton exposé généré dans le navigateur ne tient pas la promesse de non-prédictibilité. | `src/cljc/auto_core/uuid.cljc:unguessable` | REQ-IDT-002 |
+| E-16 | `merge-languages-map` fait l'intersection des langues de l'application et de celles d'auto-core (fr, en, pl) : une langue que seule l'application déclare est écartée en silence. La décision est désormais l'union (auto-core = jeu de base extensible). | `src/cljc/auto_core/i18n/language.cljc:merge-languages-map, make-automaton-core-languages` | REQ-TRD-004, REQ-TRD-006 |
 
 ## Règles et dépendances
 
