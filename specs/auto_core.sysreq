@@ -673,14 +673,14 @@ requirements "Commandes externes" scoped-to Commandes {
 
   REQ-EXT-007 "Commande vide" : unwanted
     source "AC-015-02"
-    :: "Déduite : une étape dont la commande n'a pas pu être construite ne lance rien"
+    :: "une étape dont la commande n'a pas pu être construite ne lance rien"
     "Si la commande d'une étape est vide, alors auto-core doit ne lancer aucun processus et ne pas considérer l'étape
      comme réussie."
     priority should
 
   REQ-EXT-008 "Répertoire par défaut" : ubiquitous
     source "AC-015-02"
-    :: "Déduite : une commande lancée sans répertoire s'applique au projet courant"
+    :: "une commande lancée sans répertoire s'applique au projet courant"
     "auto-core doit exécuter dans le répertoire courant une commande externe dont le répertoire n'est pas précisé."
     priority should
 
