@@ -1,9 +1,9 @@
 (ns auto-core.code.formatter-test
   (:require
-   [auto-core.os.file      :as build-file]
    [auto-core.code.formatter :as sut]
-   [clojure.java.io        :as io]
-   [clojure.test           :refer [deftest is testing]]))
+   [auto-core.os.file        :as build-file]
+   [clojure.java.io          :as io]
+   [clojure.test             :refer [deftest is testing]]))
 
 (deftest format-file-cmd-test
   (is (->> (io/resource "to_be_formated.edn")

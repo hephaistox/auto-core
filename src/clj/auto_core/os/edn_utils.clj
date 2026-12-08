@@ -1,10 +1,10 @@
 (ns auto-core.os.edn-utils
   "Read an edn file."
   (:require
-   [auto-core.os.edn-utils.impl.reader]
-   [auto-core.os.file      :as build-file]
    [auto-core.code.formatter :as build-formatter]
-   [clojure.string         :as str]))
+   [auto-core.os.edn-utils.impl.reader]
+   [auto-core.os.file        :as build-file]
+   [clojure.string           :as str]))
 
 (defn read-edn
   "Read `edn-filename` and returns a map with:
