@@ -204,7 +204,7 @@ product "auto-core" {
     metric {
       indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
       target "100 %"
-      baseline "16 sur 25 au 2026-12-08 (10baeff)"
+      baseline "15 sur 24 au 2026-12-08 (10baeff, après retrait du ns numbers)"
       measurement "Comparaison de src/cljc et test/cljc ; bb clj-test et bb cljs-node-test"
     }
   }
@@ -378,7 +378,6 @@ product "auto-core" {
           AC-010-03 "Des expressions régulières s'assemblent à partir de morceaux et se testent sur une phrase entière"
           AC-010-04 "Les clés d'une map se convertissent en mots-clés valides, et inversement"
           AC-010-05 "Le texte du terminal se colore, se met en forme et le curseur se déplace par des séquences ANSI"
-          AC-010-06 "On repère les valeurs d'une liste hors d'un intervalle donné"
         }
       }
     }
