@@ -225,7 +225,7 @@ requirements "Identifiants" scoped-to Identifiants {
     priority must
 
   REQ-IDT-002 "Identifiant impossible à deviner" : ubiquitous
-    source "AC-006-02"
+    source "AC-006-02 ; écart E-15"
     :: "Un identifiant exposé (lien, jeton) ne doit pas permettre de trouver les autres"
     "auto-core doit générer des identifiants à ne pas deviner sous forme d'uuid de version 4, tirés au hasard."
     priority must

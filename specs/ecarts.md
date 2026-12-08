@@ -24,6 +24,7 @@ REQ-SCH-008) n'ont pas encore de code : elles ne sont pas listées ici.
 | E-02 | Côté navigateur, les données d'un journal sont jointes par `str/join` sans mise en forme ; seul le serveur les passe à `pprint`. | `src/cljc/auto_core/log/print.cljs:log-fn`, `src/clj/auto_core/log/log4j2.clj:one-liner-print` | REQ-JRN-006 |
 | E-08 | La file de taille fixe est un fichier `.clj` (`clojure.lang.PersistentQueue`) rangé dans `src/cljc` : elle n'existe pas en ClojureScript. | `src/cljc/auto_core/data/fixed_size_queue.clj` | REQ-DON-007, REQ-NFR-004 |
 | E-10 | Le rapport des traductions manquantes compare l'ensemble des langues d'une clé aux langues attendues telles quelles : si elles sont données en vecteur, toutes les clés sont signalées. | `src/cljc/auto_core/i18n/missing_translation_report.cljc:key-with-missing-languages` | REQ-TRD-007 |
+| E-15 | L'identifiant « impossible à deviner » est tiré par `clj-uuid/v4` côté clj (SecureRandom) mais par `cljs.core/random-uuid` côté cljs, qui s'appuie sur `Math.random` : non cryptographique, donc prévisible. Un jeton exposé généré dans le navigateur ne tient pas la promesse de non-prédictibilité. | `src/cljc/auto_core/uuid.cljc:unguessable` | REQ-IDT-002 |
 
 ## Règles et dépendances
 
