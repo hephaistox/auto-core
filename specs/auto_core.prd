@@ -1,9 +1,11 @@
 // auto-core — Fiche produit (issue #27)
-// Sources : README.org (« Main features »), wiki du projet (Home.org : ADR-core-1 à 4 et décisions de conception),
+// Sources : README.org (« Main features »), wiki du projet (Home.org ; ADR.org : ADR-core-1 à 4 et décisions de conception),
 // wiki hephaistox (design/adr.org, design/Automaton-conception-fr.md), docstrings des espaces de noms, description
 // du dépôt GitHub (« Hephaistox apps core features »), usages relevés dans auto-opti, auto-js, auto-web, auto-sim et
 // landing le 2026-12-08, socle Hephaistox (dépôt hephaistox/socle), décisions d'Anthony Caumond du 2026-12-08.
 // Base analysée : branche main, commit 10baeff du 2026-12-08.
+// Les ADR du wiki d'auto-core (ADR.org, ADR-core-1 à 4) sont reprises ici, en contraintes ; la page a été retirée
+// le 2026-12-08 et renvoie à cette fiche.
 // Ce qui vient d'une source la cite en commentaire « Source : … ». Ce qui est proposé pour la relecture (issue #28)
 // porte la mention « proposé », dans le texte ou en commentaire.
 // Les fonctionnalités décrivent l'existant (main) : leur statut est delivered, sauf celles marquées proposed.
@@ -20,7 +22,7 @@ product "auto-core" {
           ligne de commande, côté serveur et dans le navigateur."
 
   // Source : README.org (« Create cljc versions of features which are not naturally behaving the same between clj
-  // and cljs ») ; Home.org (ADR-core-4 « log is cljc » et sa justification) ; formulation de la complication : proposé
+  // and cljs ») ; contrainte ADR-core-4 ; formulation de la complication : proposé
   problem {
     situation "Hephaistox développe des bibliothèques (auto-opti, auto-js, auto-web, auto-sim) et des applications
                (landing, applications clientes) en Clojure et en ClojureScript. Toutes ont besoin de journaliser,
@@ -55,7 +57,7 @@ product "auto-core" {
              que pousser du code en cljc n'empêche pas de journaliser et que le choix serveur ou navigateur soit
              repoussé). La configuration est choisie par une propriété d'environnement et non par le classpath,
              qui rassemblait toutes les versions dans le monorepo."
-    source-reference "Wiki auto-core, Home.org (titres ADR-core-1 à 4 et deux « Design decision »)"
+    source-reference "Wiki auto-core, ADR.org (titres ADR-core-1 à 4 et deux « Design decision » ; page retirée le 2026-12-08, reprise dans les contraintes de cette fiche)"
     date 2025-01-20
     confidence moderate
     supports "Comportement identique en Clojure et en ClojureScript"
@@ -324,7 +326,7 @@ product "auto-core" {
   // Fonctionnalités
   // ---------------------------------------------------------------------------
 
-  // Source : README (« Logging in clj and cljs with a proxy from cljc ») ; Home.org (ADR-core-3 et 4) ; log.cljc,
+  // Source : README (« Logging in clj and cljs with a proxy from cljc ») ; contraintes ADR-core-3 et 4 ; log.cljc,
   // log/static_ns_level.cljc, log/be_log.clj, log/fe_log.cljc, log/log4j2.clj, log/print.cljs, log/registry.cljc
   feature FEAT-001 "Journaux en Clojure et en ClojureScript" {
     summary "Journaliser depuis du code clj, cljs ou cljc avec la même API, à six niveaux, en choisissant selon l'espace de noms et l'environnement ce qui est affiché et où"
@@ -510,7 +512,7 @@ product "auto-core" {
     }
   }
 
-  // Source : README (« Configuration management ») ; Home.org (ADR-core-1 et 3, « Design decision » sur config.edn) ;
+  // Source : README (« Configuration management ») ; contraintes ADR-core-1 à 3 ;
   // configuration.clj, env.cljc, java_properties.clj
   feature FEAT-007 "Configuration et environnement" {
     summary "Connaître l'environnement d'exécution et lire la configuration de l'application dans un fichier edn"
@@ -706,11 +708,43 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-010"
   }
 
-  // Source : Home.org (ADR-core-3) ; log.cljc (« the log is relying on configuration namespace »)
-  constraint "Journal indépendant de la configuration applicative" {
-    statement "La configuration ne dépend pas du journal ; le niveau des journaux est décidé à la compilation, d'après l'environnement"
+  // Source : wiki auto-core, ADR.org, ADR-core-1 « Different env » et la première « Design decision »
+  // (page retirée le 2026-12-08, reprise ici)
+  constraint "ADR-core-1 — Réglages par environnement" {
+    statement "La configuration et le détail des journaux varient selon l'environnement : production, recette,
+               développement, test, REPL, et application seule ou monorepo. L'environnement est choisi au lancement,
+               par une propriété système que chaque alias peut fixer"
     source technical
     constrains "FEAT-001", "FEAT-007"
+  }
+
+  // Source : wiki auto-core, ADR.org, ADR-core-2 « monorepo » et la première « Design decision » ; énoncé déduit de
+  // cette décision, l'ADR n'ayant qu'un titre (page retirée le 2026-12-08, reprise ici)
+  constraint "ADR-core-2 — Utilisable dans le monorepo" {
+    statement "auto-core fonctionne quand plusieurs projets sont chargés ensemble, comme dans le monorepo : il ne
+               choisit pas un réglage d'après un fichier trouvé dans le classpath, qui rassemble alors les fichiers de
+               tous les projets, mais d'après l'environnement déclaré au lancement"
+    source technical
+    constrains "FEAT-001", "FEAT-007"
+  }
+
+  // Source : wiki auto-core, ADR.org, ADR-core-3 « log requires configuration, config should be independant » et la
+  // seconde « Design decision » ; docstring de log.cljc (page retirée le 2026-12-08, reprise ici)
+  constraint "ADR-core-3 — Journal dépendant de la configuration, configuration indépendante du journal" {
+    statement "Le journal s'appuie sur la configuration : rien n'est journalisé avant qu'elle soit connue. La
+               configuration ne journalise pas et ne dépend pas du journal, pour pouvoir être chargée la première"
+    source technical
+    constrains "FEAT-001", "FEAT-007"
+  }
+
+  // Source : wiki auto-core, ADR.org, ADR-core-4 « log is cljc » et la seconde « Design decision » ; docstring de
+  // log.cljc (page retirée le 2026-12-08, reprise ici)
+  constraint "ADR-core-4 — Journal en cljc" {
+    statement "L'API du journal est en cljc, point d'entrée unique des implémentations clj et cljs : décider de mettre
+               du code en cljc ne doit pas empêcher de journaliser, et le choix d'héberger un code côté serveur ou
+               navigateur doit pouvoir être repoussé"
+    source technical
+    constrains "FEAT-001"
   }
 
   // Source : décision du 2026-12-08 ; auto_build.prd (non-goal « Partager un socle commun avec auto-core »)
