@@ -652,10 +652,10 @@ product "auto-core" {
 
   open-question "Ce qu'auto-core offre pour le socle" {
     question "auto-core doit-il fournir les briques qui aident les applications à respecter le socle : masquage des données sensibles dans les journaux (REQ-JRN-004), conversion sans perte (REQ-SEC-004), horloge réglable (REQ-TST-005) ?"
-    context "Le socle impose ces règles aux applications ; sans brique commune, chaque application les réécrit"
+    context "Le socle impose ces règles aux applications ; sans brique commune, chaque application les réécrit. Décision : aider le socle n'est pas l'objectif d'auto-core — son objectif est d'être le point commun, indépendant de la techno, à toutes les applications. Ces briques (masquage, conversion sans perte, horloge) n'entrent dans auto-core que si elles sont communes et indépendantes de la techno ; aider le socle n'en est qu'un effet de bord."
     owner "Anthony Caumond"
     deadline 2027-01-31
-    status open
+    status resolved
     blocks "FEAT-011"
   }
 
