@@ -6,6 +6,8 @@
 // Deux conteneurs : le noyau portable (cljc, avec ses adaptateurs clj et cljs), utilisable sur toutes les plateformes,
 // et les outils système (clj seul, copies d'auto-build), utilisables seulement sur la JVM, sous Linux et macOS.
 // Aucun composant du noyau portable n'appelle les outils système.
+// Convention de données : une chaîne ne sert qu'à l'affichage ; toute autre valeur énumérable (environnement,
+// identifiant de langue, destination, niveau…) est un mot-clé, jamais une chaîne.
 
 architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hephaistox, identiques en Clojure et en ClojureScript" {
   requirements-source "auto_core.sysreq"
