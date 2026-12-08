@@ -831,8 +831,8 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority should
 
   REQ-NFR-010 "Dépendances sans vulnérabilité grave" : ubiquitous
-    source "Constraint: Règles du socle applicables à une bibliothèque (REQ-SEC-014)"
-    :: "Une bibliothèque commune propage ses vulnérabilités à tous les projets"
+    source "Constraint: Règles du socle applicables à une bibliothèque (REQ-SEC-014) ; écart E-13 ; issue #46"
+    :: "Une bibliothèque commune propage ses vulnérabilités à tous les projets ; l'audit (OSV) relève du socle"
     "auto-core doit ne dépendre d'aucune bibliothèque qui présente une vulnérabilité publiée de gravité critique ou
      haute."
     priority must
