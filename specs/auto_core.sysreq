@@ -119,15 +119,15 @@ requirements "Journal" scoped-to Journal {
     priority must
 
   REQ-JRN-014 "Règles déclarées par chaque projet" : ubiquitous
-    source "AC-002-06 ; question « Règles de journalisation propres aux projets »"
-    :: "À construire, avant R1 : chaque application règle ses journaux sans modifier auto-core"
+    source "AC-002-06 ; question « Règles de journalisation propres aux projets » ; issue #43"
+    :: "À construire, avant R1 (issue #43) : chaque application règle ses journaux sans modifier auto-core"
     "auto-core doit permettre à chaque projet de déclarer ses propres règles de journal, appliquées avant les règles
      par défaut d'auto-core ; ces dernières ne servent que de repli (fallback), pour les espaces de noms qu'aucune
      règle du projet ne couvre."
     priority must
 
   REQ-JRN-015 "Règles par défaut indépendantes des autres projets" : ubiquitous
-    source "AC-002-06"
+    source "AC-002-06 ; écart E-05 ; issue #43"
     :: "auto-core ne connaît aucun projet qui l'utilise"
     "auto-core doit ne citer, dans ses règles de journal par défaut, aucun espace de noms qui n'est pas le sien."
     priority must
