@@ -1,0 +1,65 @@
+name: Benchmark
+# Once a month, the whole benchmark of the priority map is run, and its results are written in the docstring
+# of auto-core.data.priority-map (`clojure -M:bench update`). They are proposed on the `bench/monthly` branch
+# with a pull request, « Commit validation » is run on that branch, and the pull request is merged on main
+# when it succeeds (REQ-DON-013).
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+jobs:
+  measure:
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    outputs:
+      operation: ${{ steps.pr.outputs.pull-request-operation }}
+      number: ${{ steps.pr.outputs.pull-request-number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install clojure tools
+        # Same pin as « Commit validation »
+        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 #v13.7.0
+        with:
+          cli: 1.12.8.1686
+      - name: Run the whole benchmark and document its results
+        run: clojure -M:bench update
+      - name: Propose the results
+        id: pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: bench/monthly
+          delete-branch: true
+          commit-message: 'Benchmark : résultats mensuels de la file de priorité'
+          title: 'Benchmark : résultats mensuels de la file de priorité'
+          body: |
+            Proposé par le workflow « Benchmark » (`clojure -M:bench update`) : résultats du benchmark complet
+            de la file de priorité, reportés dans la docstring de `auto-core.data.priority-map`.
+            « Commit validation » est lancé sur cette branche ; la PR est fusionnée automatiquement s'il réussit.
+  validate:
+    needs: measure
+    if: needs.measure.outputs.operation == 'created' || needs.measure.outputs.operation == 'updated'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/commit_validation.yml
+    with:
+      ref: bench/monthly
+  merge:
+    needs: [measure, validate]
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge the validated results on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.measure.outputs.number }}
+        run: gh pr merge "$PR" --rebase --delete-branch -R "$GITHUB_REPOSITORY"

@@ -7,8 +7,8 @@ Base : branche specy, après retrait du code mort (nombres, HTTP, configuration,
 Fonctionnalités du PRD couvertes : 9/9 (FEAT-001 à FEAT-009).
 Critères d'acceptation couverts : tous ceux du PRD (AC-001-01 à AC-016-04).
 Contraintes du PRD reprises : toutes (cljc, environnement, monorepo, journal en cljc, copies, Unix, licence, socle).
-Exigences « à construire », sans code : aucune parmi les histoires du PRD ; restent le garde-fou du benchmark
-  (REQ-DON-013) et les langues propres à une application (REQ-TRD-006).
+Exigences « à construire », sans code : aucune parmi les histoires du PRD ; restent les langues propres à une
+  application (REQ-TRD-006).
 
 ## Requirement Quality
 Total requirements: 104 (fonctionnelles : 93, non fonctionnelles : 11)
@@ -38,4 +38,5 @@ Reprises d'auto-build : 35 exigences reprennent un énoncé d'auto-build (REQ-TR
 - REQ-NFR-006 : Linux par la CI (Ubuntu), macOS par le développement quotidien.
 - REQ-NFR-008, REQ-NFR-009 : relecture (LICENSE.md, commentaires).
 - REQ-EXT-011 : attente de 10 ms entre deux lectures d'un flux vide, invisible de l'extérieur ; relecture du code.
-- REQ-DON-013 : lancement du benchmark (clojure -M:bench), pas en CI.
+- REQ-DON-013 : garde-fou en CI (clojure -M:bench check, gain d'au moins x100 à 10^5 clés) ; benchmark complet
+  relancé chaque mois par le workflow « Benchmark », qui propose ses résultats dans la docstring.
