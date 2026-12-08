@@ -361,9 +361,11 @@ requirements "Textes portables" scoped-to Textes {
 
   REQ-TXT-003 "Expressions régulières assemblées" : event-driven
     source "AC-010-03"
-    :: "Composer une expression à partir de morceaux réutilisables, chaînes ou expressions"
+    :: "Composer une expression à partir de morceaux réutilisables, chaînes ou expressions ; une chaîne est un
+        fragment d'expression, pas un texte littéral — c'est à l'appelant d'échapper ce qui doit l'être"
     "Quand des chaînes et des expressions régulières sont assemblées, auto-core doit rendre une expression régulière
-     qui les enchaîne dans l'ordre, en Clojure comme en ClojureScript."
+     qui les enchaîne dans l'ordre, en Clojure comme en ClojureScript ; chaque chaîne est reprise telle quelle comme
+     fragment d'expression, sans échappement, ses métacaractères gardant leur sens."
     priority should
 
   REQ-TXT-004 "Phrase entière" : event-driven
