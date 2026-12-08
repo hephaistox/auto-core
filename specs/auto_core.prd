@@ -204,7 +204,7 @@ product "auto-core" {
     metric {
       indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
       target "100 %"
-      baseline "15 sur 24 au 2026-12-08 (10baeff, après retrait du ns numbers)"
+      baseline "14 sur 23 au 2026-12-08 (10baeff, après retrait des ns numbers et http/url)"
       measurement "Comparaison de src/cljc et test/cljc ; bb clj-test et bb cljs-node-test"
     }
   }
@@ -482,26 +482,6 @@ product "auto-core" {
     }
   }
 
-  feature FEAT-010 "Adresses et requêtes HTTP" {
-    summary "Analyser une adresse web en ses parties et paramètres, et envoyer une requête GET côté serveur"
-    persona "Développeur d'une application Hephaistox"
-    value-proposition "Lire une adresse de la même façon côté serveur et navigateur"
-    priority could
-    status delivered
-    addresses "Écrire un code métier indépendant de la plateforme"
-    advances "Comportement identique en Clojure et en ClojureScript"
-    stories {
-      US-017 "En tant que développeur, je veux décomposer une adresse web, sur toute plateforme." {
-        acceptance-criteria {
-          AC-017-01 "Une adresse se décompose en protocole, hôte, port, chemin, paramètres et ancre"
-          AC-017-02 "Les paramètres de la requête deviennent une map"
-          AC-017-03 "Le domaine de premier niveau de l'hôte est extrait"
-          AC-017-04 "Côté serveur, une requête GET s'envoie avec ou sans options"
-        }
-      }
-    }
-  }
-
   feature FEAT-011 "Horloge réglable" {
     summary "Une date et une heure de référence que les tests et la recette peuvent fixer et avancer (proposé)"
     persona "Développeur d'une application Hephaistox"
@@ -580,7 +560,7 @@ product "auto-core" {
     statement "Tout code qui ne dépend pas d'une technologie est écrit en cljc ; chaque technologie est enveloppée dans
                un espace de noms dédié, clj ou cljs"
     source organizational
-    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-010"
+    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006"
   }
 
   constraint "Réglages par environnement" {
@@ -629,7 +609,7 @@ product "auto-core" {
   constraint "Licence EPL-2.0" {
     statement "auto-core est distribué sous licence Eclipse Public License 2.0, avec l'option de licence secondaire GPL/AGPL activée pour rester compatible avec les composants d'optimisation en AGPL ; elle remplace la CC BY-NC 4.0, qui ne convient pas à du code"
     source contractual
-    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009", "FEAT-010"
+    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
   }
 
   constraint "Règles du socle applicables à une bibliothèque" {
@@ -637,7 +617,7 @@ product "auto-core" {
                de vulnérabilité publiée critique ou haute (REQ-SEC-014). Les autres exigences du socle visent les
                applications : auto-core ne l'adopte pas, mais aide les applications à le respecter"
     source organizational
-    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009", "FEAT-010"
+    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
   }
 
   open-question "Règles de journalisation propres aux projets" {
@@ -659,12 +639,12 @@ product "auto-core" {
   }
 
   open-question "Fonctions que personne n'utilise" {
-    question "La traduction, la configuration, les mots-clés, les nombres et la requête HTTP, utilisés par aucun projet, sont-ils gardés ?"
+    question "La configuration et les mots-clés, utilisés par aucun projet, sont-ils gardés ? (traduction gardée ; nombres et requête HTTP retirés)"
     context "Aucun projet ne les appelle au 2026-12-08 ; os et echo sont gardés pour les traitements par lots"
     owner "Anthony Caumond"
     deadline 2027-01-31
     status open
-    blocks "FEAT-006", "FEAT-007", "FEAT-010"
+    blocks "FEAT-006", "FEAT-007"
   }
 
   open-question "Chargement de la configuration" {
@@ -694,7 +674,6 @@ product "auto-core" {
       "FEAT-007"
       "FEAT-008"
       "FEAT-009"
-      "FEAT-010"
     }
   }
 
