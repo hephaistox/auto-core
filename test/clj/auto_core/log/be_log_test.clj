@@ -4,6 +4,7 @@
    [auto-core.log.be-log :as sut]
    [auto-core.log.be-registry]
    [auto-core.log.log4j2]
+   [auto-core.log.mask   :as log-mask]
    [auto-core.log.registry]
    [clojure.string       :as str]
    [clojure.test         :refer [deftest is testing]]))
@@ -44,3 +45,18 @@
            (with-out-str (sut/log-format [:auto-core.log.registry/print]
                                          :fatal "Hello %s and %s"
                                          "mati" "anthony"))))))
+
+(deftest sensitive-keys-test
+  (testing "A sensitive key is never written in clear"
+    (log-mask/reset-sensitive-keys! #{:password})
+    (try (is (= "{:login anthony, :password ***}\n"
+                (with-out-str (sut/log [:auto-core.log.registry/print]
+                                       :info
+                                       {:login "anthony"
+                                        :password "secret"}))))
+         (is (not (re-find #"secret"
+                           (with-out-str (sut/log-exception [:auto-core.log.registry/print]
+                                                            :error
+                                                            (ex-info "msg"
+                                                                     {:password "secret"}))))))
+         (finally (log-mask/reset-sensitive-keys! #{})))))

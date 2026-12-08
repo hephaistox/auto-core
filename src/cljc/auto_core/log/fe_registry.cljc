@@ -1,12 +1,13 @@
 (ns auto-core.log.fe-registry
   "List of all known frontend strategies"
   (:require
+   [auto-core.log.mask     :as log-mask]
    [auto-core.log.registry :as log-registry]
    #?@(:cljs [[auto-core.log.print]])))
 
 (defn no-op-fn [& _] nil)
 
-(defn simple-print [_ns _level & msg] (apply print msg))
+(defn simple-print [_ns _level & msg] (apply print (log-mask/mask-all msg)))
 
 (def strategies-registry
   "List of predefined strategies

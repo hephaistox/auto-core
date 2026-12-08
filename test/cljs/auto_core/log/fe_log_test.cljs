@@ -1,6 +1,7 @@
 (ns auto-core.log.fe-log-test
   (:require
    [auto-core.log.fe-log :as sut]
+   [auto-core.log.mask   :as log-mask]
    [cljs.test            :refer          [deftest is]
                          :include-macros true]))
 
@@ -30,3 +31,13 @@
 (deftest trace-test
   (is (= "" (with-out-str (sut/log [:auto-core.log.registry/no-op] :trace "foo" "bar")))
       "Trace is not accepted in log namespace test rule"))
+
+(deftest sensitive-keys-test
+  (log-mask/reset-sensitive-keys! #{:password})
+  (is (= "{:login anthony, :password ***}"
+         (with-out-str (sut/log [:auto-core.log.registry/print]
+                                :info
+                                {:login "anthony"
+                                 :password "secret"})))
+      "A sensitive key is never written in clear")
+  (log-mask/reset-sensitive-keys! #{}))
