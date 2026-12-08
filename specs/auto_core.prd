@@ -209,18 +209,6 @@ product "auto-core" {
     }
   }
 
-  goal "Une base technique commune à jour dans tous les projets" {
-    statement "Tous les projets qui utilisent auto-core le déclarent et l'épinglent sur le même commit (proposé)"
-    horizon short-term
-    owner "Mainteneur d'auto-core"
-    metric {
-      indicator "Projets utilisant auto-core qui le déclarent dans leur deps.edn, épinglé sur le dernier commit de main"
-      target "Tous les projets utilisateurs"
-      baseline "0 sur 5 sur le dernier commit de main, au 2026-12-08 : auto-opti et auto-web-cljc le déclarent, mais épinglé sur un commit ancien (c170d42) ; auto-js, auto-sim et landing ne le déclarent pas"
-      measurement "bb status <projet> depuis la racine du monorepo"
-    }
-  }
-
   goal "Copies partagées identiques à auto-build" {
     statement "Les espaces de noms communs à auto-core et auto-build ne diffèrent que par leur nom (proposé)"
     horizon short-term
@@ -403,7 +391,7 @@ product "auto-core" {
     priority could
     status delivered
     addresses "Présenter l'application dans la langue de l'utilisateur"
-    advances "Une base technique commune à jour dans tous les projets"
+    advances "Comportement identique en Clojure et en ClojureScript"
     non-goals {
       "Fournir les fonctions de traduction propres au web (requête, entête de langue) — cela relève d'auto-web"
     }
@@ -427,7 +415,7 @@ product "auto-core" {
     priority should
     status delivered
     addresses "Comprendre ce que fait le code en cours d'exécution"
-    advances "Une base technique commune à jour dans tous les projets"
+    advances "Comportement identique en Clojure et en ClojureScript"
     stories {
       US-012 "En tant que développeur d'une application, je veux des réglages par environnement, choisis au lancement." {
         acceptance-criteria {
@@ -580,15 +568,6 @@ product "auto-core" {
     underpins "FEAT-001"
   }
 
-  risk "Projets épinglés sur des versions différentes" {
-    statement "Les projets utilisent auto-core à des commits différents, ou par transitivité sans le déclarer : une correction ne les atteint pas tous"
-    likelihood high
-    impact medium
-    mitigation mitigate
-    owner "Mainteneur d'auto-core"
-    threatens "Une base technique commune à jour dans tous les projets"
-  }
-
   risk "Copies divergentes avec auto-build" {
     statement "Une correction faite dans une seule des deux copies rouvre l'écart"
     likelihood medium
@@ -722,7 +701,7 @@ product "auto-core" {
 
   release "R1 — Conformité aux spécifications" {
     target-date "2027-01-31"
-    theme "Code conforme aux spécifications validées, et tous les projets utilisateurs sur la même version"
+    theme "Code conforme aux spécifications validées"
     status planned
     depends-on "R0 — Existant"
     includes {
@@ -731,7 +710,6 @@ product "auto-core" {
     exit-criteria {
       "Chaque exigence validée est couverte par un test ou par une issue d'écart ouverte"
       "Chaque espace de noms cljc a un test lancé en clj et en cljs"
-      "Les projets utilisateurs déclarent auto-core et l'épinglent sur le même commit"
     }
   }
 }
