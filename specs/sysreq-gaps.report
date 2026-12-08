@@ -7,8 +7,7 @@ Base : branche specy, après retrait du code mort (nombres, HTTP, configuration,
 Fonctionnalités du PRD couvertes : 9/9 (FEAT-001 à FEAT-009).
 Critères d'acceptation couverts : tous ceux du PRD (AC-001-01 à AC-016-04).
 Contraintes du PRD reprises : toutes (cljc, environnement, monorepo, journal en cljc, copies, Unix, licence, socle).
-Exigences « à construire », sans code : aucune parmi les histoires du PRD ; restent les langues propres à une
-  application (REQ-TRD-006).
+Exigences « à construire », sans code : aucune.
 
 ## Requirement Quality
 Total requirements: 104 (fonctionnelles : 93, non fonctionnelles : 11)

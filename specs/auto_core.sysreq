@@ -430,7 +430,7 @@ requirements "Traduction" scoped-to Traduction {
     :: "Une application enrichit le jeu de base d'auto-core avec ses propres langues, sans le redéfinir"
     "Quand une application déclare ses langues, auto-core doit garder l'union de ses langues de base et de celles de
      l'application, en fusionnant les descriptions ; une langue que seule l'application déclare est ajoutée, non
-     écartée (à construire, avant R1)."
+     écartée."
     priority could
 
   REQ-TRD-007 "Rapport des traductions manquantes" : event-driven

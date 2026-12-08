@@ -1,12 +1,10 @@
 (ns auto-core.i18n.language
-  "All known languages in `automaton-core`, subsequent namespaces are forced to use only known languages there.
+  "Base languages of auto-core, that an application extends with its own.
   Language concept could be enriched with language definition or other data, for instance, the flag of a language, ...
 
-  It is only a place for language description, not to tell where it is supposed to be used
-  See cust-app themselves to know what language they use"
+  It is only a place for language description, not to tell where it is supposed to be used."
   (:require
-   [auto-core.data.map :as utils-map]
-   [clojure.set        :as set]))
+   [auto-core.data.map :as utils-map]))
 
 (defprotocol Languages
   (language [this lang-id]
@@ -41,24 +39,20 @@
         :desc "Polski"}})
 
 (defn merge-languages-map
-  "Merge maps in the argument order, so all their data are merged and the ones on the left are lower priority
+  "Merge maps in the argument order, so all their data are merged and the ones on the left are lower priority.
 
-  Each map is language definition
-  Only languages existing in all dictionaries are kept,
+  Each map is language definition. Every language of every map is kept: a language declared by one map only is added.
   Params:
   * sequence of languages matching a language id to the language description"
   [& selected-languages-seq]
-  (let [languages-ids (apply set/intersection (mapv (comp set keys) selected-languages-seq))
-        languages (-> (apply utils-map/deep-merge
-                             (map #(select-keys % languages-ids) selected-languages-seq))
-                      utils-map/add-ids)]
-    languages))
+  (-> (apply utils-map/deep-merge selected-languages-seq)
+      utils-map/add-ids))
 
 (defn make-automaton-core-languages
   "Create a `Languages` instance
   Params:
-  * `selected-languages` is a dictionary which can add data and restrict the use of some languages in subpart of the app
-  The final map consists in the languages defined in both `selected-languages` `core-lang/base-languages`
+  * `selected-languages` are the languages of the application: they add data to the base languages, and add their own
+  The final map consists in the base languages of auto-core and the ones of `selected-languages`
   The language data map are merged, see `merge-languages-map` for details"
   [& selected-languages-seq]
   (->AutomatonCoreLanguages (apply merge-languages-map core-languages-dict selected-languages-seq)))
