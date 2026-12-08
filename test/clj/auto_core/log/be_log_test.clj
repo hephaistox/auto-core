@@ -1,13 +1,14 @@
 (ns auto-core.log.be-log-test
   (:require
-   [auto-core.log        :as core-log]
-   [auto-core.log.be-log :as sut]
+   [auto-core.log                 :as core-log]
+   [auto-core.log.be-log          :as sut]
    [auto-core.log.be-registry]
    [auto-core.log.log4j2]
-   [auto-core.log.mask   :as log-mask]
+   [auto-core.log.mask            :as log-mask]
    [auto-core.log.registry]
-   [clojure.string       :as str]
-   [clojure.test         :refer [deftest is testing]]))
+   [auto-core.log.static-ns-level :as log-static-ns-level]
+   [clojure.string                :as str]
+   [clojure.test                  :refer [deftest is testing]]))
 
 (deftest log-test
   (testing
@@ -60,3 +61,17 @@
                                                             (ex-info "msg"
                                                                      {:password "secret"}))))))
          (finally (log-mask/reset-sensitive-keys! #{})))))
+
+(deftest declare-rules-test
+  (testing "Rules declared by the project choose the loggers at the next macro expansion"
+    (log-static-ns-level/reset-project-rules! [])
+    (try (is (nil? (macroexpand-1 `(core-log/declare-rules! [{:rule-id :this-test
+                                                              :re #"auto-core.log.be-log-test"
+                                                              :min-level :trace
+                                                              :logger
+                                                              :auto-core.log.registry/print}]))))
+         (binding [*ns* (the-ns 'auto-core.log.be-log-test)]
+           (is (= `((juxt ~auto-core.log.be-registry/simple-print) ~*ns* :trace "Hey")
+                  (macroexpand `(core-log/trace "Hey")))
+               "trace is printed, where auto-core's default would silence it"))
+         (finally (log-static-ns-level/reset-project-rules! [])))))

@@ -120,7 +120,7 @@ requirements "Journal" scoped-to Journal {
 
   REQ-JRN-014 "Règles déclarées par chaque projet" : ubiquitous
     source "AC-002-06 ; question « Règles de journalisation propres aux projets »"
-    :: "À construire, avant R1 : chaque application règle ses journaux sans modifier auto-core"
+    :: "Chaque application règle ses journaux sans modifier auto-core"
     "auto-core doit permettre à chaque projet de déclarer ses propres règles de journal, appliquées avant les règles
      par défaut d'auto-core ; ces dernières ne servent que de repli (fallback), pour les espaces de noms qu'aucune
      règle du projet ne couvre."
