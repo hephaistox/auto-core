@@ -7,7 +7,7 @@ product "auto-core" {
   vision "auto-core rassemble les fonctions que l'on souhaite mettre à disposition de tous les projets utilisant automaton.
           Les fonctionnalités typiques sont les journaux, validation des données, identifiants, structures de données,
           textes, traduction, configuration, et outils système. Écrites une fois, en cljc quand c'est possible, elles se
-          comportent de la même façon en ligne de commande, côté serveur et dans le navigateur."
+          comportent de la même façon en Clojure et en ClojureScript."
 
   problem {
     situation "Hephaistox développe des bibliothèques (auto-opti, auto-js, auto-web, auto-sim) et des applications
@@ -574,10 +574,10 @@ product "auto-core" {
   // Hypothèses de travail, risques, contraintes, questions
   // ---------------------------------------------------------------------------
 
-  assumption "Les mêmes fonctions suffisent à toutes les plateformes visées" {
-    statement "Les plateformes visées (ligne de commande, serveur, navigateur, Android) se contentent des mêmes fonctions de base, avec une implémentation clj et une cljs"
-    impact-if-wrong "Une plateforme demande des adaptations propres, et le code cljc doit être découpé"
-    validation-plan "Lister à la relecture les plateformes réellement visées, dont Android"
+  assumption "Les mêmes fonctions de base suffisent en clj et en cljs" {
+    statement "Le code se contente des mêmes fonctions de base, avec une implémentation clj et une cljs ; le seul axe qui les distingue est clj contre cljs, auto-core ne dépendant d'aucune techno ni plateforme"
+    impact-if-wrong "clj ou cljs demande des adaptations propres, et le code cljc doit être découpé"
+    validation-plan "Lister à la relecture les fonctions de base dont le comportement diffère entre clj et cljs"
     status unvalidated
     underpins "FEAT-001", "FEAT-003", "FEAT-005"
   }
