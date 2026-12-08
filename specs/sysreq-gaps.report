@@ -1,0 +1,42 @@
+# System Requirements Report — 2026-12-08
+
+Rapport de couverture de specs/auto_core.sysreq.
+Base : branche specy, après retrait du code mort (nombres, HTTP, configuration, mots-clés).
+
+## Coverage
+Fonctionnalités du PRD couvertes : 9/9 (FEAT-001 à FEAT-009).
+Critères d'acceptation couverts : tous ceux du PRD (AC-001-01 à AC-016-04, dont AC-002-06, AC-003-01 et AC-005-01,
+  à construire).
+Contraintes du PRD reprises : toutes (cljc, environnement, monorepo, journal en cljc, copies, Unix, licence, socle).
+Exigences « à construire », sans code : REQ-JRN-014 (règles par projet), REQ-JRN-017 (masquage, issue #41),
+  REQ-SCH-008 (conversion sans perte, issue #42).
+
+## Requirement Quality
+Total requirements: 106 (fonctionnelles : 95, non fonctionnelles : 11)
+With source traceability: 106/106 (100 %)
+With rationale (::): 106/106 (100 %)
+Rationale marquée « déduite » : 11 (REQ-JRN-016, REQ-DON-002, 003, 012, REQ-TXT-001, REQ-TRT-003, 005,
+  REQ-EXT-007, 008, REQ-FIC-002, REQ-NFR-011)
+Priorités : must 64, should 37, could 5
+Reprises d'auto-build : 35 exigences citent leur exigence d'auto-build dans leur source (REQ-TRT, REQ-AFF-001 à 005,
+  REQ-EXT, REQ-FIC-003 à 008, REQ-NFR-006).
+
+## Potential Gaps
+- Écarts entre le code et les exigences : 14, détaillés dans ecarts.md (E-01 à E-14). Les plus graves : E-01
+  (règles de production jamais appliquées), E-03 (message joint perdu), E-04 (destination inconnue qui casse un
+  journal en ClojureScript).
+- Destinations de suivi d'erreurs (error-tracking-context, error-tracking-alert) : déclarées dans le registre et
+  dans les règles de production, sans implémentation ni fonctionnalité du PRD. À construire ou à retirer.
+- REQ-TXT-001 : la liste des directives de format communes à Clojure et à goog.string est déduite ; à confirmer.
+- REQ-TRT-001 : l'usage affiché est « Usage: bb <traitement> », hérité d'auto-build ; un traitement lancé
+  autrement que par bb affiche donc un usage faux. À trancher sans casser la copie.
+- Aucune exigence de performance chiffrée hors de la file de priorité (REQ-DON-009) et du journal (REQ-JRN-012) :
+  les autres fonctions sont de simples enveloppes.
+
+## Vérification hors tests automatiques
+- REQ-NFR-005 : comparaison des copies avec auto-build à la main, à chaque modification d'un espace de noms
+  partagé (choix du PRD).
+- REQ-NFR-006 : Linux par la CI (Ubuntu), macOS par le développement quotidien.
+- REQ-NFR-008, REQ-NFR-009 : relecture (LICENSE.md, commentaires).
+- REQ-EXT-011 : attente de 10 ms entre deux lectures d'un flux vide, invisible de l'extérieur ; relecture du code.
+- REQ-DON-013 : lancement du benchmark (clojure -M:bench), pas en CI.

@@ -1,0 +1,35 @@
+# auto-core — Écarts
+
+Écarts relevés entre le code et les exigences de `auto_core.sysreq`, à corriger avant R1.
+
+Chaque écart décrit l'existant et sa source. Les exigences « à construire » (REQ-JRN-014, REQ-JRN-017,
+REQ-SCH-008) n'ont pas encore de code : elles ne sont pas listées ici.
+
+## Anomalies
+
+| Id | Constat | Source | Exigence concernée |
+|----|---------|--------|--------------------|
+| E-01 | L'environnement est une chaîne (`"production"`), lue dans la propriété système `env`. Les règles de journal comparent ce champ à un mot-clé (`:env :production`). Les deux règles par défaut de production ne s'appliquent donc jamais, quel que soit l'environnement. | `src/cljc/auto_core/env.cljc:env`, `src/cljc/auto_core/log/static_ns_level.cljc:filter-rules-by-env` | REQ-ENV-001, REQ-JRN-010 |
+| E-03 | Le message joint à un journal d'exception ou de données est construit dans un `when` dont le résultat est jeté : seul l'objet est journalisé. Dans `be-log/log-data`, `level` n'est en plus pas dé-quoté. | `src/clj/auto_core/log/be_log.clj:log-exception, log-data`, `src/cljc/auto_core/log/fe_log.cljc:log-exception, log-data` | REQ-JRN-007 |
+| E-04 | En ClojureScript, une destination sans implémentation (les deux destinations de suivi d'erreurs) donne `nil` dans `juxt` : l'appel du journal échoue à l'exécution, sans signalement. En Clojure, elle est signalée à la compilation et écartée. | `src/cljc/auto_core/log/fe_log.cljc:logger-ids-to-logger-fns`, `src/cljc/auto_core/log/registry.cljc` | REQ-JRN-013 |
+| E-06 | `add-default` décode sans le registre d'auto-core : un schéma qui utilise `:merge` lève `:malli.core/invalid-schema`. | `src/cljc/auto_core/schema.cljc:add-default` | REQ-SCH-004, REQ-SCH-007 |
+| E-07 | `close-map-schema` ne ferme une map que si elle a une map de propriétés en deuxième position : `[:map [:a :int]]` reste ouverte. | `src/cljc/auto_core/schema.cljc:close-map-schema` | REQ-SCH-006 |
+| E-09 | Les options passées à tempura sont mal nommées : `:default-local` au lieu de `:default-locale`, `:cache-locales` au lieu de `:cache-locales?`. Elles sont ignorées : la langue de repli est celle de tempura (`:en`), pas `:fr`. Le cache est toujours désactivé (`debug` vaut `true` en dur). La docstring de `make-translator` dit que le dernier dictionnaire a la plus faible priorité, alors que `deep-merge` lui donne la plus forte. | `src/cljc/auto_core/i18n/translator/tempura.cljc:create-opts, make-translator` | REQ-TRD-001 |
+| E-11 | En ClojureScript, l'environnement vaut toujours `"dev"` : aucune valeur ne peut être donnée au lancement. | `src/cljc/auto_core/env.cljc:env` | REQ-ENV-001 |
+
+## Écarts de portabilité
+
+| Id | Constat | Source | Exigence concernée |
+|----|---------|--------|--------------------|
+| E-02 | Côté navigateur, les données d'un journal sont jointes par `str/join` sans mise en forme ; seul le serveur les passe à `pprint`. | `src/cljc/auto_core/log/print.cljs:log-fn`, `src/clj/auto_core/log/log4j2.clj:one-liner-print` | REQ-JRN-006 |
+| E-08 | La file de taille fixe est un fichier `.clj` (`clojure.lang.PersistentQueue`) rangé dans `src/cljc` : elle n'existe pas en ClojureScript. | `src/cljc/auto_core/data/fixed_size_queue.clj` | REQ-DON-007, REQ-NFR-004 |
+| E-10 | Le rapport des traductions manquantes compare l'ensemble des langues d'une clé aux langues attendues telles quelles : si elles sont données en vecteur, toutes les clés sont signalées. | `src/cljc/auto_core/i18n/missing_translation_report.cljc:key-with-missing-languages` | REQ-TRD-007 |
+
+## Règles et dépendances
+
+| Id | Constat | Source | Exigence concernée |
+|----|---------|--------|--------------------|
+| E-05 | Trois règles de journal par défaut citent d'autres projets (`monorepo-app.*`, `auto-web.duplex.message-handler`, `auto-web.middleware.log-http`), une quatrième un espace de noms qui n'existe plus (`auto-core.adapters.edn-utils`). | `src/cljc/auto_core/log/static_ns_level.cljc:ns-rules` | REQ-JRN-015 |
+| E-12 | `echo/actions.clj` et `echo/action-printers` n'existent que dans auto-core : `echo` n'est pas une copie exacte d'auto-build. Le formateur s'appelle `auto-build.code.formatter` d'un côté et `auto-core.os.formatter` de l'autre (écart de nom, admis). | `src/clj/auto_core/echo.clj`, `src/clj/auto_core/echo/actions.clj` | REQ-NFR-005 |
+| E-13 | Aucun contrôle des vulnérabilités publiées ne couvre les dépendances Clojure : Dependabot ne suit que npm et les actions GitHub, `bb deps` met à jour sans auditer. | `.github/dependabot.yml`, `.github/workflows/dependencies.yml` | REQ-NFR-010 |
+| E-14 | `http-kit` et `lambdaisland/uri` restent déclarés dans `deps.edn`, alors qu'aucun code ne les utilise depuis le retrait de l'HTTP. | `deps.edn` | REQ-NFR-011 |
