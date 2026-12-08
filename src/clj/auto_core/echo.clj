@@ -1,9 +1,6 @@
 (ns auto-core.echo
   (:require
-   [auto-core.echo.actions :as build-echo-actions]
    [auto-core.echo.headers :as build-echo-headers]))
-
-(def action-printers build-echo-actions/printers)
 
 (def level1-header
   (let [{:keys [h1 h1-valid h1-error h2 h2-error h3 normalln errorln uri-str exceptionln print-cmd]}

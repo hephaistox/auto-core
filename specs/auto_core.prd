@@ -447,7 +447,6 @@ product "auto-core" {
         acceptance-criteria {
           AC-014-01 "Le traitement s'affiche comme un titre, ses étapes comme des sous-titres indentés"
           AC-014-02 "La fin est verte en cas de succès, rouge en cas d'échec ; les erreurs et exceptions sont en rouge"
-          AC-014-03 "Plusieurs actions parallèles s'affichent chacune avec son préfixe"
         }
       }
     }
