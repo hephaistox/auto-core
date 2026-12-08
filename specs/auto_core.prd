@@ -533,16 +533,8 @@ product "auto-core" {
     statement "Le code se contente des mêmes fonctions de base, avec une implémentation clj et une cljs ; le seul axe qui les distingue est clj contre cljs, auto-core ne dépendant d'aucune techno ni plateforme"
     impact-if-wrong "clj ou cljs demande des adaptations propres, et le code cljc doit être découpé"
     validation-plan "Lister à la relecture les fonctions de base dont le comportement diffère entre clj et cljs"
-    status unvalidated
+    status validated
     underpins "FEAT-001", "FEAT-003", "FEAT-005"
-  }
-
-  assumption "Les règles de journalisation conviennent à tous les projets" {
-    statement "Les règles de journalisation écrites dans auto-core, qui citent des espaces de noms d'auto-web et de monorepo-app, conviennent à toutes les applications"
-    impact-if-wrong "Une application ne peut pas régler ses propres journaux sans modifier auto-core"
-    validation-plan "Recenser à la relecture les besoins de réglage de landing et d'auto-web"
-    status unvalidated
-    underpins "FEAT-001"
   }
 
   risk "Copies divergentes avec auto-build" {
