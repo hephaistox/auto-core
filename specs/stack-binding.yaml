@@ -88,13 +88,16 @@ outils:
 
 # Chaîne de validation (« Commit validation », à chaque push), dans l'ordre
 chaineCI:
-  - { etape: epinglage,      outil: "bb deps-check (pins Hephaistox, shadow-cljs)", bloque: oui }
   - { etape: lint,           outil: "bb lint -v",                             bloque: oui }
   - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-003" }
   - { etape: tests,          outil: "bb gha (tests clj, puis cljs sous Node.js)", bloque: oui, exigences: "REQ-NFR-007" }
   - { etape: vulnerabilites, outil: "bb vulns (OSV.dev)",                     bloque: oui, exigences: "REQ-NFR-010" }
   - { etape: benchmark,      outil: "clojure -M:bench check",                 bloque: oui, exigences: "REQ-DON-013" }
   - { etape: informations,   outil: "bb heph-info",                           bloque: non }
+
+# Dépendances à jour pour main (« Dependencies up to date », sur les pull requests vers main et sur main)
+chaineMain:
+  - { etape: dependances,    outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs)", bloque: "vers main seulement", exigences: "REQ-MNT-001, REQ-MNT-011 d'auto-build" }
 
 # Workflows périodiques
 periodiques:
