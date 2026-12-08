@@ -104,8 +104,9 @@ requirements "Journal" scoped-to Journal {
   REQ-JRN-012 "Choix fait à la compilation" : ubiquitous
     depends-on REQ-JRN-008
     source "AC-002-03"
-    :: "Un journal écarté ne coûte rien à l'exécution ; seuls les arguments calculés par l'appelant restent évalués,
-        à sa charge. Changer une règle demande de recompiler"
+    :: "Un journal écarté n'émet aucun code : ni appel ni évaluation de ses arguments, coût nul à l'exécution. Pour un
+        journal retenu, seuls les arguments que l'appelant calcule lui-même sont évalués, à sa charge. Changer une
+        règle demande de recompiler"
     "auto-core doit choisir les destinations de chaque appel de journal à la compilation, sans évaluer aucune règle à
      l'exécution."
     priority must
