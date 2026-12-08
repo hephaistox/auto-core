@@ -643,10 +643,10 @@ product "auto-core" {
 
   open-question "Règles de journalisation propres aux projets" {
     question "Les règles de journalisation doivent-elles rester dans auto-core, ou chaque application doit-elle déclarer les siennes ?"
-    context "Les règles citent auto-web et monorepo-app, et deux destinations (suivi d'erreurs) sont déclarées sans implémentation"
+    context "Les règles citent auto-web et monorepo-app, et deux destinations (suivi d'erreurs) sont déclarées sans implémentation. Décision : auto-core ne référence aucun autre projet Automaton — retirer de la liste par défaut les trois règles qui citent auto-web/monorepo-app, et exposer l'injection des règles par projet (l'arité à deux arguments de make-static-ns-level-strategy existe mais n'est pas exposée par auto-core.log). Chaque projet déclare alors les siennes."
     owner "Anthony Caumond"
     deadline 2027-01-31
-    status open
+    status resolved
     blocks "FEAT-001"
   }
 
