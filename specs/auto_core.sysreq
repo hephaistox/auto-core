@@ -720,7 +720,7 @@ requirements "Fichiers" scoped-to Fichiers {
 
   REQ-FIC-002 "Recherche dans les parents" : event-driven
     source "AC-016-01"
-    :: "Déduite : retrouver la racine d'un projet depuis un de ses sous-répertoires"
+    :: "retrouver la racine d'un projet depuis un de ses sous-répertoires"
     "Quand un fichier est cherché depuis un répertoire, auto-core doit le chercher dans ce répertoire puis dans chacun
      de ses parents, et rendre le premier répertoire qui le contient."
     priority could
