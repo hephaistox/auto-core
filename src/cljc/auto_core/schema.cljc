@@ -79,3 +79,14 @@
                 data
                 (malli-transform/default-value-transformer {::malli-transform/add-optional-keys
                                                             true})))
+
+(defn coerce
+  "Converts `data` received as strings (a request, a command line) to the types of `schema`, without loss: `\"42\"`
+  becomes `42` for an `:int`, `\"42abc\"` is refused.
+
+  Returns `{:data <converted data>}` when the converted data conforms to `schema`, otherwise the refusal of
+  `validate-data-humanize`: `{:error <humanized error> :schema schema :data data}`, with the data as received."
+  [schema data]
+  (let [schema (malli/schema schema {:registry registry})
+        converted (malli/decode schema data (malli-transform/string-transformer))]
+    (if (malli/validate schema converted) {:data converted} (validate-data-humanize schema data))))
