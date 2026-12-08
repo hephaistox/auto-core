@@ -217,7 +217,7 @@ product "auto-core" {
       indicator "Lignes différentes entre les copies, hors nom d'espace de noms et alignement"
       target "0"
       baseline "0 au 2026-12-08"
-      measurement "diff des fichiers après renommage auto-build → auto-core (proposé : contrôle automatique en CI)"
+      measurement "diff des fichiers après renommage auto-build → auto-core, contrôlé à la main à chaque modification d'un espace de noms partagé (pas de vérification automatisée)"
     }
   }
 
