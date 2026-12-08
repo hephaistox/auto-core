@@ -839,7 +839,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-011 "Dépendances utilisées seulement" : ubiquitous
     source "Non-goal: Réimplémenter les bibliothèques de l'écosystème ; question « Fonctions que personne n'utilise »"
-    :: "Déduite : chaque dépendance transmise aux projets doit servir"
+    :: "chaque dépendance transmise aux projets doit servir"
     "auto-core doit ne déclarer comme dépendance que des bibliothèques que son code utilise."
     priority should
 }
