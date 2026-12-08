@@ -1,13 +1,9 @@
-// auto-core — Exigences système, tirées de la fiche produit et confrontées au code
-// Base analysée : branche specy, après retrait du code mort (nombres, HTTP, configuration, mots-clés).
-// Chaque exigence cite le critère d'acceptation (AC) ou la contrainte du PRD qu'elle satisfait, puis le code qui la
-// démontre (« code : fichier:fonction »). Les raisons marquées « déduite » ne sont écrites ni dans le code ni dans la
-// documentation : elles sont à confirmer à la relecture. Les exigences « à construire » n'ont pas encore de code.
-// Quand le code s'écarte d'une exigence, l'écart est décrit dans ecarts.md (E-xx), cité dans la raison.
+// auto-core — Exigences système
+// Les raisons marquées « déduite » sont à confirmer à la relecture. Les exigences « à construire » n'ont pas encore de
+// code.
 // Le système nommé dans les énoncés est « auto-core » : la bibliothèque clj/cljs/cljc utilisée par les projets
-// Hephaistox.
-// Les espaces de noms copiés d'auto-build reprennent les énoncés d'auto_build.sysreq, au nom du système près et
-// avec « traitement » pour « tâche » ; leur source cite l'exigence d'auto-build correspondante.
+// Hephaistox. Les traitements, commandes, affichage et fichiers reprennent les énoncés d'auto-build, avec
+// « traitement » pour « tâche ».
 // Contextes : Journal (JRN), Validation (SCH), Identifiants (IDT), Structures de données (DON), Textes (TXT),
 // Traduction (TRD), Environnement (ENV), Traitements en ligne de commande (TRT, AFF), Commandes externes (EXT),
 // Fichiers (FIC), exigences non fonctionnelles (NFR).
@@ -20,7 +16,7 @@ requirements "Journal" scoped-to Journal {
   prd-source "auto_core.prd"
 
   REQ-JRN-001 "Six niveaux" : ubiquitous
-    source "AC-001-01 ; code : src/cljc/auto_core/log.cljc, src/cljc/auto_core/log/log_levels.cljc:levels-sequence"
+    source "AC-001-01"
     :: "Un vocabulaire de gravité commun à tous les projets, ordonné pour filtrer par seuil"
     "auto-core doit offrir six niveaux de journal, ordonnés du plus détaillé au plus grave : trace, debug, info,
      warn, error, fatal."
@@ -28,14 +24,14 @@ requirements "Journal" scoped-to Journal {
 
   REQ-JRN-002 "Quatre formes par niveau" : ubiquitous
     depends-on REQ-JRN-001
-    source "AC-001-02 ; code : src/cljc/auto_core/log.cljc"
+    source "AC-001-02"
     :: "Journaliser un message, une exception ou des données sans les convertir à la main"
     "auto-core doit offrir, pour chaque niveau, un journal de message, un journal d'exception, un journal de données
      et un journal de texte à formater."
     priority must
 
   REQ-JRN-003 "Un seul point d'entrée en cljc" : ubiquitous
-    source "Constraint: Journal en cljc ; AC-001-03 ; code : src/cljc/auto_core/log.cljc"
+    source "Constraint: Journal en cljc ; AC-001-03"
     :: "Mettre un code en cljc ne doit pas empêcher de journaliser, et le choix serveur ou navigateur doit pouvoir
         être repoussé"
     "auto-core doit offrir un même appel de journal, utilisable sans changement depuis un espace de noms clj, cljs
@@ -43,14 +39,14 @@ requirements "Journal" scoped-to Journal {
     priority must
 
   REQ-JRN-004 "Destination texte côté serveur" : event-driven
-    source "AC-001-03 ; code : src/clj/auto_core/log/log4j2.clj:log-fn"
+    source "AC-001-03"
     :: "log4j2 stocke et transporte les journaux du serveur : auto-core ne fait que lui confier les messages"
     "Quand un code Clojure journalise vers la destination texte, auto-core doit transmettre le message à log4j2, par
      tools.logging, au niveau du journal et sous le nom de l'espace de noms appelant."
     priority must
 
   REQ-JRN-005 "Destination texte côté navigateur" : event-driven
-    source "AC-001-03 ; code : src/cljc/auto_core/log/print.cljs:get-logger"
+    source "AC-001-03"
     :: "La console du navigateur filtre par niveau : chaque niveau doit arriver dans la méthode correspondante"
     "Quand un code ClojureScript journalise vers la destination texte, auto-core doit écrire le message dans la
      console avec console.log pour trace, console.debug pour debug, console.info pour info, console.warn pour warn et
@@ -58,25 +54,22 @@ requirements "Journal" scoped-to Journal {
     priority must
 
   REQ-JRN-006 "Données mises en forme" : event-driven
-    source "AC-001-04 ; code : src/clj/auto_core/log/log4j2.clj:one-liner-print"
-    :: "Une map écrite sur une seule ligne est illisible dès qu'elle grossit. Écart E-02 : seul le serveur met en
-        forme, la console reçoit le texte brut"
+    source "AC-001-04"
+    :: "Une map écrite sur une seule ligne est illisible dès qu'elle grossit"
     "Quand un journal contient une map, un ensemble ou un vecteur, auto-core doit l'écrire mis en forme sur plusieurs
      lignes, en Clojure comme en ClojureScript."
     priority should
 
   REQ-JRN-007 "Message joint à une exception ou à des données" : event-driven
     depends-on REQ-JRN-002
-    source "AC-001-02 ; code : src/clj/auto_core/log/be_log.clj:log-exception, log-data ;
-            src/cljc/auto_core/log/fe_log.cljc:log-exception, log-data"
-    :: "Le message dit pourquoi l'exception ou les données sont journalisées. Écart E-03 : le message joint est
-        aujourd'hui perdu"
+    source "AC-001-02"
+    :: "Le message dit pourquoi l'exception ou les données sont journalisées"
     "Quand un journal d'exception ou de données reçoit un message en plus, auto-core doit écrire ce message avec
      l'exception ou les données."
     priority must
 
   REQ-JRN-008 "Règles de journal" : ubiquitous
-    source "AC-002-01 ; code : src/cljc/auto_core/log/static_ns_level.cljc:ns-rules"
+    source "AC-002-01"
     :: "Régler le détail par endroit du code et par environnement, sans toucher aux appels"
     "auto-core doit choisir les destinations d'un journal d'après des règles qui associent chacune une expression
      régulière sur le nom de l'espace de noms, un environnement facultatif, un niveau minimum et un niveau maximum
@@ -85,7 +78,7 @@ requirements "Journal" scoped-to Journal {
 
   REQ-JRN-009 "Première règle qui correspond" : event-driven
     depends-on REQ-JRN-008
-    source "AC-002-02 ; code : src/cljc/auto_core/log/static_ns_level.cljc:filter-rules-by-unique-loggers"
+    source "AC-002-02"
     :: "L'ordre des règles suffit à exprimer les exceptions, sans calcul de priorité"
     "Quand plusieurs règles dont l'expression correspond à l'espace de noms visent une même destination, auto-core
      doit appliquer à cette destination la première d'entre elles."
@@ -93,16 +86,15 @@ requirements "Journal" scoped-to Journal {
 
   REQ-JRN-010 "Règles par défaut de l'environnement" : event-driven
     depends-on REQ-JRN-008, REQ-ENV-001
-    source "AC-002-02 ; code : src/cljc/auto_core/log/static_ns_level.cljc:apply-strategy"
-    :: "Tout espace de noms est journalisé sans règle propre. Écart E-01 : les règles par défaut de production ne
-        s'appliquent jamais"
+    source "AC-002-02"
+    :: "Tout espace de noms est journalisé sans règle propre"
     "Quand aucune règle propre à l'espace de noms ne vise une destination, auto-core doit appliquer à cette
      destination les règles par défaut sans environnement ou de l'environnement courant."
     priority must
 
   REQ-JRN-011 "Journal écarté" : unwanted
     depends-on REQ-JRN-008
-    source "AC-002-02 ; code : src/cljc/auto_core/log/static_ns_level.cljc:apply-strategy"
+    source "AC-002-02"
     :: "Un journal qu'aucune règle ne retient ne doit rien écrire"
     "Si aucune règle ne retient un journal pour son espace de noms, son niveau et l'environnement, alors auto-core
      doit ne l'écrire nulle part."
@@ -110,7 +102,7 @@ requirements "Journal" scoped-to Journal {
 
   REQ-JRN-012 "Choix fait à la compilation" : ubiquitous
     depends-on REQ-JRN-008
-    source "AC-002-03 ; code : src/cljc/auto_core/log.cljc:stgy ; src/cljc/auto_core/log/static_ns_level.cljc"
+    source "AC-002-03"
     :: "Un journal écarté ne coûte rien à l'exécution ; seuls les arguments calculés par l'appelant restent évalués,
         à sa charge. Changer une règle demande de recompiler"
     "auto-core doit choisir les destinations de chaque appel de journal à la compilation, sans évaluer aucune règle à
@@ -118,40 +110,35 @@ requirements "Journal" scoped-to Journal {
     priority must
 
   REQ-JRN-013 "Destination inconnue" : unwanted
-    source "AC-002-05 ; code : src/clj/auto_core/log/be_log.clj:logger-ids-to-logger-fns ;
-            src/cljc/auto_core/log/fe_log.cljc:logger-ids-to-logger-fns"
-    :: "Une destination déclarée mais pas encore construite ne doit pas faire taire les autres. Écart E-04 : en
-        ClojureScript, l'appel échoue"
+    source "AC-002-05"
+    :: "Une destination déclarée mais pas encore construite ne doit pas faire taire les autres"
     "Si une règle retenue nomme une destination sans implémentation sur la plateforme, alors auto-core doit le
      signaler et écrire le journal dans les autres destinations retenues."
     priority must
 
   REQ-JRN-014 "Règles déclarées par chaque projet" : ubiquitous
-    source "AC-002-06 ; question « Règles de journalisation propres aux projets » ;
-            code : src/cljc/auto_core/log/static_ns_level.cljc:make-static-ns-level-strategy"
-    :: "À construire, avant R1 : chaque application règle ses journaux sans modifier auto-core ; l'arité à deux
-        arguments existe mais auto-core.log ne l'expose pas"
+    source "AC-002-06 ; question « Règles de journalisation propres aux projets »"
+    :: "À construire, avant R1 : chaque application règle ses journaux sans modifier auto-core"
     "auto-core doit permettre à chaque projet de déclarer ses propres règles de journal, appliquées à la place des
      règles par défaut d'auto-core."
     priority must
 
   REQ-JRN-015 "Règles par défaut indépendantes des autres projets" : ubiquitous
-    source "AC-002-06 ; code : src/cljc/auto_core/log/static_ns_level.cljc:ns-rules"
-    :: "auto-core ne connaît aucun projet qui l'utilise. Écart E-05 : trois règles citent auto-web et monorepo-app,
-        une quatrième un espace de noms disparu"
+    source "AC-002-06"
+    :: "auto-core ne connaît aucun projet qui l'utilise"
     "auto-core doit ne citer, dans ses règles de journal par défaut, aucun espace de noms qui n'est pas le sien."
     priority must
 
   REQ-JRN-016 "Niveau par défaut" : state-driven
     depends-on REQ-JRN-010
-    source "AC-002-02 ; code : src/cljc/auto_core/log/static_ns_level.cljc:ns-rules"
+    source "AC-002-02"
     :: "Déduite : info et plus suffisent à suivre une application sans la noyer sous le détail"
     "Tant qu'aucune règle propre ne s'applique à un espace de noms, auto-core doit écrire vers la destination texte
      les journaux de niveau info et plus graves, et écarter trace et debug."
     priority should
 
   REQ-JRN-017 "Données sensibles masquées" : event-driven
-    source "AC-003-01 ; issue #41"
+    source "AC-003-01"
     :: "À construire, avant R1 : un journal qui fuit ne doit révéler ni secret ni donnée personnelle"
     "Quand un journal contient des données dont une clé est déclarée sensible, auto-core doit en écrire la valeur
      masquée, en Clojure comme en ClojureScript."
@@ -166,56 +153,54 @@ requirements "Validation des données" scoped-to Validation {
   prd-source "auto_core.prd"
 
   REQ-SCH-001 "Donnée conforme ou non" : event-driven
-    source "AC-004-01 ; code : src/cljc/auto_core/schema.cljc:validate-data"
+    source "AC-004-01"
     :: "Vérifier une donnée aux frontières d'une brique"
     "Quand une donnée est confrontée à un schéma, auto-core doit répondre vrai si elle est conforme et faux sinon."
     priority must
 
   REQ-SCH-002 "Refus expliqué" : unwanted
-    source "AC-004-02 ; code : src/cljc/auto_core/schema.cljc:validate-data-humanize"
+    source "AC-004-02"
     :: "Trouver tout de suite le champ à corriger, et la brique fautive"
     "Si une donnée n'est pas conforme à son schéma, alors auto-core doit rendre l'erreur lisible champ par champ, avec
      une suggestion pour une clé mal orthographiée, accompagnée de la donnée et du schéma."
     priority must
 
   REQ-SCH-003 "Aucune erreur pour une donnée conforme" : event-driven
-    source "AC-004-02 ; code : src/cljc/auto_core/schema.cljc:validate-data-humanize"
+    source "AC-004-02"
     :: "Tester l'absence d'erreur suffit à accepter la donnée"
     "Quand une donnée conforme est vérifiée avec explication, auto-core doit ne rendre aucune erreur."
     priority must
 
   REQ-SCH-004 "Schémas reconnus" : ubiquitous
-    source "AC-004-03 ; code : src/cljc/auto_core/schema.cljc:registry"
-    :: "Les schémas composés (:merge, :union, :select-keys) évitent de recopier les schémas communs. Écart E-06 :
-        les valeurs par défaut ignorent ce registre"
+    source "AC-004-03"
+    :: "Les schémas composés (:merge, :union, :select-keys) évitent de recopier les schémas communs"
     "auto-core doit reconnaître, dans chacune de ses fonctions de validation, les schémas de Malli et ceux de
      malli.util, dont :merge."
     priority must
 
   REQ-SCH-005 "Schéma invalide" : unwanted
-    source "AC-004-04 ; code : src/cljc/auto_core/schema.cljc:validate, validate-humanize"
+    source "AC-004-04"
     :: "Vérifier un schéma reçu d'ailleurs sans avoir à attraper d'exception"
     "Si un schéma vérifié n'est pas un schéma valide, alors auto-core doit répondre faux, ou rendre le message
      « Schema not valid: <schéma> », sans lever d'exception."
     priority must
 
   REQ-SCH-006 "Map fermée" : event-driven
-    source "AC-004-05 ; code : src/cljc/auto_core/schema.cljc:close-map-schema"
-    :: "Refuser une clé imprévue, souvent une faute de frappe. Écart E-07 : une map écrite sans propriétés n'est pas
-        fermée"
+    source "AC-004-05"
+    :: "Refuser une clé imprévue, souvent une faute de frappe"
     "Quand un schéma de map est fermé, auto-core doit rendre non conforme toute donnée qui contient une clé que le
      schéma ne prévoit pas."
     priority should
 
   REQ-SCH-007 "Valeurs par défaut" : event-driven
-    source "AC-004-06 ; code : src/cljc/auto_core/schema.cljc:add-default"
+    source "AC-004-06"
     :: "Une donnée complète sans répéter les valeurs par défaut à chaque appel"
     "Quand une donnée est complétée par son schéma, auto-core doit ajouter les valeurs par défaut que le schéma
      déclare pour les clés absentes, optionnelles comprises."
     priority should
 
   REQ-SCH-008 "Conversion sans perte" : event-driven
-    source "AC-005-01 ; issue #42"
+    source "AC-005-01"
     :: "À construire, dans R1 : valider une requête en une étape, sans qu'une conversion tronque une valeur"
     "Quand une donnée reçue est convertie vers les types de son schéma, auto-core doit convertir une chaîne qui
      représente entièrement une valeur du type attendu, comme « 42 » en 42, et refuser une chaîne qui n'en
@@ -231,19 +216,19 @@ requirements "Identifiants" scoped-to Identifiants {
   prd-source "auto_core.prd"
 
   REQ-IDT-001 "Identifiant chronologique" : ubiquitous
-    source "AC-006-01 ; code : src/cljc/auto_core/uuid.cljc:time-based-uuid"
+    source "AC-006-01"
     :: "Trier des enregistrements par identifiant, c'est les trier par création"
     "auto-core doit générer des identifiants chronologiques dont l'ordre de tri est l'ordre de leur création."
     priority must
 
   REQ-IDT-002 "Identifiant impossible à deviner" : ubiquitous
-    source "AC-006-02 ; code : src/cljc/auto_core/uuid.cljc:unguessable"
+    source "AC-006-02"
     :: "Un identifiant exposé (lien, jeton) ne doit pas permettre de trouver les autres"
     "auto-core doit générer des identifiants à ne pas deviner sous forme d'uuid de version 4, tirés au hasard."
     priority must
 
   REQ-IDT-003 "Identifiants uniques" : ubiquitous
-    source "AC-006-03 ; code : src/cljc/auto_core/uuid.cljc"
+    source "AC-006-03"
     :: "Un identifiant désigne un seul objet"
     "auto-core doit générer des identifiants tous différents, de l'une comme de l'autre sorte."
     priority must
@@ -257,90 +242,89 @@ requirements "Structures de données" scoped-to Donnees {
   prd-source "auto_core.prd"
 
   REQ-DON-001 "Fusion profonde" : event-driven
-    source "AC-007-01 ; code : src/cljc/auto_core/data/map.cljc:deep-merge"
+    source "AC-007-01"
     :: "Superposer des réglages par couches, chaque couche ne précisant que ce qu'elle change"
     "Quand des maps imbriquées sont fusionnées, auto-core doit fusionner récursivement les valeurs qui sont des maps
      et garder, pour toute autre valeur, celle de la dernière map."
     priority must
 
   REQ-DON-002 "Valeurs nil retirées" : event-driven
-    source "AC-007-02 ; code : src/cljc/auto_core/data/map.cljc:remove-nil-vals"
+    source "AC-007-02"
     :: "Déduite : une clé à nil ne porte pas d'information"
     "Quand les valeurs nil d'une map sont retirées, auto-core doit rendre la map sans les clés dont la valeur est nil."
     priority should
 
   REQ-DON-003 "Différence de deux maps" : event-driven
-    source "AC-007-02 ; code : src/cljc/auto_core/data/map.cljc:map-difference"
+    source "AC-007-02"
     :: "Déduite : voir ce qui change entre deux états"
     "Quand la différence de deux maps est calculée, auto-core doit rendre les clés présentes dans une seule des deux,
      avec leur valeur, et les clés de valeurs différentes, avec la valeur de la première map."
     priority should
 
   REQ-DON-004 "Clé ou précédente" : event-driven
-    source "AC-007-03 ; code : src/cljc/auto_core/data/map.cljc:get-key-or-before"
+    source "AC-007-03"
     :: "Trouver dans une map triée l'intervalle qui contient une valeur"
     "Quand une clé est cherchée dans une map triée, auto-core doit rendre cette clé si elle existe, la plus grande clé
      inférieure sinon, et nil s'il n'y en a pas."
     priority should
 
   REQ-DON-005 "Clé ou suivante" : event-driven
-    source "AC-007-03 ; code : src/cljc/auto_core/data/map.cljc:get-key-or-after"
+    source "AC-007-03"
     :: "Trouver dans une map triée la prochaine échéance"
     "Quand une clé est cherchée par excès dans une map triée, auto-core doit rendre cette clé si elle existe, la plus
      petite clé supérieure sinon, et nil s'il n'y en a pas."
     priority should
 
   REQ-DON-006 "Position dans une séquence" : event-driven
-    source "AC-007-04 ; code : src/cljc/auto_core/data/sequence.cljc:idx-of, index-of"
+    source "AC-007-04"
     :: "Retrouver un élément sans réécrire la boucle"
     "Quand un élément est cherché dans une séquence par sa valeur ou par un prédicat, auto-core doit rendre la position
      du premier élément qui convient, et nil si aucun ne convient."
     priority should
 
   REQ-DON-007 "File de taille fixe" : event-driven
-    source "AC-008-01 ; code : src/cljc/auto_core/data/fixed_size_queue.clj:enqueue"
-    :: "Garder les dernières lignes d'un flux sans que la mémoire grossisse. Écart E-08 : la file n'existe qu'en
-        Clojure"
+    source "AC-008-01"
+    :: "Garder les dernières lignes d'un flux sans que la mémoire grossisse"
     "Quand un élément est ajouté à une file de taille fixe pleine, auto-core doit en retirer l'élément le plus
      ancien, pour que la file ne garde jamais plus d'éléments que sa taille."
     priority must
 
   REQ-DON-008 "Contenu de la file dans l'ordre" : ubiquitous
-    source "AC-008-02 ; code : src/cljc/auto_core/data/fixed_size_queue.clj:content"
+    source "AC-008-02"
     :: "Relire les dernières lignes dans l'ordre où elles sont arrivées"
     "auto-core doit rendre le contenu d'une file de taille fixe du plus ancien au plus récent élément."
     priority must
 
   REQ-DON-009 "File de priorité en O(log n)" : ubiquitous
-    source "AC-009-01 ; code : src/cljc/auto_core/data/priority_map.cljc"
+    source "AC-009-01"
     :: "Replanifier un événement dans une simulation de grande taille sans retrier toute la file"
     "auto-core doit ajouter une clé à une file de priorité, changer sa priorité, la retirer, et lire ou retirer la clé
      de plus faible priorité en un temps en O(log n), en Clojure comme en ClojureScript."
     priority must
 
   REQ-DON-010 "Priorités comparables" : ubiquitous
-    source "AC-009-02 ; code : src/cljc/auto_core/data/priority_map.cljc:priority-map, priority-map-by"
+    source "AC-009-02"
     :: "Des priorités composées (date, puis rang) sans les coder dans un seul nombre"
     "auto-core doit accepter comme priorité toute valeur que compare sait comparer, vecteurs compris, ou que compare
      un comparateur fourni à la création de la file."
     priority must
 
   REQ-DON-011 "Premier entré, premier sorti à priorité égale" : ubiquitous
-    source "AC-009-03 ; code : src/cljc/auto_core/data/priority_map.cljc:assoc"
+    source "AC-009-03"
     :: "Rejouer une simulation à l'identique : l'ordre entre égaux ne doit rien au hasard"
     "auto-core doit faire sortir, parmi les clés de même priorité, d'abord celle dont la priorité a été fixée en
      premier."
     priority must
 
   REQ-DON-012 "Clés et priorités par paires" : unwanted
-    source "AC-009-02 ; code : src/cljc/auto_core/data/priority_map.cljc:priority-map-by"
+    source "AC-009-02"
     :: "Déduite : une clé sans priorité est une erreur d'appel, pas une donnée"
     "Si une file de priorité est créée avec un nombre impair de clés et de priorités, alors auto-core doit lever une
      erreur qui cite les valeurs reçues."
     priority should
 
   REQ-DON-013 "Gain mesuré" : ubiquitous
-    source "AC-009-04 ; code : bench/auto_core/data/priority_map_bench.clj ; src/cljc/auto_core/data/priority_map.cljc"
+    source "AC-009-04"
     :: "Le choix d'une structure dédiée doit rester justifié par une mesure reproductible"
     "auto-core doit fournir un benchmark qui compare la file de priorité à une liste triée de nouveau à chaque
      opération, et en documenter les résultats dans l'espace de noms de la file."
@@ -355,35 +339,35 @@ requirements "Textes portables" scoped-to Textes {
   prd-source "auto_core.prd"
 
   REQ-TXT-001 "Format identique" : ubiquitous
-    source "AC-010-01 ; code : src/cljc/auto_core/string/format.cljc:f"
+    source "AC-010-01"
     :: "Déduite pour la liste des directives : le format de Clojure et celui de goog.string ne partagent que celles-ci"
     "auto-core doit produire le même texte en Clojure et en ClojureScript pour un même format et les mêmes arguments,
      avec les directives %s, %d et %%."
     priority should
 
   REQ-TXT-002 "Texte raccourci" : event-driven
-    source "AC-010-02 ; code : src/cljc/auto_core/string.cljc:limit-length"
+    source "AC-010-02"
     :: "Garder un affichage sur une ligne en montrant qu'il manque une partie"
     "Quand un texte, avec son préfixe et son suffixe, dépasse la longueur demandée, auto-core doit le tronquer et
      ajouter « ... » avant le suffixe, pour que le résultat fasse exactement cette longueur."
     priority should
 
   REQ-TXT-003 "Expressions régulières assemblées" : event-driven
-    source "AC-010-03 ; code : src/cljc/auto_core/string/regexp.cljc:assemble-re"
+    source "AC-010-03"
     :: "Composer une expression à partir de morceaux réutilisables, chaînes ou expressions"
     "Quand des chaînes et des expressions régulières sont assemblées, auto-core doit rendre une expression régulière
      qui les enchaîne dans l'ordre, en Clojure comme en ClojureScript."
     priority should
 
   REQ-TXT-004 "Phrase entière" : event-driven
-    source "AC-010-03 ; code : src/cljc/auto_core/string/regexp.cljc:full-sentence-re"
+    source "AC-010-03"
     :: "Le début et la fin d'une saisie ne s'écrivent pas pareil en Java et en JavaScript"
     "Quand une expression régulière est restreinte à la phrase entière, auto-core doit rendre une expression qui ne
      reconnaît que la saisie complète, du début à la fin, et non une seule de ses lignes."
     priority should
 
   REQ-TXT-005 "Texte du terminal mis en forme" : ubiquitous
-    source "AC-010-05 ; code : src/cljc/auto_core/os/colorized_text.cljc"
+    source "AC-010-05"
     :: "Colorer et placer le texte du terminal sans retenir les séquences ANSI"
     "auto-core doit fournir les séquences ANSI qui colorent le texte et son fond, le mettent en forme, effacent la
      ligne et déplacent le curseur."
@@ -398,29 +382,28 @@ requirements "Traduction" scoped-to Traduction {
   prd-source "auto_core.prd"
 
   REQ-TRD-001 "Langues essayées dans l'ordre" : event-driven
-    source "AC-011-01 ; code : src/cljc/auto_core/i18n/translator/tempura.cljc:translate"
-    :: "Afficher la langue préférée de l'utilisateur, puis la meilleure solution de repli. Écart E-09 : la langue de
-        repli de tempura est mal nommée et donc ignorée"
+    source "AC-011-01"
+    :: "Afficher la langue préférée de l'utilisateur, puis la meilleure solution de repli"
     "Quand un texte est traduit, auto-core doit essayer les langues demandées dans leur ordre, puis les langues par
      défaut du traducteur, et rendre la première traduction trouvée."
     priority should
 
   REQ-TRD-002 "Paramètres d'un texte" : event-driven
-    source "AC-011-01 ; code : src/cljc/auto_core/i18n/translator.cljc:translate"
+    source "AC-011-01"
     :: "Un même texte traduit avec des valeurs différentes"
     "Quand un texte est traduit avec des paramètres, auto-core doit placer le premier paramètre à la place de %1, le
      deuxième à la place de %2, et ainsi de suite."
     priority should
 
   REQ-TRD-003 "Texte manquant" : unwanted
-    source "AC-011-02 ; code : src/cljc/auto_core/i18n/translator/tempura.cljc:tempura-missing-text"
+    source "AC-011-02"
     :: "Une traduction manquante ne doit jamais casser l'affichage"
     "Si un texte n'existe dans aucune des langues essayées, alors auto-core doit afficher un message de texte
      manquant, en français ou en anglais."
     priority should
 
   REQ-TRD-004 "Langues connues" : ubiquitous
-    source "AC-011-03 ; code : src/cljc/auto_core/i18n/language.cljc:core-languages-dict"
+    source "AC-011-03"
     :: "Une application ne traduit que dans des langues décrites une fois pour toutes"
     "auto-core doit décrire les langues qu'il connaît, le français, l'anglais et le polonais, chacune avec son
      identifiant, son libellé court et son nom."
@@ -428,22 +411,21 @@ requirements "Traduction" scoped-to Traduction {
 
   REQ-TRD-005 "Message de texte manquant dans chaque langue du dictionnaire" : ubiquitous
     depends-on REQ-TRD-003
-    source "AC-011-03 ; code : src/cljc/auto_core/i18n/language.cljc:dict-core-languages-ids"
+    source "AC-011-03"
     :: "Chaque langue du dictionnaire de base doit savoir dire qu'un texte manque"
     "auto-core doit fournir un message de texte manquant pour chaque langue marquée comme langue de son dictionnaire."
     priority should
 
   REQ-TRD-006 "Langues d'une application" : event-driven
-    source "AC-011-03 ; code : src/cljc/auto_core/i18n/language.cljc:make-automaton-core-languages"
+    source "AC-011-03"
     :: "Une application restreint et enrichit les langues d'auto-core sans les redéfinir"
     "Quand une application déclare ses langues, auto-core doit ne garder que celles qu'il connaît aussi, en
      fusionnant leur description avec la sienne."
     priority could
 
   REQ-TRD-007 "Rapport des traductions manquantes" : event-driven
-    source "AC-011-04 ; code : src/cljc/auto_core/i18n/missing_translation_report.cljc:key-with-missing-languages"
-    :: "Trouver les textes à traduire avant la production. Écart E-10 : les langues attendues doivent aujourd'hui
-        être un ensemble"
+    source "AC-011-04"
+    :: "Trouver les textes à traduire avant la production"
     "Quand un dictionnaire est contrôlé pour des langues attendues, auto-core doit lister chaque clé à laquelle il
      manque une de ces langues, avec les langues où elle est traduite, hors des clés exclues."
     priority should
@@ -457,22 +439,21 @@ requirements "Environnement" scoped-to Environnement {
   prd-source "auto_core.prd"
 
   REQ-ENV-001 "Environnement choisi au lancement" : ubiquitous
-    source "AC-012-01 ; AC-002-04 ; Constraint: Réglages par environnement ; code : src/cljc/auto_core/env.cljc:env"
-    :: "Le même code se règle différemment en développement, en test et en production. Écarts E-01 et E-11 : la
-        valeur lue n'est pas comparable aux règles, et ClojureScript ne lit rien"
+    source "AC-012-01 ; AC-002-04 ; Constraint: Réglages par environnement"
+    :: "Le même code se règle différemment en développement, en test et en production"
     "auto-core doit prendre pour environnement la valeur de la propriété système env donnée au lancement, et dev
      quand elle est absente, en Clojure comme en ClojureScript."
     priority must
 
   REQ-ENV-002 "Propriétés système" : event-driven
-    source "AC-012-03 ; code : src/clj/auto_core/java_properties.clj"
+    source "AC-012-03"
     :: "Lire un réglage de lancement sans passer par l'API Java"
     "Quand un code Clojure lit les propriétés système, auto-core doit rendre la valeur d'une propriété, ou la valeur
      par défaut donnée si elle est absente, ou toutes les propriétés ensemble."
     priority should
 
   REQ-ENV-003 "Aucun réglage tiré du classpath" : ubiquitous
-    source "Constraint: Utilisable dans le monorepo ; code : src/cljc/auto_core/env.cljc"
+    source "Constraint: Utilisable dans le monorepo"
     :: "Dans le monorepo, le classpath rassemble les fichiers de tous les projets : un fichier trouvé là ne dit pas
         quel projet tourne"
     "auto-core doit choisir ses réglages d'après l'environnement déclaré au lancement, et jamais d'après un fichier
@@ -488,7 +469,7 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
   prd-source "auto_core.prd"
 
   REQ-TRT-001 "Aide d'un traitement" : event-driven
-    source "AC-013-01 ; auto-build REQ-CLI-001 ; code : src/clj/auto_core/os/cli_opts.clj:enter"
+    source "AC-013-01"
     :: "Chaque traitement documente lui-même ses options, sans documentation séparée"
     "Quand un développeur lance un traitement avec l'option -h ou --help, auto-core doit afficher l'usage
      « Usage: bb <traitement> [options] » suivi de la liste des options, ne pas exécuter le traitement et terminer
@@ -496,7 +477,7 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
     priority must
 
   REQ-TRT-002 "Option inconnue" : unwanted
-    source "AC-013-02 ; auto-build REQ-CLI-002 ; code : src/clj/auto_core/os/cli_opts.clj:print-error-message"
+    source "AC-013-02"
     :: "Une faute de frappe sur une option ne doit pas lancer le traitement avec des réglages inattendus ; comme toute
         erreur d'usage, elle rend 2"
     "Si un développeur passe à un traitement une option qu'il ne déclare pas, alors auto-core doit afficher l'erreur
@@ -504,28 +485,28 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
     priority must
 
   REQ-TRT-003 "Argument non attendu" : unwanted
-    source "AC-013-02 ; auto-build REQ-CLI-003 ; code : src/clj/auto_core/os/cli_opts.clj:print-no-args-required"
+    source "AC-013-02"
     :: "Déduite : un argument superflu révèle une erreur d'usage"
     "Si un développeur passe un argument à un traitement qui n'en accepte aucun, alors auto-core doit afficher
      « No arguments are required » avec les arguments reçus, ne pas exécuter le traitement et terminer avec le code 2."
     priority must
 
   REQ-TRT-004 "Niveau de verbosité" : ubiquitous
-    source "AC-013-03 ; auto-build REQ-CLI-004 ; code : src/clj/auto_core/os/cli_opts.clj:verbose-options"
+    source "AC-013-03"
     :: "Un même drapeau répété permet de doser le détail affiché"
     "auto-core doit augmenter d'un niveau la verbosité d'un traitement à chaque occurrence de l'option -v ou
      --verbose."
     priority must
 
   REQ-TRT-005 "Options affichées en verbosité 2" : state-driven
-    source "AC-013-03 ; auto-build REQ-CLI-005 ; code : src/clj/auto_core/os/cli_opts.clj:print-verbose"
+    source "AC-013-03"
     :: "Déduite : diagnostiquer l'analyse de la ligne de commande"
     "Tant que la verbosité d'un traitement est au moins de 2, auto-core doit afficher les options analysées avant
      d'exécuter le traitement."
     priority could
 
   REQ-TRT-006 "Arguments retenus d'un traitement à liste" : event-driven
-    source "AC-013-02 ; auto-build REQ-CLI-006 ; code : src/clj/auto_core/os/cli_opts.clj:parse-argument-list"
+    source "AC-013-02"
     :: "Un traitement ne doit lancer que des éléments qu'il connaît et que le projet définit"
     "Quand un développeur lance un traitement qui accepte une liste d'arguments, auto-core doit retenir uniquement
      les arguments à la fois demandés, prévus par le traitement et définis dans la configuration du projet."
@@ -533,7 +514,7 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
 
   REQ-TRT-007 "Tous les arguments par défaut" : event-driven
     depends-on REQ-TRT-006
-    source "AC-013-02 ; auto-build REQ-CLI-007 ; code : src/clj/auto_core/os/cli_opts.clj:replace-all"
+    source "AC-013-02"
     :: "Sans argument ou avec « all », un traitement à liste s'applique à toute sa liste"
     "Quand un développeur lance un traitement à liste sans argument ou avec l'argument « all », auto-core doit
      considérer comme demandés tous les arguments prévus par le traitement."
@@ -541,7 +522,7 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
 
   REQ-TRT-008 "Arguments ignorés signalés" : unwanted
     depends-on REQ-TRT-006
-    source "AC-013-02 ; auto-build REQ-CLI-008 ; code : src/clj/auto_core/os/cli_opts.clj:print-arg-in-list"
+    source "AC-013-02"
     :: "Ne pas ignorer un argument en silence"
     "Si un argument demandé n'est pas prévu par le traitement, ou si un argument prévu n'est pas défini dans le projet,
      alors auto-core doit afficher un avertissement nommant les arguments ignorés et poursuivre avec les autres."
@@ -549,21 +530,21 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
 
   REQ-TRT-009 "Aucun argument valide" : unwanted
     depends-on REQ-TRT-006
-    source "AC-013-02 ; auto-build REQ-CLI-009 ; code : src/clj/auto_core/os/cli_opts.clj:print-arg-in-list"
+    source "AC-013-02"
     :: "Un traitement sans rien à traiter est une erreur d'usage, pas un succès"
     "Si aucun argument retenu ne reste pour un traitement à liste, alors auto-core doit afficher
      « A valid argument is mandatory » et l'usage avec la liste des arguments possibles, puis terminer avec le code 2."
     priority must
 
   REQ-TRT-010 "Code de sortie d'un traitement" : ubiquitous
-    source "AC-013-04 ; auto-build REQ-CLI-010 ; code : src/clj/auto_core/os/cmd.clj:status-to-exit-code"
+    source "AC-013-04"
     :: "Les traitements s'enchaînent dans des scripts : seul le code de sortie fait foi"
     "auto-core doit terminer un traitement avec le code 0 et le titre « <traitement> is successful » quand toutes ses
      étapes ont réussi, et avec le code 1 et le titre « <traitement> has failed » sinon."
     priority must
 
   REQ-TRT-011 "Codes de sortie normalisés" : ubiquitous
-    source "AC-013-04 ; auto-build REQ-CLI-011 ; code : src/clj/auto_core/os/exit_codes.clj"
+    source "AC-013-04"
     :: "Codes cohérents d'un projet à l'autre, alignés sur les conventions de bash"
     "auto-core doit utiliser pour ses codes de sortie la table 0 (succès), 1 (erreur générale), 2 (mauvais usage),
      3 (état incohérent), 126 (commande non exécutable), 127 (commande introuvable), 128 (argument invalide),
@@ -571,7 +552,7 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
     priority should
 
   REQ-TRT-012 "Traitements enchaînables" : ubiquitous
-    source "AC-013-04 ; auto-build REQ-CLI-013 ; code : src/clj/auto_core/os/exiting.clj:exit"
+    source "AC-013-04"
     :: "Enchaîner plusieurs traitements dans un même processus sans en sortir au premier"
     "auto-core doit permettre à un projet de remplacer la sortie du processus par sa propre fonction, pour enchaîner
      plusieurs traitements et ne s'arrêter qu'au premier code de sortie non nul."
@@ -582,40 +563,40 @@ requirements "Affichage d'un traitement" scoped-to Traitements {
   prd-source "auto_core.prd"
 
   REQ-AFF-001 "Titres de niveau 1 et 2" : ubiquitous
-    source "AC-014-01 ; auto-build REQ-AFF-001 ; code : src/clj/auto_core/echo/headers.clj:h1"
+    source "AC-014-01"
     :: "Présenter un traitement comme un arbre : le traitement, puis ses étapes"
     "auto-core doit afficher le titre d'un traitement au niveau 1 et chacune de ses étapes au niveau 2, chaque niveau
      étant décalé d'un espace vers la droite et préfixé par « * »."
     priority must
 
   REQ-AFF-002 "Issue d'un traitement mise en évidence" : ubiquitous
-    source "AC-014-02 ; auto-build REQ-AFF-002 ; code : src/clj/auto_core/echo/headers.clj:h1-valid"
+    source "AC-014-02"
     :: "Lire d'un coup d'œil si le traitement a réussi"
     "auto-core doit afficher le titre de fin d'un traitement réussi en vert préfixé par « > », et celui d'un
      traitement échoué en rouge préfixé par « ! »."
     priority must
 
   REQ-AFF-003 "Texte indenté sous son titre" : ubiquitous
-    source "AC-014-01 ; auto-build REQ-AFF-003 ; code : src/clj/auto_core/echo/headers.clj:normalln"
+    source "AC-014-01"
     :: "Rattacher visuellement les messages à l'étape en cours"
     "auto-core doit indenter chaque message de deux espaces de plus que le dernier titre affiché."
     priority should
 
   REQ-AFF-004 "Erreurs en rouge" : ubiquitous
-    source "AC-014-02 ; auto-build REQ-AFF-004 ; code : src/clj/auto_core/echo/headers.clj:errorln"
+    source "AC-014-02"
     :: "Une erreur doit ressortir et rester rare (une ligne par erreur, pas son détail)"
     "auto-core doit afficher les messages d'erreur en rouge."
     priority must
 
   REQ-AFF-005 "Noms et chemins délimités" : ubiquitous
-    source "AC-014-01 ; auto-build REQ-AFF-005 ; code : src/clj/auto_core/echo/base.clj:uri-str"
+    source "AC-014-01"
     :: "Distinguer dans un message ce qui est un nom de fichier, d'alias ou de commande"
     "auto-core doit afficher les chemins, alias, branches, tags et commandes cités dans un message entre accents
      graves."
     priority should
 
   REQ-AFF-006 "Actions parallèles préfixées" : ubiquitous
-    source "AC-014-03 ; code : src/clj/auto_core/echo/actions.clj:normalln"
+    source "AC-014-03"
     :: "Démêler les sorties de plusieurs actions longues qui tournent en même temps (REPL, compilation)"
     "auto-core doit préfixer chaque ligne affichée par une action des préfixes de cette action, joints par « - » et
      suivis de « > »."
@@ -623,7 +604,7 @@ requirements "Affichage d'un traitement" scoped-to Traitements {
 
   REQ-AFF-007 "Exception d'une action" : event-driven
     depends-on REQ-AFF-006
-    source "AC-014-02 ; code : src/clj/auto_core/echo/actions.clj:exceptionln"
+    source "AC-014-02"
     :: "Voir d'abord la cause, en rouge, puis le détail"
     "Quand une action affiche une exception, auto-core doit afficher sa cause en rouge, puis l'exception en texte
      normal, avec les préfixes de l'action."
@@ -638,27 +619,27 @@ requirements "Commandes externes" scoped-to Commandes {
   prd-source "auto_core.prd"
 
   REQ-EXT-001 "Arrêt au premier échec" : unwanted
-    source "AC-015-04 ; auto-build REQ-CMD-001 ; code : src/clj/auto_core/os/cmd.clj:execute-if-success"
+    source "AC-015-04"
     :: "Une étape ne doit pas s'exécuter sur le résultat d'une étape ratée"
     "Si une étape d'un traitement échoue, alors auto-core doit sauter chacune des étapes suivantes en affichant
      « Skip: <étape> »."
     priority must
 
   REQ-EXT-002 "Étape de retour toujours exécutée" : ubiquitous
-    source "AC-015-04 ; auto-build REQ-CMD-002 ; code : src/clj/auto_core/os/cmd.clj:execute-whateverstatus"
+    source "AC-015-04"
     :: "Remettre l'environnement dans son état initial même après un échec"
     "auto-core doit exécuter une étape déclarée inconditionnelle même lorsqu'une étape précédente a échoué."
     priority must
 
   REQ-EXT-003 "Message d'erreur d'une étape" : unwanted
-    source "AC-015-02 ; auto-build REQ-CMD-003 ; code : src/clj/auto_core/os/cmd.clj:execute-whateverstatus"
+    source "AC-015-02"
     :: "Dire quelle étape a échoué, et sur quelle commande"
     "Si une commande externe se termine avec un code non nul, alors auto-core doit afficher le message d'erreur
      propre à l'étape et la commande exécutée."
     priority must
 
   REQ-EXT-004 "Sortie affichée seulement en cas d'échec" : state-driven
-    source "AC-015-01 ; auto-build REQ-CMD-004 ; code : src/clj/auto_core/os/cmd.clj:print-on-error"
+    source "AC-015-01"
     :: "Garder un terminal lisible quand tout va bien, sans perdre le diagnostic d'un échec"
     "Tant qu'un traitement n'est pas en mode verbeux, auto-core doit n'afficher la sortie d'une commande externe que
      si elle échoue, en se limitant à ses 100 dernières lignes de sortie standard et à ses 100 dernières lignes
@@ -666,47 +647,47 @@ requirements "Commandes externes" scoped-to Commandes {
     priority must
 
   REQ-EXT-005 "Sortie en direct en mode verbeux" : state-driven
-    source "AC-015-01 ; auto-build REQ-CMD-005 ; code : src/clj/auto_core/os/cmd.clj:execute-whateverstatus"
+    source "AC-015-01"
     :: "Suivre une commande longue pendant qu'elle s'exécute"
     "Tant qu'un traitement est en mode verbeux, auto-core doit afficher chaque commande externe avant de la lancer,
      puis chaque ligne de sa sortie au fur et à mesure."
     priority must
 
   REQ-EXT-006 "Commande impossible à lancer" : unwanted
-    source "AC-015-02 ; auto-build REQ-CMD-006 ; code : src/clj/auto_core/os/cmd.clj:create-process"
+    source "AC-015-02"
     :: "Un outil absent ou un répertoire inexistant doit être signalé et non lever une exception"
     "Si une commande externe ne peut pas démarrer, alors auto-core doit afficher la commande et le répertoire
      concernés et considérer l'étape comme échouée."
     priority must
 
   REQ-EXT-007 "Commande vide" : unwanted
-    source "AC-015-02 ; auto-build REQ-CMD-007 ; code : src/clj/auto_core/os/cmd.clj:create-process"
+    source "AC-015-02"
     :: "Déduite : une étape dont la commande n'a pas pu être construite ne lance rien"
     "Si la commande d'une étape est vide, alors auto-core doit ne lancer aucun processus et ne pas considérer l'étape
      comme réussie."
     priority should
 
   REQ-EXT-008 "Répertoire par défaut" : ubiquitous
-    source "AC-015-02 ; auto-build REQ-CMD-008 ; code : src/clj/auto_core/os/cmd.clj:create-process"
+    source "AC-015-02"
     :: "Déduite : une commande lancée sans répertoire s'applique au projet courant"
     "auto-core doit exécuter dans le répertoire courant une commande externe dont le répertoire n'est pas précisé."
     priority should
 
   REQ-EXT-009 "Arrêt des commandes lancées" : ubiquitous
-    source "AC-015-03 ; auto-build REQ-CMD-009 ; code : src/clj/auto_core/os/cmd.clj:create-process, kill"
+    source "AC-015-03"
     :: "Ne pas laisser de processus orphelin après un Ctrl-C"
     "auto-core doit arrêter toute l'arborescence des processus qu'il a lancés quand le traitement se termine."
     priority should
 
   REQ-EXT-010 "Mémoire bornée des sorties" : ubiquitous
-    source "AC-015-01 ; auto-build REQ-NFR-004 ; code : src/clj/auto_core/os/cmd.clj:as-string"
+    source "AC-015-01"
     :: "Une commande bavarde ne doit pas saturer la mémoire d'un traitement de plusieurs heures"
     "auto-core doit conserver au plus 100 lignes de chaque flux d'une étape, et au plus 1000 lignes de chaque flux
      d'une commande dont il lit le résultat."
     priority should
 
   REQ-EXT-011 "Lecture des sorties sans attente active" : ubiquitous
-    source "AC-015-01 ; auto-build REQ-NFR-005 ; code : src/clj/auto_core/os/cmd.clj:watch-proc-stream"
+    source "AC-015-01"
     :: "Ne pas consommer un cœur pendant qu'une commande longue tourne"
     "auto-core doit attendre au moins 10 millisecondes avant de relire un flux de commande vide."
     priority could
@@ -720,42 +701,42 @@ requirements "Fichiers" scoped-to Fichiers {
   prd-source "auto_core.prd"
 
   REQ-FIC-001 "Fichiers et répertoires" : ubiquitous
-    source "AC-016-01 ; code : src/clj/auto_core/os/file.clj"
+    source "AC-016-01"
     :: "Préparer et nettoyer l'espace de travail d'un traitement sans appeler le shell"
     "auto-core doit créer, copier, supprimer et rendre exécutable un fichier, créer, vider, copier et supprimer un
      répertoire, et chercher des fichiers par motif dans un répertoire et ses sous-répertoires."
     priority should
 
   REQ-FIC-002 "Recherche dans les parents" : event-driven
-    source "AC-016-01 ; code : src/clj/auto_core/os/file.clj:search-in-parents"
+    source "AC-016-01"
     :: "Déduite : retrouver la racine d'un projet depuis un de ses sous-répertoires"
     "Quand un fichier est cherché depuis un répertoire, auto-core doit le chercher dans ce répertoire puis dans chacun
      de ses parents, et rendre le premier répertoire qui le contient."
     priority could
 
   REQ-FIC-003 "Fichier illisible" : unwanted
-    source "AC-016-02 ; auto-build REQ-PRJ-007 ; code : src/clj/auto_core/os/file.clj:read-file"
+    source "AC-016-02"
     :: "Dire quel fichier manque"
     "Si un fichier lu par auto-core est absent ou illisible, alors auto-core doit afficher « Impossible to load file »
      suivi du chemin du fichier et du message de l'erreur."
     priority must
 
   REQ-FIC-004 "Fichier edn invalide" : unwanted
-    source "AC-016-02 ; auto-build REQ-PRJ-006 ; code : src/clj/auto_core/os/edn_utils/impl/reader.clj:read-edn"
+    source "AC-016-02"
     :: "Distinguer un fichier absent d'un fichier mal formé"
     "Si un fichier edn lu par auto-core n'est pas un edn valide, alors auto-core doit afficher que le fichier, avec
      son chemin absolu, n'est pas un edn valide, suivi du message de l'erreur."
     priority must
 
   REQ-FIC-005 "Fichier impossible à écrire" : unwanted
-    source "AC-016-03 ; auto-build REQ-PRJ-008 ; code : src/clj/auto_core/os/file.clj:write-file"
+    source "AC-016-03"
     :: "Ne pas laisser croire qu'une mise à jour a eu lieu"
     "Si auto-core ne peut pas écrire un fichier, alors il doit afficher que le fichier n'a pas pu être écrit, suivi du
      message de l'erreur."
     priority must
 
   REQ-FIC-006 "Fichier edn écrit puis formaté" : event-driven
-    source "AC-016-03 ; auto-build REQ-PRJ-005 ; code : src/clj/auto_core/os/edn_utils.clj:write-edn"
+    source "AC-016-03"
     :: "Un fichier réécrit par un outil doit garder le format du projet"
     "Quand auto-core écrit un fichier edn, il doit le terminer par un saut de ligne, le reformater avec zprint et
      afficher que le fichier est mis à jour."
@@ -763,7 +744,7 @@ requirements "Fichiers" scoped-to Fichiers {
 
   REQ-FIC-007 "Configuration zprint absente" : unwanted
     depends-on REQ-FIC-006
-    source "AC-016-03 ; auto-build REQ-QUA-002 ; code : src/clj/auto_core/os/formatter.clj:formatter-setup"
+    source "AC-016-03"
     :: "Sans configuration, zprint formaterait avec ses propres règles"
     "Si le fichier ~/.zprintrc est absent ou illisible, alors auto-core doit afficher
      « zprint configuration is missing » avec son chemin et ne formater aucun fichier."
@@ -771,14 +752,14 @@ requirements "Fichiers" scoped-to Fichiers {
 
   REQ-FIC-008 "Configuration zprint du projet ignorée" : unwanted
     depends-on REQ-FIC-006
-    source "AC-016-03 ; auto-build REQ-QUA-003 ; code : src/clj/auto_core/os/formatter.clj:formatter-setup"
+    source "AC-016-03"
     :: "Les règles de format sont dans le .zprintrc de chaque projet : zprint doit aller les chercher"
     "Si le fichier ~/.zprintrc ne contient pas :search-config? true, alors auto-core doit demander de l'y ajouter et
      ne formater aucun fichier."
     priority must
 
   REQ-FIC-009 "Chemins" : ubiquitous
-    source "AC-016-04 ; code : src/clj/auto_core/os/filename.clj"
+    source "AC-016-04"
     :: "Construire des chemins sans concaténer des chaînes à la main"
     "auto-core doit combiner des éléments en un chemin, rendre un chemin absolu ou relatif à un répertoire, en
      extraire le répertoire, le parent et le nom de fichier, et changer l'extension d'un nom de fichier."
@@ -800,48 +781,47 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority must
 
   REQ-NFR-002 "Navigateur et Node.js" : ubiquitous
-    source "Persona: Développeur d'une application Hephaistox ; code : shadow-cljs.edn:ltest, browser-test"
+    source "Persona: Développeur d'une application Hephaistox"
     :: "Les applications tournent dans le navigateur, les traitements et les tests sous Node.js"
     "auto-core doit fonctionner en ClojureScript dans un navigateur et sous Node.js."
     priority must
 
   REQ-NFR-003 "Espaces de noms cljc testés des deux côtés" : ubiquitous
     depends-on REQ-NFR-001
-    source "Goal: Comportement identique en Clojure et en ClojureScript ; release R1 ; code : bb.edn:gha"
-    :: "Seul un test lancé des deux côtés prouve le même comportement. 13 sur 22 au 2026-12-08"
+    source "Goal: Comportement identique en Clojure et en ClojureScript ; release R1"
+    :: "Seul un test lancé des deux côtés prouve le même comportement"
     "auto-core doit avoir, pour chaque espace de noms cljc, un test lancé en Clojure et sous Node.js."
     priority must
 
   REQ-NFR-004 "Code de domaine en cljc" : ubiquitous
     source "Constraint: Code de domaine en cljc"
-    :: "La seule raison de quitter le cljc est une technologie propre à une plateforme. Écart E-08 : la file de
-        taille fixe est en clj"
+    :: "La seule raison de quitter le cljc est une technologie propre à une plateforme"
     "auto-core doit écrire en cljc tout code qui ne dépend d'aucune technologie, et enfermer chaque technologie dans un
      espace de noms clj ou cljs qui lui est dédié."
     priority must
 
   REQ-NFR-005 "Copies identiques à auto-build" : ubiquitous
     source "Constraint: Copies identiques à auto-build ; Goal: Copies partagées identiques à auto-build"
-    :: "Une correction faite d'un seul côté rouvre l'écart. Écart E-12 : echo porte en plus les actions"
+    :: "Une correction faite d'un seul côté rouvre l'écart"
     "auto-core doit garder ses espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd identiques à
      ceux d'auto-build, au nom d'espace de noms et à l'alignement près."
     priority must
 
   REQ-NFR-006 "Systèmes de type Unix" : ubiquitous
-    source "Constraint: Linux et macOS ; auto-build REQ-NFR-006"
+    source "Constraint: Linux et macOS"
     :: "Les outils système appellent des commandes Unix ; Windows est hors périmètre"
     "auto-core doit fonctionner sous Linux et macOS."
     priority must
 
   REQ-NFR-007 "Validation de chaque push" : event-driven
-    source "Release R1 ; code : .github/workflows/commit_validation.yml"
+    source "Release R1"
     :: "Toute branche poussée est vérifiée avec des versions d'outils fixées"
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit lancer le lint, vérifier le format
      et lancer les tests Clojure et ClojureScript sous Node.js, sur Ubuntu avec Java 21."
     priority must
 
   REQ-NFR-008 "Licence EPL-2.0" : ubiquitous
-    source "Constraint: Licence EPL-2.0 ; code : LICENSE.md"
+    source "Constraint: Licence EPL-2.0"
     :: "Une licence de code, compatible avec les composants d'optimisation en AGPL"
     "auto-core doit être distribué sous Eclipse Public License 2.0, avec l'option de licence secondaire GPL/AGPL."
     priority must
@@ -855,16 +835,14 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-010 "Dépendances sans vulnérabilité grave" : ubiquitous
     source "Constraint: Règles du socle applicables à une bibliothèque (REQ-SEC-014)"
-    :: "Une bibliothèque commune propage ses vulnérabilités à tous les projets. Écart E-13 : rien ne contrôle les
-        vulnérabilités des dépendances Clojure"
+    :: "Une bibliothèque commune propage ses vulnérabilités à tous les projets"
     "auto-core doit ne dépendre d'aucune bibliothèque qui présente une vulnérabilité publiée de gravité critique ou
      haute."
     priority must
 
   REQ-NFR-011 "Dépendances utilisées seulement" : ubiquitous
     source "Non-goal: Réimplémenter les bibliothèques de l'écosystème ; question « Fonctions que personne n'utilise »"
-    :: "Déduite : chaque dépendance transmise aux projets doit servir. Écart E-14 : http-kit et lambdaisland/uri
-        restent après le retrait de l'HTTP"
+    :: "Déduite : chaque dépendance transmise aux projets doit servir"
     "auto-core doit ne déclarer comme dépendance que des bibliothèques que son code utilise."
     priority should
 }

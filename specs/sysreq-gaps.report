@@ -18,8 +18,8 @@ With rationale (::): 106/106 (100 %)
 Rationale marquée « déduite » : 11 (REQ-JRN-016, REQ-DON-002, 003, 012, REQ-TXT-001, REQ-TRT-003, 005,
   REQ-EXT-007, 008, REQ-FIC-002, REQ-NFR-011)
 Priorités : must 64, should 37, could 5
-Reprises d'auto-build : 35 exigences citent leur exigence d'auto-build dans leur source (REQ-TRT, REQ-AFF-001 à 005,
-  REQ-EXT, REQ-FIC-003 à 008, REQ-NFR-006).
+Reprises d'auto-build : 35 exigences reprennent un énoncé d'auto-build (REQ-TRT, REQ-AFF-001 à 005, REQ-EXT,
+  REQ-FIC-003 à 008, REQ-NFR-006).
 
 ## Potential Gaps
 - Écarts entre le code et les exigences : 14, détaillés dans ecarts.md (E-01 à E-14). Les plus graves : E-01
