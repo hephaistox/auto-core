@@ -88,7 +88,7 @@ outils:
 
 # Chaîne de validation (« Commit validation », à chaque push), dans l'ordre
 chaineCI:
-  - { etape: epinglage,      outil: "bb auto-build-pin",                      bloque: oui }
+  - { etape: epinglage,      outil: "bb deps-check (pins Hephaistox, shadow-cljs)", bloque: oui }
   - { etape: lint,           outil: "bb lint -v",                             bloque: oui }
   - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-003" }
   - { etape: tests,          outil: "bb gha (tests clj, puis cljs sous Node.js)", bloque: oui, exigences: "REQ-NFR-007" }
