@@ -300,9 +300,9 @@ product "auto-core" {
         }
       }
       US-005 "En tant que développeur d'une application, je veux convertir sans perte les données reçues vers les types
-              de leur schéma, afin de valider une requête en une étape (proposé)." {
+              de leur schéma, afin de valider une requête en une étape (à construire — issue #42, dans R1)." {
         acceptance-criteria {
-          AC-005-01 "« 42 » devient 42, « 42abc » est refusé (proposé)"
+          AC-005-01 "« 42 » devient 42, « 42abc » est refusé"
         }
       }
     }
