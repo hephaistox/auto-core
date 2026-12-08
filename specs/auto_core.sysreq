@@ -606,20 +606,6 @@ requirements "Affichage d'un traitement" scoped-to Traitements {
      graves."
     priority should
 
-  REQ-AFF-006 "Actions parallèles préfixées" : ubiquitous
-    source "AC-014-03"
-    :: "Démêler les sorties de plusieurs actions longues qui tournent en même temps (REPL, compilation)"
-    "auto-core doit préfixer chaque ligne affichée par une action des préfixes de cette action, joints par « - » et
-     suivis de « > »."
-    priority should
-
-  REQ-AFF-007 "Exception d'une action" : event-driven
-    depends-on REQ-AFF-006
-    source "AC-014-02"
-    :: "Voir d'abord la cause, en rouge, puis le détail"
-    "Quand une action affiche une exception, auto-core doit afficher sa cause en rouge, puis l'exception en texte
-     normal, avec les préfixes de l'action."
-    priority should
 }
 
 // -----------------------------------------------------------------------------
