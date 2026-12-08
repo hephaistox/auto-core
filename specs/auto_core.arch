@@ -1,0 +1,461 @@
+// Architecture d'auto-core.
+// auto-core n'est pas un service : c'est une bibliothèque chargée par les projets Hephaistox (deps.edn), dans leur
+// processus — JVM côté serveur et traitements, JavaScript dans le navigateur et sous Node.js. Ses composants
+// s'appellent par fonction ; les technologies (log4j2, console, commandes Unix) sont atteintes par des adaptateurs
+// dédiés.
+// Deux conteneurs : le noyau portable (cljc, avec ses adaptateurs clj et cljs), utilisable sur toutes les plateformes,
+// et les outils système (clj seul, copies d'auto-build), utilisables seulement sur la JVM, sous Linux et macOS.
+// Aucun composant du noyau portable n'appelle les outils système.
+
+architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hephaistox, identiques en Clojure et en ClojureScript" {
+  requirements-source "auto_core.sysreq"
+
+  // ===========================================================================
+  // Niveau 1 — contexte
+  // ===========================================================================
+  person Developpeur :: "Développeur d'une bibliothèque Automaton ou d'une application Hephaistox ; lance aussi les traitements par lots de son application"
+
+  externalSystem ProjetHephaistox :: "Projet qui dépend d'auto-core : bibliothèques Automaton (auto-opti, auto-js, auto-web, auto-sim) et applications" {
+    provides TraitementParLots
+    consumes Journalisation
+    consumes ValidationDesDonnees
+    consumes GenerationDIdentifiants
+    consumes StructuresDeDonnees
+    consumes Textes
+    consumes Traduction
+    consumes Environnement
+    consumes AnalyseDeLaLigneDeCommande
+    consumes ExecutionDesEtapes
+    consumes Affichage
+    consumes ManipulationDeFichiers
+    consumes EcritureEdn
+    consumes SortieDuProcessus
+  }
+  externalSystem Log4j2 :: "log4j2, atteint par tools.logging : stocke et transporte les journaux côté JVM" {
+    provides JournalJvm
+  }
+  externalSystem ConsoleJavaScript :: "Console du navigateur ou de Node.js" {
+    provides ConsoleJs
+  }
+  externalSystem OutilsUnix :: "Commandes lancées comme processus : zprint et les outils appelés par les traitements" {
+    provides ExecutionDeCommandes
+  }
+
+  system AutoCore :: "Bibliothèque clj/cljs/cljc de fonctions de base pour les projets Hephaistox"
+      satisfies [REQ-NFR-001, REQ-NFR-008, REQ-NFR-009, REQ-NFR-010, REQ-NFR-011] {
+
+    // -------------------------------------------------------------------------
+    // Types
+    // -------------------------------------------------------------------------
+    typedef ValeurEdn = string            // toute valeur Clojure, transmise telle quelle
+    typedef Schema = ValeurEdn            // schéma Malli, sous forme de donnée
+    typedef NomDEnvironnement = string    // valeur de la propriété système env : dev, test, production…
+
+    enum NiveauDeJournal {
+      trace = 10
+      debug = 20
+      info = 30
+      warn = 40
+      error = 50
+      fatal = 60
+    }
+
+    enum Destination :: "Destinations d'un journal ; chacune a une implémentation clj et une cljs" {
+      texte = 1
+      impression = 2
+      aucune = 3
+    }
+
+    struct RegleDeJournal :: "Associe un espace de noms et un environnement à une destination, entre deux niveaux"
+        satisfies [REQ-JRN-008] {
+      1: required string expression
+      2: optional NomDEnvironnement environnement
+      3: optional NiveauDeJournal niveauMinimum
+      4: optional NiveauDeJournal niveauMaximum
+      5: required Destination destination
+    }
+
+    struct Refus :: "Explication d'une donnée non conforme"
+        satisfies [REQ-SCH-002] {
+      1: required map<string, list<string>> erreurs
+      2: required ValeurEdn donnee
+      3: required Schema schema
+    }
+
+    enum CodeDeSortie {
+      succes = 0
+      erreurGenerale = 1
+      mauvaisUsage = 2
+      etatIncoherent = 3
+      nonExecutable = 126
+      commandeIntrouvable = 127
+      argumentInvalide = 128
+      exceptionInattendue = 129
+      interruption = 130
+      erreurVolontaire = 131
+      regleEnfreinte = 132
+      horsPlage = 255
+    }
+
+    struct Printers :: "Fonctions d'affichage passées à chaque traitement : titres en arbre"
+        satisfies [REQ-AFF-001, REQ-AFF-002, REQ-AFF-003, REQ-AFF-004, REQ-AFF-005] {
+      1: required string title
+      2: required string titleValid
+      3: required string titleError
+      4: required string subtitle
+      5: required string normalln
+      6: required string errorln
+      7: required string exceptionln
+      8: required string uriStr
+    }
+
+    struct OptionsAnalysees :: "Options, arguments et erreurs de la ligne de commande d'un traitement"
+        satisfies [REQ-TRT-004, REQ-TRT-006] {
+      1: required map<string, ValeurEdn> options
+      2: required list<string> arguments
+      3: optional list<string> erreurs
+      4: optional list<string> argumentsRetenus
+    }
+
+    struct ResultatDEtapes :: "Résultat enrichi à chaque étape : statut, puis une entrée par étape"
+        satisfies [REQ-EXT-001, REQ-EXT-002] {
+      1: required string status
+      2: required map<string, ValeurEdn> etapes
+    }
+
+    struct Processus :: "Commande lancée : commande, répertoire, statut et dernières lignes de ses flux"
+        satisfies [REQ-EXT-004, REQ-EXT-010] {
+      1: required list<string> commande
+      2: required string repertoire
+      3: required string statut
+      4: optional list<string> sortie
+      5: optional list<string> erreurs
+    }
+
+    struct FichierEdn :: "Contenu d'un fichier edn, ou la cause de l'échec, avec le chemin absolu"
+        satisfies [REQ-FIC-003, REQ-FIC-004] {
+      1: required string chemin
+      2: required string statut
+      3: optional ValeurEdn edn
+      4: optional string erreur
+    }
+
+    // -------------------------------------------------------------------------
+    // Interfaces du noyau portable
+    // -------------------------------------------------------------------------
+    interface Journalisation :: "Un même appel en clj, cljs et cljc ; destinations choisies à la compilation"
+        satisfies [REQ-JRN-001, REQ-JRN-002, REQ-JRN-003, REQ-JRN-008, REQ-JRN-009, REQ-JRN-010, REQ-JRN-011,
+                   REQ-JRN-012, REQ-JRN-014, REQ-JRN-015, REQ-JRN-016, REQ-JRN-017] {
+      oneway message(1: required NiveauDeJournal niveau, 2: required list<ValeurEdn> message) returns void
+      oneway exception(1: required NiveauDeJournal niveau, 2: required ValeurEdn exception, 3: optional list<ValeurEdn> message) returns void
+      oneway donnees(1: required NiveauDeJournal niveau, 2: required ValeurEdn donnees, 3: optional list<ValeurEdn> message) returns void
+      oneway texteAFormater(1: required NiveauDeJournal niveau, 2: required string format, 3: optional list<ValeurEdn> arguments) returns void
+      declarerRegles(1: required list<RegleDeJournal> regles) returns void
+        :: "À construire : règles propres au projet, à la place des règles par défaut"
+      declarerClesSensibles(1: required set<string> cles) returns void
+        :: "À construire : clés dont la valeur est masquée"
+    }
+
+    interface EcritureServeur :: "Écrit un journal déjà retenu, côté JVM"
+        satisfies [REQ-JRN-004, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+      oneway ecrire(1: required string espaceDeNoms, 2: required NiveauDeJournal niveau, 3: required list<Destination> destinations, 4: required list<ValeurEdn> message) returns void
+    }
+
+    interface EcritureNavigateur :: "Écrit un journal déjà retenu, côté JavaScript"
+        satisfies [REQ-JRN-005, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+      oneway ecrire(1: required string espaceDeNoms, 2: required NiveauDeJournal niveau, 3: required list<Destination> destinations, 4: required list<ValeurEdn> message) returns void
+    }
+
+    interface Environnement satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003] {
+      safe environnement() returns NomDEnvironnement
+      safe propriete(1: required string nom, 2: optional string valeurParDefaut) returns string
+        :: "JVM seulement"
+      safe proprietes() returns map<string, string>
+        :: "JVM seulement"
+    }
+
+    interface ValidationDesDonnees satisfies [REQ-SCH-001, REQ-SCH-002, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-008] {
+      safe estConforme(1: required Schema schema, 2: required ValeurEdn donnee) returns boolean
+      safe expliquer(1: required Schema schema, 2: required ValeurEdn donnee) returns Refus
+        :: "Aucun refus pour une donnée conforme"
+      safe schemaValide(1: required Schema schema) returns boolean
+      safe fermer(1: required Schema schemaDeMap) returns Schema
+      safe completer(1: required Schema schema, 2: required ValeurEdn donnee) returns ValeurEdn
+      safe convertir(1: required Schema schema, 2: required ValeurEdn donnee) returns ValeurEdn
+        :: "À construire : conversion sans perte vers les types du schéma"
+    }
+
+    interface GenerationDIdentifiants satisfies [REQ-IDT-001, REQ-IDT-002, REQ-IDT-003] {
+      chronologique() returns uuid
+      indevinable() returns uuid
+    }
+
+    interface StructuresDeDonnees satisfies [REQ-DON-001, REQ-DON-002, REQ-DON-003, REQ-DON-004, REQ-DON-005, REQ-DON-006, REQ-DON-007, REQ-DON-008, REQ-DON-009, REQ-DON-010, REQ-DON-011, REQ-DON-012] {
+      safe fusionProfonde(1: required list<ValeurEdn> maps) returns ValeurEdn
+      safe sansNil(1: required ValeurEdn map) returns ValeurEdn
+      safe difference(1: required ValeurEdn premiere, 2: required ValeurEdn seconde) returns ValeurEdn
+      safe cleOuPrecedente(1: required ValeurEdn mapTriee, 2: required ValeurEdn cle) returns ValeurEdn
+      safe cleOuSuivante(1: required ValeurEdn mapTriee, 2: required ValeurEdn cle) returns ValeurEdn
+      safe position(1: required list<ValeurEdn> sequence, 2: required ValeurEdn valeurOuPredicat) returns int
+      safe fileDeTailleFixe(1: required int taille) returns ValeurEdn
+      safe enfiler(1: required ValeurEdn file, 2: required ValeurEdn element) returns ValeurEdn
+      safe contenu(1: required ValeurEdn file) returns list<ValeurEdn>
+      safe fileDePriorite(1: optional ValeurEdn comparateur, 2: optional list<ValeurEdn> clesEtPriorites) returns ValeurEdn
+      safe changerPriorite(1: required ValeurEdn file, 2: required ValeurEdn cle, 3: required ValeurEdn priorite) returns ValeurEdn
+      safe retirer(1: required ValeurEdn file, 2: required ValeurEdn cle) returns ValeurEdn
+      safe premier(1: required ValeurEdn file) returns list<ValeurEdn>
+      safe sansPremier(1: required ValeurEdn file) returns ValeurEdn
+    }
+
+    interface Textes satisfies [REQ-TXT-001, REQ-TXT-002, REQ-TXT-003, REQ-TXT-004, REQ-TXT-005] {
+      safe formater(1: required string format, 2: optional list<ValeurEdn> arguments) returns string
+      safe raccourcir(1: required string texte, 2: required int longueur, 3: optional string prefixe, 4: optional string suffixe) returns string
+      safe assembler(1: required list<ValeurEdn> morceaux) returns ValeurEdn
+      safe phraseEntiere(1: required ValeurEdn expression) returns ValeurEdn
+      safe sequenceAnsi(1: required string effet) returns string
+    }
+
+    interface Traduction satisfies [REQ-TRD-001, REQ-TRD-002, REQ-TRD-003, REQ-TRD-004, REQ-TRD-005, REQ-TRD-006, REQ-TRD-007] {
+      safe traduire(1: required list<string> langues, 2: required string cle, 3: optional list<ValeurEdn> parametres) returns string
+      safe languesConnues() returns ValeurEdn
+      safe languesDeLApplication(1: required list<ValeurEdn> langues) returns ValeurEdn
+      safe traductionsManquantes(1: required ValeurEdn dictionnaire, 2: required set<string> langues, 3: optional set<string> clesExclues) returns map<string, set<string>>
+    }
+
+    // -------------------------------------------------------------------------
+    // Interfaces des outils système
+    // -------------------------------------------------------------------------
+    interface AnalyseDeLaLigneDeCommande satisfies [REQ-TRT-001, REQ-TRT-002, REQ-TRT-003, REQ-TRT-004, REQ-TRT-005, REQ-TRT-006, REQ-TRT-007, REQ-TRT-008, REQ-TRT-009] {
+      safe analyser(1: required list<string> options) returns OptionsAnalysees
+      safe entrer(1: required OptionsAnalysees options, 2: required string traitement) returns CodeDeSortie
+        :: "Aucun code si le traitement peut s'exécuter"
+      safe entrerAvecListe(1: required OptionsAnalysees options, 2: required string traitement, 3: required list<string> prevus) returns CodeDeSortie
+    }
+
+    interface ExecutionDesEtapes satisfies [REQ-EXT-001, REQ-EXT-002, REQ-EXT-003, REQ-EXT-004, REQ-EXT-005, REQ-EXT-006, REQ-EXT-007, REQ-EXT-008, REQ-EXT-009, REQ-TRT-010] {
+      executerSiSucces(1: required Printers printers, 2: required ResultatDEtapes precedent, 3: required list<string> commande, 4: optional string repertoire) returns ResultatDEtapes
+      executerQuoiQuIlArrive(1: required Printers printers, 2: required ResultatDEtapes precedent, 3: required list<string> commande, 4: optional string repertoire) returns ResultatDEtapes
+      safe lire(1: required list<string> commande, 2: optional string repertoire) returns Processus
+      lancer(1: required Printers printers, 2: required list<string> commande, 3: optional string repertoire) returns Processus
+        :: "Commande longue, suivie en parallèle"
+      arreter(1: required Processus processus) returns void
+      safe codeDeSortie(1: required Printers printers, 2: required ResultatDEtapes resultat, 3: required string titre) returns CodeDeSortie
+    }
+
+    interface Affichage satisfies [REQ-AFF-001, REQ-AFF-002, REQ-AFF-003, REQ-AFF-004, REQ-AFF-005] {
+      safe printers() returns Printers
+    }
+
+    interface ManipulationDeFichiers satisfies [REQ-FIC-001, REQ-FIC-002, REQ-FIC-003, REQ-FIC-004, REQ-FIC-005, REQ-FIC-009] {
+      safe lire(1: required string chemin) returns string
+      ecrire(1: required string chemin, 2: required string contenu) returns void
+      copier(1: required string source, 2: required string destination) returns void
+      supprimer(1: required string chemin) returns void
+      safe chercher(1: required string repertoire, 2: required string motif) returns list<string>
+      safe chercherDansLesParents(1: required string repertoire, 2: required string nom) returns string
+      safe lireEdn(1: required string chemin) returns FichierEdn
+      safe chemin(1: required list<string> elements) returns string
+    }
+
+    interface EcritureEdn satisfies [REQ-FIC-006] {
+      ecrireEdn(1: required Printers printers, 2: required string chemin, 3: required ValeurEdn contenu) returns FichierEdn
+    }
+
+    interface Formatage satisfies [REQ-FIC-007, REQ-FIC-008] {
+      formaterFichier(1: required Printers printers, 2: required string chemin) returns Processus
+    }
+
+    interface SortieDuProcessus satisfies [REQ-TRT-011, REQ-TRT-012] {
+      sortir(1: required CodeDeSortie code) returns void
+    }
+
+    // -------------------------------------------------------------------------
+    // Interfaces des systèmes extérieurs
+    // -------------------------------------------------------------------------
+    interface TraitementParLots :: "Traitement d'une application, lancé en ligne de commande" {
+      lancer(1: required list<string> options) returns CodeDeSortie
+    }
+    interface JournalJvm {
+      oneway log(1: required string espaceDeNoms, 2: required NiveauDeJournal niveau, 3: required string message) returns void
+    }
+    interface ConsoleJs {
+      oneway ecrire(1: required NiveauDeJournal niveau, 2: required string message) returns void
+    }
+    interface ExecutionDeCommandes {
+      executer(1: required list<string> commande, 2: required string repertoire) returns Processus
+    }
+
+    // -------------------------------------------------------------------------
+    // Conteneurs
+    // -------------------------------------------------------------------------
+    container NoyauPortable :: "Code cljc d'auto-core, avec ses adaptateurs clj et cljs ; chargé par tout projet, sur toute plateforme"
+        technology "Clojure (JVM) et ClojureScript (navigateur, Node.js) ; Malli, tempura, colossal-squuid, tools.logging"
+        satisfies [REQ-NFR-001, REQ-NFR-002, REQ-NFR-004] {
+
+      component Journal :: "API du journal en cljc, niveaux, règles et choix des destinations à la compilation"
+          satisfies [REQ-JRN-001, REQ-JRN-002, REQ-JRN-003, REQ-JRN-008, REQ-JRN-009, REQ-JRN-010, REQ-JRN-011,
+                     REQ-JRN-012, REQ-JRN-014, REQ-JRN-015, REQ-JRN-016, REQ-JRN-017] {
+        provides Journalisation
+        requires Environnement
+        requires EcritureServeur
+        requires EcritureNavigateur
+      }
+      component JournalServeur :: "Adaptateur clj : destinations du journal sur la JVM, mise en forme des données"
+          satisfies [REQ-JRN-004, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+        provides EcritureServeur
+        requires Textes
+      }
+      component JournalNavigateur :: "Adaptateur cljs : destinations du journal dans la console"
+          satisfies [REQ-JRN-005, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+        provides EcritureNavigateur
+      }
+      component LectureDeLEnvironnement :: "Environnement choisi au lancement et propriétés système"
+          satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003] {
+        provides Environnement
+      }
+      component Validation :: "Proxy de Malli : conformité, explication, schémas fermés, valeurs par défaut"
+          satisfies [REQ-SCH-001, REQ-SCH-002, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-008] {
+        provides ValidationDesDonnees
+      }
+      component Identifiants :: "uuid chronologiques et uuid version 4"
+          satisfies [REQ-IDT-001, REQ-IDT-002, REQ-IDT-003] {
+        provides GenerationDIdentifiants
+      }
+      component Donnees :: "Maps, séquences, file de taille fixe et file de priorité immuable"
+          satisfies [REQ-DON-001, REQ-DON-002, REQ-DON-003, REQ-DON-004, REQ-DON-005, REQ-DON-006, REQ-DON-007,
+                     REQ-DON-008, REQ-DON-009, REQ-DON-010, REQ-DON-011, REQ-DON-012, REQ-DON-013] {
+        provides StructuresDeDonnees
+      }
+      component TextesPortables :: "Chaînes, format, expressions régulières et séquences ANSI"
+          satisfies [REQ-TXT-001, REQ-TXT-002, REQ-TXT-003, REQ-TXT-004, REQ-TXT-005] {
+        provides Textes
+      }
+      component Traducteur :: "Proxy de tempura, langues connues et rapport des traductions manquantes"
+          satisfies [REQ-TRD-001, REQ-TRD-002, REQ-TRD-003, REQ-TRD-004, REQ-TRD-005, REQ-TRD-006, REQ-TRD-007] {
+        provides Traduction
+        requires StructuresDeDonnees
+        requires Journalisation
+      }
+    }
+
+    container OutilsSysteme :: "Code clj d'auto-core pour les traitements en ligne de commande, en copie identique d'auto-build"
+        technology "Clojure (JVM) sous Linux et macOS ; tools.cli, babashka.fs, babashka.process"
+        satisfies [REQ-NFR-005, REQ-NFR-006] {
+
+      component LigneDeCommande :: "Proxy de tools.cli : aide, verbosité, arguments en liste"
+          satisfies [REQ-TRT-001, REQ-TRT-002, REQ-TRT-003, REQ-TRT-004, REQ-TRT-005, REQ-TRT-006, REQ-TRT-007, REQ-TRT-008, REQ-TRT-009] {
+        provides AnalyseDeLaLigneDeCommande
+        requires Affichage
+      }
+      component Commandes :: "Processus, flux bornés, enchaînement d'étapes, codes de sortie"
+          satisfies [REQ-EXT-001, REQ-EXT-002, REQ-EXT-003, REQ-EXT-004, REQ-EXT-005, REQ-EXT-006, REQ-EXT-007,
+                     REQ-EXT-008, REQ-EXT-009, REQ-EXT-010, REQ-EXT-011, REQ-TRT-010] {
+        provides ExecutionDesEtapes
+        requires StructuresDeDonnees
+        requires ManipulationDeFichiers
+      }
+      component Echo :: "Titres en arbre et couleurs"
+          satisfies [REQ-AFF-001, REQ-AFF-002, REQ-AFF-003, REQ-AFF-004, REQ-AFF-005] {
+        provides Affichage
+        requires Textes
+      }
+      component Fichiers :: "Proxy de babashka.fs : fichiers, répertoires, chemins, lecture des edn"
+          satisfies [REQ-FIC-001, REQ-FIC-002, REQ-FIC-003, REQ-FIC-004, REQ-FIC-005, REQ-FIC-009] {
+        provides ManipulationDeFichiers
+      }
+      component Edn :: "Écriture d'un fichier edn, puis son formatage"
+          satisfies [REQ-FIC-006] {
+        provides EcritureEdn
+        requires ManipulationDeFichiers
+        requires Formatage
+      }
+      component Formateur :: "Proxy de zprint, vérifie ~/.zprintrc"
+          satisfies [REQ-FIC-007, REQ-FIC-008] {
+        provides Formatage
+        requires ManipulationDeFichiers
+        requires ExecutionDesEtapes
+      }
+      component Sortie :: "Codes de sortie normalisés et sortie remplaçable pour enchaîner les traitements"
+          satisfies [REQ-TRT-011, REQ-TRT-012] {
+        provides SortieDuProcessus
+      }
+    }
+
+    container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core"
+        technology "GitHub Actions, Ubuntu, Java 21, Node.js"
+        satisfies [REQ-NFR-003, REQ-NFR-007, REQ-DON-013] {
+      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, garde-fou du benchmark de la file de priorité, sur chaque push"
+          satisfies [REQ-NFR-003, REQ-NFR-007, REQ-DON-013] {
+        requires Journalisation
+        requires ExecutionDesEtapes
+        requires StructuresDeDonnees
+      }
+    }
+
+    // =========================================================================
+    // Connecteurs
+    // =========================================================================
+    connect Developpeur -> ProjetHephaistox.TraitementParLots over "Ligne de commande" sync
+
+    connect ProjetHephaistox -> Journal.Journalisation over "Appel de fonction" sync
+    connect ProjetHephaistox -> Validation.ValidationDesDonnees over "Appel de fonction" sync
+    connect ProjetHephaistox -> Identifiants.GenerationDIdentifiants over "Appel de fonction" sync
+    connect ProjetHephaistox -> Donnees.StructuresDeDonnees over "Appel de fonction" sync
+    connect ProjetHephaistox -> TextesPortables.Textes over "Appel de fonction" sync
+    connect ProjetHephaistox -> Traducteur.Traduction over "Appel de fonction" sync
+    connect ProjetHephaistox -> LectureDeLEnvironnement.Environnement over "Appel de fonction" sync
+    connect ProjetHephaistox -> LigneDeCommande.AnalyseDeLaLigneDeCommande over "Appel de fonction" sync
+    connect ProjetHephaistox -> Commandes.ExecutionDesEtapes over "Appel de fonction" sync
+    connect ProjetHephaistox -> Echo.Affichage over "Appel de fonction" sync
+    connect ProjetHephaistox -> Fichiers.ManipulationDeFichiers over "Appel de fonction" sync
+    connect ProjetHephaistox -> Edn.EcritureEdn over "Appel de fonction" sync
+    connect ProjetHephaistox -> Sortie.SortieDuProcessus over "Appel de fonction" sync
+
+    connect Journal.Environnement        -> LectureDeLEnvironnement.Environnement over "Appel de fonction, à la compilation" sync
+    connect Journal.EcritureServeur      -> JournalServeur.EcritureServeur over "Expansion de macro clj" sync
+    connect Journal.EcritureNavigateur   -> JournalNavigateur.EcritureNavigateur over "Expansion de macro cljs" sync
+    connect JournalServeur.Textes        -> TextesPortables.Textes over "Appel de fonction" sync
+    connect Traducteur.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Appel de fonction" sync
+    connect Traducteur.Journalisation    -> Journal.Journalisation over "Appel de fonction" sync
+
+    connect LigneDeCommande.Affichage    -> Echo.Affichage over "Appel de fonction" sync
+    connect Commandes.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Appel de fonction" sync :: "File de taille fixe des flux"
+    connect Commandes.ManipulationDeFichiers -> Fichiers.ManipulationDeFichiers over "Appel de fonction" sync
+    connect Echo.Textes                  -> TextesPortables.Textes over "Appel de fonction" sync :: "Séquences ANSI"
+    connect Edn.ManipulationDeFichiers   -> Fichiers.ManipulationDeFichiers over "Appel de fonction" sync
+    connect Edn.Formatage                -> Formateur.Formatage over "Appel de fonction" sync
+    connect Formateur.ManipulationDeFichiers -> Fichiers.ManipulationDeFichiers over "Appel de fonction" sync
+    connect Formateur.ExecutionDesEtapes -> Commandes.ExecutionDesEtapes over "Appel de fonction" sync
+
+    connect ValidationDesCommits.Journalisation -> Journal.Journalisation over "Tests Clojure et ClojureScript" sync
+    connect ValidationDesCommits.ExecutionDesEtapes -> Commandes.ExecutionDesEtapes over "Tests Clojure" sync
+    connect ValidationDesCommits.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Tests et benchmark court" sync
+
+    connect JournalServeur    -> Log4j2.JournalJvm over "tools.logging" sync
+    connect JournalNavigateur -> ConsoleJavaScript.ConsoleJs over "Appel JavaScript" sync
+    connect Commandes         -> OutilsUnix.ExecutionDeCommandes over "Processus" sync
+
+    // =========================================================================
+    // Déploiement
+    // =========================================================================
+    environment jvm :: "Serveur d'une application, traitement par lots, REPL et tests Clojure" {
+      node machine :: "Linux ou macOS" {
+        deploy NoyauPortable
+        deploy OutilsSysteme
+      }
+    }
+    environment navigateur :: "Partie navigateur d'une application" {
+      deploy NoyauPortable
+    }
+    environment nodeJs :: "Tests ClojureScript et traitements sous Node.js" {
+      deploy NoyauPortable
+    }
+    environment integrationContinue {
+      node runnerGitHub :: "ubuntu-latest, versions d'outils fixées dans le workflow" {
+        deploy ChaineCI
+        deploy NoyauPortable
+        deploy OutilsSysteme
+      }
+    }
+  }
+}
