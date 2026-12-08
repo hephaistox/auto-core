@@ -33,3 +33,27 @@
                                             :b "x"})
                :error
                keys)))))
+
+(deftest coerce-test
+  (testing "A string that represents a whole value is converted"
+    (is (= {:data 42} (sut/coerce :int "42")))
+    (is (= {:data 4.5} (sut/coerce :double "4.5")))
+    (is (= {:data true} (sut/coerce :boolean "true")))
+    (is (= {:data {:n 7
+                   :tags [:a :b]}}
+           (sut/coerce [:map [:n :int] [:tags [:vector :keyword]]]
+                       {:n "7"
+                        :tags ["a" "b"]}))))
+  (testing "A string that represents only a part of the value is refused"
+    (is (= "42abc" (:data (sut/coerce :int "42abc"))))
+    (is (some? (:error (sut/coerce :int "42abc"))))
+    (is (some? (:error (sut/coerce :int "4.5"))))
+    (is (some? (:error (sut/coerce :double "4.5x"))))
+    (is (some? (:error (sut/coerce [:map [:n :int]] {:n "7x"})))))
+  (testing "Values already of the expected type are kept" (is (= {:data 42} (sut/coerce :int 42))))
+  (testing "Schemas of malli.util are recognized"
+    (is (= {:data {:a 1
+                   :b 2}}
+           (sut/coerce [:merge [:map [:a :int]] [:map [:b :int]]]
+                       {:a "1"
+                        :b "2"})))))

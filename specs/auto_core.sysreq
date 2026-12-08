@@ -204,7 +204,7 @@ requirements "Validation des données" scoped-to Validation {
 
   REQ-SCH-008 "Conversion sans perte" : event-driven
     source "AC-005-01"
-    :: "À construire, dans R1 : valider une requête en une étape, sans qu'une conversion tronque une valeur"
+    :: "Valider une requête en une étape, sans qu'une conversion tronque une valeur"
     "Quand une donnée reçue est convertie vers les types de son schéma, auto-core doit convertir une chaîne qui
      représente entièrement une valeur du type attendu, comme « 42 » en 42, et refuser une chaîne qui n'en
      représente qu'une partie, comme « 42abc »."

@@ -185,7 +185,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       safe fermer(1: required Schema schemaDeMap) returns Schema
       safe completer(1: required Schema schema, 2: required ValeurEdn donnee) returns ValeurEdn
       safe convertir(1: required Schema schema, 2: required ValeurEdn donnee) returns ValeurEdn
-        :: "À construire : conversion sans perte vers les types du schéma"
+        :: "Conversion sans perte vers les types du schéma ; le refus garde la donnée reçue"
     }
 
     interface GenerationDIdentifiants satisfies [REQ-IDT-001, REQ-IDT-002, REQ-IDT-003] {
