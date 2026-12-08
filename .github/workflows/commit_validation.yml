@@ -73,5 +73,8 @@ jobs:
           push-if-not-clean: false
       - name: test
         run: bb gha
+      - name: Priority map benchmark guard
+        # Fails when the gain of the priority map over a sorted vector falls under its threshold (REQ-DON-013)
+        run: clojure -M:bench check
       - name: print infos just for debugging, and the logs
         run: bb heph-info
