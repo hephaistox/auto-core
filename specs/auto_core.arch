@@ -390,9 +390,9 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
 
     container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
         technology "GitHub Actions, Ubuntu, Java 21, Node.js"
-        satisfies [REQ-NFR-003, REQ-NFR-007, REQ-DON-013] {
-      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, garde-fou du benchmark de la file de priorité, sur chaque push"
-          satisfies [REQ-NFR-003, REQ-NFR-007, REQ-DON-013] {
+        satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
+      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, audit OSV des dépendances, garde-fou du benchmark de la file de priorité, sur chaque push"
+          satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
         requires Journalisation
         requires ExecutionDesEtapes
         requires StructuresDeDonnees

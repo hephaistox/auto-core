@@ -27,7 +27,8 @@
  :deps {babashka/fs {:mvn/version "0.5.34"}
         babashka/process {:mvn/version "0.6.26"}
         com.taoensso/tempura {:mvn/version "1.5.4"}
-        com.yetanalytics/colossal-squuid {:mvn/version "0.1.5"}
+        com.yetanalytics/colossal-squuid {:exclusions [org.clojure/clojurescript]
+                                          :mvn/version "0.1.5"}
         danlentz/clj-uuid {:mvn/version "0.2.5"}
         metosin/malli {:mvn/version "0.20.4"}
         org.apache.logging.log4j/log4j-api {:mvn/version "2.26.1"}
