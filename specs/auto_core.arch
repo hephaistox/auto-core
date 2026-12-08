@@ -416,6 +416,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     connect ProjetHephaistox -> Echo.Affichage over "Appel de fonction" sync
     connect ProjetHephaistox -> Fichiers.ManipulationDeFichiers over "Appel de fonction" sync
     connect ProjetHephaistox -> Edn.EcritureEdn over "Appel de fonction" sync
+    connect ProjetHephaistox -> Formateur.Formatage over "Appel de fonction" sync
     connect ProjetHephaistox -> Sortie.SortieDuProcessus over "Appel de fonction" sync
 
     connect Journal.Environnement        -> LectureDeLEnvironnement.Environnement over "Appel de fonction, à la compilation" sync
