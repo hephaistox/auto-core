@@ -221,6 +221,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       safe traduire(1: required list<string> langues, 2: required string cle, 3: optional list<ValeurEdn> parametres) returns string
       safe languesConnues() returns ValeurEdn
       safe languesDeLApplication(1: required list<ValeurEdn> langues) returns ValeurEdn
+        :: "Garde toutes les langues de base et ajoute celles de l'application ; quand une langue existe des deux côtés, la description de l'application complète celle de base"
       safe traductionsManquantes(1: required ValeurEdn dictionnaire, 2: required set<string> langues, 3: optional set<string> clesExclues) returns map<string, set<string>>
     }
 
