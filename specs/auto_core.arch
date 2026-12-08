@@ -312,6 +312,8 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       component JournalNavigateur :: "Adaptateur cljs : destinations du journal dans la console"
           satisfies [REQ-JRN-005, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
         provides EcritureNavigateur
+        requires Textes
+        requires ConsoleJs
       }
       component LectureDeLEnvironnement :: "Environnement choisi au lancement et propriétés système"
           satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003] {
