@@ -119,15 +119,15 @@ requirements "Journal" scoped-to Journal {
     priority must
 
   REQ-JRN-014 "Règles déclarées par chaque projet" : ubiquitous
-    source "AC-002-06 ; question « Règles de journalisation propres aux projets » ; issue #43"
-    :: "À construire, avant R1 (issue #43) : chaque application règle ses journaux sans modifier auto-core"
+    source "AC-002-06 ; question « Règles de journalisation propres aux projets »"
+    :: "À construire, avant R1 : chaque application règle ses journaux sans modifier auto-core"
     "auto-core doit permettre à chaque projet de déclarer ses propres règles de journal, appliquées avant les règles
      par défaut d'auto-core ; ces dernières ne servent que de repli (fallback), pour les espaces de noms qu'aucune
      règle du projet ne couvre."
     priority must
 
   REQ-JRN-015 "Règles par défaut indépendantes des autres projets" : ubiquitous
-    source "AC-002-06 ; écart E-05 ; issue #43"
+    source "AC-002-06"
     :: "auto-core ne connaît aucun projet qui l'utilise"
     "auto-core doit ne citer, dans ses règles de journal par défaut, aucun espace de noms qui n'est pas le sien."
     priority must
@@ -141,8 +141,8 @@ requirements "Journal" scoped-to Journal {
     priority should
 
   REQ-JRN-017 "Données sensibles masquées" : event-driven
-    source "AC-003-01 ; issue #41"
-    :: "À construire, avant R1 (issue #41) : un journal qui fuit ne doit révéler ni secret ni donnée personnelle"
+    source "AC-003-01"
+    :: "À construire, avant R1 : un journal qui fuit ne doit révéler ni secret ni donnée personnelle"
     "Quand un journal contient des données dont une clé est déclarée sensible, auto-core doit en écrire la valeur
      masquée, en Clojure comme en ClojureScript."
     priority must
@@ -203,8 +203,8 @@ requirements "Validation des données" scoped-to Validation {
     priority should
 
   REQ-SCH-008 "Conversion sans perte" : event-driven
-    source "AC-005-01 ; issue #42"
-    :: "À construire, dans R1 (issue #42) : valider une requête en une étape, sans qu'une conversion tronque une valeur"
+    source "AC-005-01"
+    :: "À construire, dans R1 : valider une requête en une étape, sans qu'une conversion tronque une valeur"
     "Quand une donnée reçue est convertie vers les types de son schéma, auto-core doit convertir une chaîne qui
      représente entièrement une valeur du type attendu, comme « 42 » en 42, et refuser une chaîne qui n'en
      représente qu'une partie, comme « 42abc »."
@@ -225,7 +225,7 @@ requirements "Identifiants" scoped-to Identifiants {
     priority must
 
   REQ-IDT-002 "Identifiant impossible à deviner" : ubiquitous
-    source "AC-006-02 ; écart E-15"
+    source "AC-006-02"
     :: "Un identifiant exposé (lien, jeton) ne doit pas permettre de trouver les autres"
     "auto-core doit générer des identifiants à ne pas deviner sous forme d'uuid de version 4, tirés au hasard."
     priority must
@@ -327,14 +327,13 @@ requirements "Structures de données" scoped-to Donnees {
     priority should
 
   REQ-DON-013 "Gain mesuré" : ubiquitous
-    source "AC-009-04 ; issue #44"
+    source "AC-009-04"
     :: "Le choix d'une structure dédiée doit rester justifié par une mesure reproductible, et protégé d'une régression
         par un garde-fou en intégration continue"
     "auto-core doit fournir un benchmark qui compare la file de priorité à une liste triée de nouveau à chaque
      opération, et en documenter les résultats dans l'espace de noms de la file ; une version courte, lancée en
-     intégration continue, doit échouer si le rapport file/vecteur tombe sous un seuil (à construire, avant R1,
-     issue #44), et le benchmark complet doit être relancé périodiquement (mensuel) pour tenir les résultats
-     documentés à jour."
+     intégration continue, doit échouer si le rapport file/vecteur tombe sous un seuil (à construire, avant R1), et
+     le benchmark complet doit être relancé périodiquement (mensuel) pour tenir les résultats documentés à jour."
     priority could
 }
 
@@ -412,7 +411,7 @@ requirements "Traduction" scoped-to Traduction {
     priority should
 
   REQ-TRD-004 "Langues de base" : ubiquitous
-    source "AC-011-03 ; issue #45"
+    source "AC-011-03"
     :: "auto-core fournit un jeu de langues de base, décrites une fois pour toutes, que chaque application peut
         étendre avec les siennes"
     "auto-core doit décrire ses langues de base, le français, l'anglais et le polonais, chacune avec son identifiant,
@@ -427,11 +426,11 @@ requirements "Traduction" scoped-to Traduction {
     priority should
 
   REQ-TRD-006 "Langues d'une application" : event-driven
-    source "AC-011-03 ; écart E-16 ; issue #45"
+    source "AC-011-03"
     :: "Une application enrichit le jeu de base d'auto-core avec ses propres langues, sans le redéfinir"
     "Quand une application déclare ses langues, auto-core doit garder l'union de ses langues de base et de celles de
      l'application, en fusionnant les descriptions ; une langue que seule l'application déclare est ajoutée, non
-     écartée (à construire, avant R1, issue #45)."
+     écartée (à construire, avant R1)."
     priority could
 
   REQ-TRD-007 "Rapport des traductions manquantes" : event-driven
@@ -831,7 +830,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority should
 
   REQ-NFR-010 "Dépendances sans vulnérabilité grave" : ubiquitous
-    source "Constraint: Règles du socle applicables à une bibliothèque (REQ-SEC-014) ; écart E-13 ; issue #46"
+    source "Constraint: Règles du socle applicables à une bibliothèque (REQ-SEC-014)"
     :: "Une bibliothèque commune propage ses vulnérabilités à tous les projets ; l'audit (OSV) relève du socle"
     "auto-core doit ne dépendre d'aucune bibliothèque qui présente une vulnérabilité publiée de gravité critique ou
      haute."
