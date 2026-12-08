@@ -142,7 +142,7 @@ requirements "Journal" scoped-to Journal {
 
   REQ-JRN-017 "Données sensibles masquées" : event-driven
     source "AC-003-01"
-    :: "À construire, avant R1 : un journal qui fuit ne doit révéler ni secret ni donnée personnelle"
+    :: "Un journal qui fuit ne doit révéler ni secret ni donnée personnelle"
     "Quand un journal contient des données dont une clé est déclarée sensible, auto-core doit en écrire la valeur
      masquée, en Clojure comme en ClojureScript."
     priority must

@@ -2,11 +2,12 @@
   "List of all known backend strategies"
   (:require
    [auto-core.log.log4j2]
+   [auto-core.log.mask     :as log-mask]
    [auto-core.log.registry :as log-registry]))
 
 (defn no-op-fn [& _] nil)
 
-(defn simple-print [_ns _level & msg] (apply println msg))
+(defn simple-print [_ns _level & msg] (apply println (log-mask/mask-all msg)))
 
 (def strategies-registry
   "List of predefined strategies

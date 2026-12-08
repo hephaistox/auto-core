@@ -4,6 +4,7 @@
 
    For more information read docs/tutorial/logging.md"
   (:require
+   [auto-core.log.mask    :as log-mask]
    [auto-core.string      :as core-string]
    [clojure.pprint        :as pp]
    [clojure.tools.logging :as l]))
@@ -20,4 +21,6 @@
         core-string/remove-last-character)
     elt))
 
-(defn log-fn [ns level & message] (l/log ns level nil (apply str "" (map one-liner-print message))))
+(defn log-fn
+  [ns level & message]
+  (l/log ns level nil (apply str "" (map one-liner-print (log-mask/mask-all message)))))

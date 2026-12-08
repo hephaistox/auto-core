@@ -52,7 +52,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     // -------------------------------------------------------------------------
     typedef ValeurEdn = string            // toute valeur Clojure, transmise telle quelle
     typedef Schema = ValeurEdn            // schéma Malli, sous forme de donnée
-    typedef NomDEnvironnement = keyword   // valeur de la propriété système env, en mot-clé : :dev, :test, :production…
+    typedef NomDEnvironnement = string    // mot-clé tiré de la propriété système env : :dev, :test, :production… (Specy n'a pas de type mot-clé)
 
     enum NiveauDeJournal {
       trace = 10
@@ -156,7 +156,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       declarerRegles(1: required list<RegleDeJournal> regles) returns void
         :: "À construire : règles propres au projet, appliquées devant les règles par défaut d'auto-core, qui servent de repli"
       declarerClesSensibles(1: required set<string> cles) returns void
-        :: "À construire : clés dont la valeur est masquée"
+        :: "Clés dont la valeur est masquée, à toute profondeur"
     }
 
     interface EcritureServeur :: "Écrit un journal déjà retenu, côté JVM"

@@ -269,7 +269,7 @@ product "auto-core" {
         }
       }
       US-003 "En tant que développeur, je veux que les journaux n'écrivent ni secret ni donnée personnelle,
-              afin qu'un journal qui fuit ne révèle rien (à construire — issue #41, avant R1)." {
+              afin qu'un journal qui fuit ne révèle rien." {
         acceptance-criteria {
           AC-003-01 "Les clés de données déclarées sensibles sont masquées dans les journaux, en clj comme en cljs"
         }

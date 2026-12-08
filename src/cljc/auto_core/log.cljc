@@ -14,6 +14,7 @@
         * This namespace is the entrypoint for both clj and cljs implementations"
   (:require
    [auto-core.env                 :refer [env]]
+   [auto-core.log.mask            :as log-mask]
    [auto-core.log.static-ns-level :as log-static-ns-level]
    [auto-core.log.strategy        :as log-strategy]
    #?(:clj [auto-core.log.be-log]
@@ -23,6 +24,10 @@
 (def stgy
   "Decides which strategy implementation to use for choosing the loggers."
   (log-static-ns-level/make-static-ns-level-strategy {:env env}))
+
+(def declare-sensitive-keys!
+  "Declares keys whose values are masked in every log, e.g. `#{:password :token :email}`."
+  log-mask/declare-sensitive-keys!)
 
 (defn cljs-env?
   "Take the &env from a macro, and tell whether we are expanding into cljs."
