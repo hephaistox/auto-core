@@ -216,7 +216,7 @@ product "auto-core" {
     metric {
       indicator "Projets utilisant auto-core qui le déclarent dans leur deps.edn, épinglé sur le dernier commit de main"
       target "Tous les projets utilisateurs"
-      baseline "0 sur 5 au 2026-12-08 : auto-opti et auto-web-cljc le déclarent sur c170d42 ; auto-js, auto-sim et landing ne le déclarent pas"
+      baseline "0 sur 5 sur le dernier commit de main, au 2026-12-08 : auto-opti et auto-web-cljc le déclarent, mais épinglé sur un commit ancien (c170d42) ; auto-js, auto-sim et landing ne le déclarent pas"
       measurement "bb status <projet> depuis la racine du monorepo"
     }
   }
