@@ -16,10 +16,37 @@
 
 (deftest add-default-test
   (testing "Adds default values."
-    (is (sut/add-default [:map
-                          [:foo {:default "bar"}
-                           :string]]
-                         {}))))
+    (is (= {:foo "bar"}
+           (sut/add-default [:map
+                             [:foo {:default "bar"}
+                              :string]]
+                            {}))))
+  (testing "Schemas of the registry, e.g. malli.util ones, are accepted"
+    (is (= {:a 1
+            :b 2}
+           (sut/add-default [:merge
+                             [:map
+                              [:a {:default 1}
+                               :int]]
+                             [:map
+                              [:b {:default 2}
+                               :int]]]
+                            {})))))
+
+(deftest close-map-schema-test
+  (testing "A map without properties is closed"
+    (is (= [:map {:closed true}
+            [:a :int]]
+           (sut/close-map-schema [:map [:a :int]])))
+    (is (not (sut/validate-data (sut/close-map-schema [:map [:a :int]])
+                                {:a 1
+                                 :b 2}))))
+  (testing "A map with properties keeps them, and is closed"
+    (is (= [:map {:closed true
+                  :title "t"}
+            [:a :int]]
+           (sut/close-map-schema [:map {:title "t"}
+                                  [:a :int]])))))
 
 (deftest validate-data-humanize-test
   (testing "Valid data returns nil"
