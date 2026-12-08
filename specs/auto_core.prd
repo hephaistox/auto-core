@@ -204,7 +204,7 @@ product "auto-core" {
     metric {
       indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
       target "100 %"
-      baseline "14 sur 23 au 2026-12-08 (10baeff, après retrait des ns numbers et http/url)"
+      baseline "13 sur 22 au 2026-12-08 (10baeff, après retrait des ns numbers, http/url et keyword)"
       measurement "Comparaison de src/cljc et test/cljc ; bb clj-test et bb cljs-node-test"
     }
   }
@@ -363,7 +363,7 @@ product "auto-core" {
   }
 
   feature FEAT-005 "Textes portables" {
-    summary "Formater, raccourcir et découper des chaînes, construire des expressions régulières, convertir des mots-clés et colorer du texte pour le terminal, à l'identique en clj et en cljs"
+    summary "Formater, raccourcir et découper des chaînes, construire des expressions régulières et colorer du texte pour le terminal, à l'identique en clj et en cljs"
     persona "Développeur d'une bibliothèque Automaton"
     value-proposition "Le même texte produit sur toutes les plateformes, sans recoder format ni regexp"
     priority should
@@ -376,7 +376,6 @@ product "auto-core" {
           AC-010-01 "Un texte se formate avec les mêmes directives sur les deux plateformes"
           AC-010-02 "Un texte trop long se raccourcit à une longueur donnée, avec des points de suspension"
           AC-010-03 "Des expressions régulières s'assemblent à partir de morceaux et se testent sur une phrase entière"
-          AC-010-04 "Les clés d'une map se convertissent en mots-clés valides, et inversement"
           AC-010-05 "Le texte du terminal se colore, se met en forme et le curseur se déplace par des séquences ANSI"
         }
       }
@@ -638,11 +637,11 @@ product "auto-core" {
   }
 
   open-question "Fonctions que personne n'utilise" {
-    question "La configuration et les mots-clés, utilisés par aucun projet, sont-ils gardés ? (traduction gardée ; nombres et requête HTTP retirés)"
-    context "Aucun projet ne les appelle au 2026-12-08 ; os et echo sont gardés pour les traitements par lots"
+    question "Faut-il garder les fonctions qu'aucun projet n'utilise ?"
+    context "Aucun projet ne les appelle au 2026-12-08 ; os et echo sont gardés pour les traitements par lots. Résolu : traduction gardée (utile aux futures applis React, type Agora) ; nombres, requête HTTP, configuration (run_config) et mots-clés retirés."
     owner "Anthony Caumond"
     deadline 2027-01-31
-    status open
+    status resolved
     blocks "FEAT-006", "FEAT-007"
   }
 
