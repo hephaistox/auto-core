@@ -636,7 +636,7 @@ product "auto-core" {
   constraint "Règles du socle applicables à une bibliothèque" {
     statement "Le code ne décrit pas l'historique de ses modifications (REQ-COD-001) et aucune dépendance ne présente
                de vulnérabilité publiée critique ou haute (REQ-SEC-014). Les autres exigences du socle visent les
-               applications : auto-core ne l'adopte pas, mais aide les applications à le respecter (proposé)"
+               applications : auto-core ne l'adopte pas, mais aide les applications à le respecter"
     source organizational
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009", "FEAT-010"
   }
