@@ -153,7 +153,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       oneway donnees(1: required NiveauDeJournal niveau, 2: required ValeurEdn donnees, 3: optional list<ValeurEdn> message) returns void
       oneway texteAFormater(1: required NiveauDeJournal niveau, 2: required string format, 3: optional list<ValeurEdn> arguments) returns void
       declarerRegles(1: required list<RegleDeJournal> regles) returns void
-        :: "À construire : règles propres au projet, à la place des règles par défaut"
+        :: "À construire : règles propres au projet, appliquées devant les règles par défaut d'auto-core, qui servent de repli"
       declarerClesSensibles(1: required set<string> cles) returns void
         :: "À construire : clés dont la valeur est masquée"
     }
