@@ -308,6 +308,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
           satisfies [REQ-JRN-004, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
         provides EcritureServeur
         requires Textes
+        requires JournalJvm
       }
       component JournalNavigateur :: "Adaptateur cljs : destinations du journal dans la console"
           satisfies [REQ-JRN-005, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
