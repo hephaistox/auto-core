@@ -1,0 +1,819 @@
+// auto-core — Fiche produit (issue #27)
+// Sources : README.org (« Main features »), wiki du projet (Home.org : ADR-core-1 à 4 et décisions de conception),
+// wiki hephaistox (design/adr.org, design/Automaton-conception-fr.md), docstrings des espaces de noms, description
+// du dépôt GitHub (« Hephaistox apps core features »), usages relevés dans auto-opti, auto-js, auto-web, auto-sim et
+// landing le 2026-12-08, socle Hephaistox (dépôt hephaistox/socle), décisions d'Anthony Caumond du 2026-12-08.
+// Base analysée : branche main, commit 10baeff du 2026-12-08.
+// Ce qui vient d'une source la cite en commentaire « Source : … ». Ce qui est proposé pour la relecture (issue #28)
+// porte la mention « proposé », dans le texte ou en commentaire.
+// Les fonctionnalités décrivent l'existant (main) : leur statut est delivered, sauf celles marquées proposed.
+// Écrite avant la rétro-spécification (issue #26) : la traçabilité des exigences vers ces fonctionnalités sera
+// établie par le `source` de chaque exigence de auto_core.sysreq.
+
+product "auto-core" {
+
+  // Source : README.org et Home.org (« all core technical functionalities we may need to start a project »,
+  // « agnostic of any environment ») ; description du dépôt GitHub
+  vision "auto-core rassemble les fonctions techniques de base dont tout projet Hephaistox a besoin pour démarrer :
+          journaux, validation des données, identifiants, structures de données, textes, traduction, configuration
+          et outils système. Écrites une fois, en cljc quand c'est possible, elles se comportent de la même façon en
+          ligne de commande, côté serveur et dans le navigateur."
+
+  // Source : README.org (« Create cljc versions of features which are not naturally behaving the same between clj
+  // and cljs ») ; Home.org (ADR-core-4 « log is cljc » et sa justification) ; formulation de la complication : proposé
+  problem {
+    situation "Hephaistox développe des bibliothèques (auto-opti, auto-js, auto-web, auto-sim) et des applications
+               (landing, applications clientes) en Clojure et en ClojureScript. Toutes ont besoin de journaliser,
+               de valider leurs données, de générer des identifiants, de manipuler des textes et des structures de
+               données, et certaines de tourner en ligne de commande ou en traitement par lots."
+    complication "Ces besoins se comportent différemment selon la plateforme (uuid, format, expressions régulières,
+                  couleurs du terminal, journalisation) : réécrits dans chaque projet, ils divergent, et le code
+                  métier écrit en cljc perd l'accès aux journaux ou aux identifiants dès qu'il quitte une plateforme.
+                  Décider où vit un code (serveur ou navigateur) devient alors une contrainte technique, et non un
+                  choix repoussé au moment opportun."
+    question "Comment offrir à tous les projets Hephaistox, une seule fois, des fonctions de base qui marchent à
+              l'identique en Clojure et en ClojureScript, pour que le code métier reste en cljc et ne dépende
+              d'aucune technologie ?"
+  }
+
+  // Source : Home.org (« agnostic of any environment ») et décision du 2026-12-08 (doublons assumés) pour les trois
+  // premiers ; les suivants : proposé
+  non-goals {
+    "Partager un socle de code commun avec auto-build — les couches système et affichage existent dans les deux projets, en copies identiques (décision du 2026-12-08)"
+    "Fournir les tâches de construction, de test et de publication des projets — cela relève d'auto-build"
+    "Dépendre d'un environnement d'exécution particulier — ce qui ne tourne que sur une plateforme est isolé dans un espace de noms clj ou cljs"
+    "Fournir des composants web (routage, rendu, middleware, sessions) — cela relève d'auto-web (proposé)"
+    "Fournir les briques d'optimisation ou de simulation — cela relève d'auto-opti et d'auto-sim (proposé)"
+    "Réimplémenter les bibliothèques de l'écosystème — auto-core enveloppe Malli, tempura, tools.logging, babashka.fs et babashka.process, il ne les remplace pas (proposé)"
+    "Servir des projets hors Hephaistox — la licence CC BY-NC 4.0 en exclut l'usage commercial (proposé)"
+  }
+
+  evidence "Décisions d'architecture du wiki d'auto-core" {
+    type domain-expertise
+    summary "ADR-core-1 (environnements différents), ADR-core-2 (monorepo), ADR-core-3 (le journal dépend de la
+             configuration, la configuration doit en être indépendante), ADR-core-4 (le journal est en cljc, pour
+             que pousser du code en cljc n'empêche pas de journaliser et que le choix serveur ou navigateur soit
+             repoussé). La configuration est choisie par une propriété d'environnement et non par le classpath,
+             qui rassemblait toutes les versions dans le monorepo."
+    source-reference "Wiki auto-core, Home.org (titres ADR-core-1 à 4 et deux « Design decision »)"
+    date 2025-01-20
+    confidence moderate
+    supports "Comportement identique en Clojure et en ClojureScript"
+  }
+
+  evidence "Usages par les projets du monorepo" {
+    type analytics
+    summary "auto-opti utilise schema (9 fichiers) et data.map ; auto-js string.format, os.colorized-text et
+             data.map ; auto-web uuid, log et http.url ; auto-sim uuid ; landing log (15 fichiers). Seuls
+             auto-opti et auto-web-cljc déclarent auto-core dans leur deps.edn ; auto-js, auto-sim et landing
+             l'utilisent par transitivité. Les deux déclarations épinglent c170d42, 14 commits avant main.
+             Aucun projet n'utilise os, echo, i18n, configuration, keyword, numbers ni http.request."
+    source-reference "Recherche des espaces de noms auto-core dans les sources et deps.edn des projets, 2026-12-08"
+    date 2026-12-08
+    confidence strong
+    supports "Une base technique commune à jour dans tous les projets"
+  }
+
+  evidence "Document de conception d'Automaton" {
+    type domain-expertise
+    summary "Automaton enchaîne des briques typées par des schémas Malli nommés, de façon reproductible et
+             parallélisable ; le moteur de simulation comprend un ordonnanceur d'événements ; les briques sont
+             instrumentées par des événements de début et de fin ; les tests par propriétés utilisent test.check."
+    source-reference "Wiki hephaistox, design/Automaton-conception-fr.md"
+    date 2026-12-08
+    confidence moderate
+    supports "Comportement identique en Clojure et en ClojureScript"
+  }
+
+  evidence "Décision sur les doublons avec auto-build" {
+    type domain-expertise
+    summary "Les espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd existent dans auto-core et
+             dans auto-build, volontairement : auto-core en a besoin à l'exécution, pour des traitements par lots
+             dont on écrit et consulte les journaux. Les deux copies doivent rester comparables, voire identiques."
+    source-reference "Décision d'Anthony Caumond du 2026-12-08 ; alignement fait par la PR #39 d'auto-core"
+    date 2026-12-08
+    confidence strong
+    supports "Copies partagées identiques à auto-build"
+  }
+
+  // ---------------------------------------------------------------------------
+  // Utilisateurs
+  // ---------------------------------------------------------------------------
+
+  // Source : usages relevés (auto-opti, auto-js, auto-web, auto-sim) ; rôle, objectifs et frustrations : proposé
+  persona "Développeur d'une bibliothèque Automaton" {
+    role "Développeur d'auto-opti, auto-js, auto-web ou auto-sim, qui écrit du code métier en cljc"
+    goals {
+      "Écrire une fois un code qui tourne en Clojure et en ClojureScript"
+      "Vérifier les données échangées entre briques sans écrire de contrôles à la main"
+      "Diagnostiquer un calcul par ses journaux, quelle que soit la plateforme"
+    }
+    frustrations {
+      "Une fonction de base qui ne se comporte pas pareil en clj et en cljs"
+      "Devoir déplacer du code en clj ou en cljs pour pouvoir journaliser ou générer un identifiant"
+      "Recopier dans chaque projet les mêmes utilitaires sur les maps et les chaînes"
+    }
+    context "Travaille dans le monorepo, au REPL et en tests clj et cljs ; consomme auto-core par :git/sha ou :local/root"
+    weight primary
+  }
+
+  // Source : landing (log dans 15 fichiers) ; auto-web (uuid, log, http.url) ; le reste : proposé
+  persona "Développeur d'une application Hephaistox" {
+    role "Développeur de landing ou d'une application cliente, côté serveur et navigateur"
+    goals {
+      "Journaliser l'activité de l'application et choisir ce qui est affiché selon l'environnement"
+      "Présenter l'application dans la langue de l'utilisateur"
+      "Générer des identifiants qu'on ne peut pas deviner"
+    }
+    frustrations {
+      "Des journaux trop bavards en production ou muets en développement"
+      "Une traduction manquante qui casse l'affichage"
+    }
+    context "Application Clojure côté serveur et ClojureScript côté navigateur, avec des environnements de développement, de recette et de production"
+    weight primary
+  }
+
+  // Source : décision du 2026-12-08 (« des batchs à faire tourner, des logs à écrire et à regarder ») ; le reste : proposé
+  persona "Exploitant d'un traitement par lots" {
+    role "Personne qui lance un traitement long en ligne de commande (calcul, simulation, import) et suit son déroulement"
+    goals {
+      "Lancer un traitement avec ses options et savoir sans ambiguïté s'il a réussi"
+      "Suivre un traitement en cours et comprendre un échec par ses journaux"
+    }
+    frustrations {
+      "Un traitement qui échoue sans dire pourquoi, ou qui rend 0 alors qu'il a échoué"
+      "Des sorties illisibles où l'erreur se perd"
+    }
+    context "Terminal sous Linux ou macOS, éventuellement sur un serveur ; traitements de quelques secondes à plusieurs heures"
+    weight secondary
+  }
+
+  // Proposé : explicite la licence non commerciale
+  persona "Projet extérieur à Hephaistox" {
+    role "Équipe qui voudrait réutiliser auto-core pour ses propres projets"
+    goals { "Disposer d'utilitaires Clojure et ClojureScript prêts à l'emploi" }
+    frustrations { "Des conventions propres à Hephaistox (règles de journalisation, langues, coordonnées)" }
+    context "Hors cible : licence CC BY-NC 4.0"
+    weight excluded
+  }
+
+  // ---------------------------------------------------------------------------
+  // Besoins
+  // ---------------------------------------------------------------------------
+
+  job "Écrire un code métier indépendant de la plateforme" {
+    persona "Développeur d'une bibliothèque Automaton"
+    statement "Quand j'écris une brique métier,
+               je veux l'écrire en cljc avec des fonctions de base qui se comportent pareil partout,
+               afin de choisir plus tard, et de changer, l'endroit où elle s'exécute."
+    type functional
+    importance critical
+    satisfaction underserved
+    desired-outcomes {
+      "Minimiser le nombre de fonctions de base dont le résultat diffère entre clj et cljs" {
+        importance high
+        current-satisfaction medium
+      }
+      "Minimiser le nombre de fois où un code doit quitter le cljc pour journaliser ou générer un identifiant" {
+        importance high
+        current-satisfaction high
+      }
+    }
+  }
+
+  job "Vérifier les données échangées entre briques" {
+    persona "Développeur d'une bibliothèque Automaton"
+    statement "Quand une brique reçoit des données d'une autre,
+               je veux les confronter à un schéma et obtenir une erreur lisible,
+               afin de trouver tout de suite la brique fautive."
+    type functional
+    importance important
+    satisfaction adequately-served
+    desired-outcomes {
+      "Minimiser le temps pour comprendre pourquoi une donnée est refusée" {
+        importance high
+        current-satisfaction medium
+      }
+    }
+  }
+
+  job "Comprendre ce que fait le code en cours d'exécution" {
+    persona "Développeur d'une application Hephaistox"
+    statement "Quand l'application se comporte de façon inattendue,
+               je veux des journaux dont le niveau de détail dépend de l'endroit du code et de l'environnement,
+               afin de trouver la cause sans noyer la production sous les messages."
+    type functional
+    importance critical
+    satisfaction underserved
+    desired-outcomes {
+      "Minimiser le temps pour activer le détail des journaux d'une partie du code" {
+        importance high
+        current-satisfaction low
+      }
+      "Minimiser le risque qu'un journal révèle une donnée sensible" {
+        importance high
+        current-satisfaction low
+      }
+    }
+  }
+
+  job "Lancer et suivre un traitement par lots" {
+    persona "Exploitant d'un traitement par lots"
+    statement "Quand je dois lancer un traitement long,
+               je veux le démarrer avec ses options, voir où il en est et connaître son résultat de façon fiable,
+               afin de l'enchaîner dans un script et d'intervenir dès qu'il échoue."
+    type functional
+    importance important
+    satisfaction underserved
+    desired-outcomes {
+      "Minimiser le temps pour savoir pourquoi un traitement a échoué" {
+        importance high
+        current-satisfaction medium
+      }
+      "Minimiser le risque qu'un traitement en échec rende un code de succès" {
+        importance high
+        current-satisfaction high
+      }
+    }
+  }
+
+  job "Ordonner des événements ou des candidats par priorité" {
+    persona "Développeur d'une bibliothèque Automaton"
+    statement "Quand je simule des événements ou explore des solutions candidates,
+               je veux les ranger par priorité, les replanifier ou les annuler par clé et lire le premier,
+               afin de ne pas trier de nouveau toute la liste à chaque opération."
+    type functional
+    importance important
+    satisfaction adequately-served
+    desired-outcomes {
+      "Minimiser le temps d'une replanification sur de grandes files" {
+        importance high
+        current-satisfaction high
+      }
+    }
+  }
+
+  job "Présenter l'application dans la langue de l'utilisateur" {
+    persona "Développeur d'une application Hephaistox"
+    statement "Quand j'affiche un texte à un utilisateur,
+               je veux le traduire dans sa langue, avec une solution de repli si la traduction manque,
+               afin que l'affichage ne casse jamais."
+    type functional
+    importance nice-to-have
+    satisfaction adequately-served
+    desired-outcomes {
+      "Minimiser le nombre de textes sans traduction découverts en production" {
+        importance medium
+        current-satisfaction medium
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Objectifs (proposés : aucun objectif chiffré dans les sources)
+  // ---------------------------------------------------------------------------
+
+  goal "Comportement identique en Clojure et en ClojureScript" {
+    statement "Chaque espace de noms cljc d'auto-core est testé sur les deux plateformes (proposé)"
+    horizon mid-term
+    owner "Mainteneur d'auto-core"
+    metric {
+      indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
+      target "100 %"
+      baseline "16 sur 25 au 2026-12-08 (10baeff)"
+      measurement "Comparaison de src/cljc et test/cljc ; bb clj-test et bb cljs-node-test"
+    }
+  }
+
+  goal "Une base technique commune à jour dans tous les projets" {
+    statement "Tous les projets qui utilisent auto-core le déclarent et l'épinglent sur le même commit (proposé)"
+    horizon short-term
+    owner "Mainteneur d'auto-core"
+    metric {
+      indicator "Projets utilisant auto-core qui le déclarent dans leur deps.edn, épinglé sur le dernier commit de main"
+      target "Tous les projets utilisateurs"
+      baseline "0 sur 5 au 2026-12-08 : auto-opti et auto-web-cljc le déclarent sur c170d42 ; auto-js, auto-sim et landing ne le déclarent pas"
+      measurement "bb status <projet> depuis la racine du monorepo"
+    }
+  }
+
+  goal "Copies partagées identiques à auto-build" {
+    statement "Les espaces de noms communs à auto-core et auto-build ne diffèrent que par leur nom (proposé)"
+    horizon short-term
+    owner "Mainteneur d'auto-core"
+    metric {
+      indicator "Lignes différentes entre les copies, hors nom d'espace de noms et alignement"
+      target "0"
+      baseline "0 au 2026-12-08, après la PR #39 (avant : plusieurs centaines)"
+      measurement "diff des fichiers après renommage auto-build → auto-core (proposé : contrôle automatique en CI)"
+    }
+  }
+
+  // Proposé : hypothèse tirée d'ADR-core-4
+  hypothesis "Des fonctions de base en cljc gardent le code métier portable" {
+    intervention "Offrir en cljc les fonctions qui diffèrent entre plateformes, dont le journal"
+    expected-outcome "Le code métier des bibliothèques Automaton reste en cljc ; aucune brique ne passe en clj ou en cljs pour une raison technique de base"
+    mechanism "La seule raison de quitter le cljc est d'utiliser une fonction propre à une plateforme ; auto-core la fournit des deux côtés"
+    validation-method "À la relecture des bibliothèques, compter les espaces de noms clj ou cljs qui n'utilisent qu'une fonction de base disponible dans auto-core"
+    status proposed
+    proposes "FEAT-001"
+    predicts "Comportement identique en Clojure et en ClojureScript"
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fonctionnalités
+  // ---------------------------------------------------------------------------
+
+  // Source : README (« Logging in clj and cljs with a proxy from cljc ») ; Home.org (ADR-core-3 et 4) ; log.cljc,
+  // log/static_ns_level.cljc, log/be_log.clj, log/fe_log.cljc, log/log4j2.clj, log/print.cljs, log/registry.cljc
+  feature FEAT-001 "Journaux en Clojure et en ClojureScript" {
+    summary "Journaliser depuis du code clj, cljs ou cljc avec la même API, à six niveaux, en choisissant selon l'espace de noms et l'environnement ce qui est affiché et où"
+    persona "Développeur d'une application Hephaistox"
+    value-proposition "Un seul appel pour journaliser partout, et des journaux silencieux là où on ne les veut pas, sans coût à l'exécution"
+    priority must
+    status delivered
+    addresses "Comprendre ce que fait le code en cours d'exécution", "Écrire un code métier indépendant de la plateforme"
+    advances "Comportement identique en Clojure et en ClojureScript"
+    tested-by "Des fonctions de base en cljc gardent le code métier portable"
+    non-goals {
+      "Stocker, transporter ou consulter les journaux — log4j2 côté serveur et la console côté navigateur s'en chargent"
+    }
+    stories {
+      US-001 "En tant que développeur, je veux journaliser avec le même appel en clj, en cljs et en cljc,
+              afin de ne pas changer mon code selon la plateforme." {
+        acceptance-criteria {
+          AC-001-01 "Six niveaux sont offerts, du plus détaillé au plus grave : trace, debug, info, warn, error, fatal"
+          AC-001-02 "Chaque niveau se décline pour un message, une exception, des données et un texte à formater"
+          AC-001-03 "Le même appel écrit dans log4j2 côté serveur et dans la console du navigateur côté client, au niveau correspondant"
+          AC-001-04 "Les données (maps, ensembles, vecteurs) sont mises en forme lisiblement dans le message"
+        }
+      }
+      US-002 "En tant que développeur, je veux régler le détail des journaux par espace de noms et par environnement,
+              afin de voir ce qui m'intéresse sans noyer la production." {
+        acceptance-criteria {
+          AC-002-01 "Des règles associent une expression sur le nom de l'espace de noms, un environnement, un niveau minimum et maximum, et une ou plusieurs destinations"
+          AC-002-02 "La première règle qui correspond s'applique ; à défaut, la règle par défaut de l'environnement"
+          AC-002-03 "Un journal écarté par les règles n'a aucun coût à l'exécution : le choix est fait à la compilation"
+          AC-002-04 "L'environnement est lu dans la propriété système env, dev par défaut"
+          AC-002-05 "Une destination inconnue est signalée, sans empêcher les autres destinations"
+        }
+      }
+      // Proposé : socle, REQ-JRN-004 ; aujourd'hui les données sont écrites telles quelles
+      US-003 "En tant que développeur, je veux que les journaux n'écrivent ni secret ni donnée personnelle,
+              afin qu'un journal qui fuit ne révèle rien (proposé)." {
+        acceptance-criteria {
+          AC-003-01 "Les clés de données déclarées sensibles sont masquées dans les journaux (proposé)"
+        }
+      }
+    }
+  }
+
+  // Source : schema.cljc (« Is a proxy for malli ») ; usages d'auto-opti ; Automaton-conception-fr.md (schémas Malli nommés)
+  feature FEAT-002 "Validation des données par schéma" {
+    summary "Vérifier une donnée ou un schéma Malli, obtenir une explication lisible en cas d'erreur, et compléter une donnée avec les valeurs par défaut de son schéma"
+    persona "Développeur d'une bibliothèque Automaton"
+    value-proposition "Des données vérifiées aux frontières des briques, avec un message qui dit quoi corriger"
+    priority must
+    status delivered
+    addresses "Vérifier les données échangées entre briques"
+    advances "Comportement identique en Clojure et en ClojureScript"
+    non-goals {
+      "Définir les schémas métier — chaque projet définit les siens"
+    }
+    stories {
+      US-004 "En tant que développeur, je veux confronter une donnée à un schéma et savoir pourquoi elle est refusée,
+              afin de corriger la brique fautive." {
+        acceptance-criteria {
+          AC-004-01 "Une donnée conforme est acceptée, une donnée non conforme refusée"
+          AC-004-02 "Un refus donne l'erreur lisible, champ par champ, avec la donnée et le schéma"
+          AC-004-03 "Les schémas de Malli et de malli.util (dont :merge) sont reconnus"
+          AC-004-04 "Un schéma invalide est signalé, sans lever d'exception"
+          AC-004-05 "Une map peut être fermée : une clé non prévue par son schéma la rend non conforme"
+          AC-004-06 "Les valeurs par défaut déclarées dans le schéma complètent une donnée, y compris les clés optionnelles"
+        }
+      }
+      // Proposé : socle, REQ-SEC-004
+      US-005 "En tant que développeur d'une application, je veux convertir sans perte les données reçues vers les types
+              de leur schéma, afin de valider une requête en une étape (proposé)." {
+        acceptance-criteria {
+          AC-005-01 "« 42 » devient 42, « 42abc » est refusé (proposé)"
+        }
+      }
+    }
+  }
+
+  // Source : uuid.cljc ; usages d'auto-web et d'auto-sim
+  feature FEAT-003 "Identifiants uniques" {
+    summary "Générer des identifiants uniques, soit triables par date de création, soit impossibles à deviner"
+    persona "Développeur d'une application Hephaistox"
+    value-proposition "Le bon identifiant selon l'usage, avec le même appel en clj et en cljs"
+    priority must
+    status delivered
+    addresses "Écrire un code métier indépendant de la plateforme"
+    advances "Comportement identique en Clojure et en ClojureScript"
+    stories {
+      US-006 "En tant que développeur, je veux générer un identifiant adapté à son usage, sur toute plateforme." {
+        acceptance-criteria {
+          AC-006-01 "Un identifiant chronologique se trie dans l'ordre de création"
+          AC-006-02 "Un identifiant à ne pas deviner est tiré au hasard (uuid version 4)"
+          AC-006-03 "Deux identifiants générés sont toujours différents"
+        }
+      }
+    }
+  }
+
+  // Source : README (« Data structure helpers ») ; data/map.cljc, sequence.cljc, fixed_size_queue.clj,
+  // priority_map.cljc ; issue #25
+  feature FEAT-004 "Structures de données" {
+    summary "Fonctions sur les maps et les séquences, file de taille fixe, et priority-map immuable clé → priorité"
+    persona "Développeur d'une bibliothèque Automaton"
+    value-proposition "Les opérations courantes écrites et testées une fois, dont une file de priorité en O(log n) sur les deux plateformes"
+    priority must
+    status delivered
+    addresses "Écrire un code métier indépendant de la plateforme", "Ordonner des événements ou des candidats par priorité"
+    advances "Comportement identique en Clojure et en ClojureScript"
+    stories {
+      US-007 "En tant que développeur, je veux manipuler des maps et des séquences imbriquées sans réécrire les mêmes fonctions." {
+        acceptance-criteria {
+          AC-007-01 "Des maps imbriquées se fusionnent en profondeur, la dernière valeur l'emportant"
+          AC-007-02 "Les valeurs nil d'une map peuvent être retirées, et la différence entre deux maps calculée"
+          AC-007-03 "Dans une map triée, on trouve la clé donnée ou, à défaut, la précédente ou la suivante"
+          AC-007-04 "Dans une séquence, on trouve la position du premier élément égal à une valeur ou vérifiant un prédicat"
+        }
+      }
+      US-008 "En tant que développeur, je veux garder les derniers éléments d'un flux sans que la mémoire grossisse." {
+        acceptance-criteria {
+          AC-008-01 "Une file de taille fixe garde au plus sa taille d'éléments ; ajouter à une file pleine retire le plus ancien"
+          AC-008-02 "Le contenu se lit du plus ancien au plus récent"
+        }
+      }
+      US-009 "En tant que développeur, je veux une file de priorité immuable, accessible par clé, en clj et en cljs,
+              afin de replanifier, annuler et lire le premier élément sans tout trier." {
+        acceptance-criteria {
+          AC-009-01 "Ajouter une clé, changer sa priorité, la retirer et lire ou retirer le minimum se font en O(log n)"
+          AC-009-02 "Les priorités sont toutes valeurs comparables, vecteurs compris, avec un comparateur au choix"
+          AC-009-03 "À priorité égale, la première clé entrée sort la première"
+          AC-009-04 "Un benchmark documente le gain face à une liste triée de nouveau à chaque opération"
+        }
+      }
+    }
+  }
+
+  // Source : README (« cljc versions of features … utf8 text coloring, format, regexp », « strings, keywords ») ;
+  // string.cljc, string/format.cljc, string/regexp.cljc, keyword.cljc, os/colorized_text.cljc, numbers.cljc ;
+  // usages d'auto-js
+  feature FEAT-005 "Textes portables" {
+    summary "Formater, raccourcir et découper des chaînes, construire des expressions régulières, convertir des mots-clés et colorer du texte pour le terminal, à l'identique en clj et en cljs"
+    persona "Développeur d'une bibliothèque Automaton"
+    value-proposition "Le même texte produit sur toutes les plateformes, sans recoder format ni regexp"
+    priority should
+    status delivered
+    addresses "Écrire un code métier indépendant de la plateforme"
+    advances "Comportement identique en Clojure et en ClojureScript"
+    stories {
+      US-010 "En tant que développeur, je veux formater et transformer des textes de la même façon en clj et en cljs." {
+        acceptance-criteria {
+          AC-010-01 "Un texte se formate avec les mêmes directives sur les deux plateformes"
+          AC-010-02 "Un texte trop long se raccourcit à une longueur donnée, avec des points de suspension"
+          AC-010-03 "Des expressions régulières s'assemblent à partir de morceaux et se testent sur une phrase entière"
+          AC-010-04 "Les clés d'une map se convertissent en mots-clés valides, et inversement"
+          AC-010-05 "Le texte du terminal se colore, se met en forme et le curseur se déplace par des séquences ANSI"
+          AC-010-06 "On repère les valeurs d'une liste hors d'un intervalle donné"
+        }
+      }
+    }
+  }
+
+  // Source : README (« Translation ») ; i18n/language.cljc, translator.cljc, translator/tempura.cljc,
+  // missing_translation_report.cljc. Aucun projet ne l'utilise au 2026-12-08
+  feature FEAT-006 "Traduction" {
+    summary "Traduire des textes avec tempura, parmi les langues connues, avec repli sur une autre langue et rapport des traductions manquantes"
+    persona "Développeur d'une application Hephaistox"
+    value-proposition "Un affichage qui ne casse pas quand une traduction manque, et la liste de ce qui reste à traduire"
+    priority could
+    status delivered
+    addresses "Présenter l'application dans la langue de l'utilisateur"
+    advances "Une base technique commune à jour dans tous les projets"
+    non-goals {
+      "Fournir les fonctions de traduction propres au web (requête, entête de langue) — cela relève d'auto-web"
+    }
+    stories {
+      US-011 "En tant que développeur d'une application, je veux traduire un texte dans la langue de l'utilisateur,
+              avec une solution de repli." {
+        acceptance-criteria {
+          AC-011-01 "Un texte se traduit en essayant les langues demandées dans l'ordre, puis les langues par défaut du traducteur, avec des paramètres"
+          AC-011-02 "Un texte absent de toutes les langues affiche un message de texte manquant, en anglais ou en français"
+          AC-011-03 "Les langues connues sont décrites par auto-core ; celles du dictionnaire de base ont toutes un message de texte manquant"
+          AC-011-04 "Un rapport liste, pour chaque clé, les langues où sa traduction manque"
+        }
+      }
+    }
+  }
+
+  // Source : README (« Configuration management ») ; Home.org (ADR-core-1 et 3, « Design decision » sur config.edn) ;
+  // configuration.clj, env.cljc, java_properties.clj
+  feature FEAT-007 "Configuration et environnement" {
+    summary "Connaître l'environnement d'exécution et lire la configuration de l'application dans un fichier edn"
+    persona "Développeur d'une application Hephaistox"
+    value-proposition "Des réglages différents en développement, en test et en production, sans changer le code"
+    priority should
+    status delivered
+    addresses "Comprendre ce que fait le code en cours d'exécution"
+    advances "Une base technique commune à jour dans tous les projets"
+    stories {
+      US-012 "En tant que développeur d'une application, je veux des réglages par environnement, choisis au lancement." {
+        acceptance-criteria {
+          AC-012-01 "L'environnement est donné par une propriété système au lancement, et vaut dev à défaut"
+          AC-012-02 "La configuration est lue dans le fichier run_config.edn ; un fichier absent ou invalide donne un statut d'échec, que l'application peut afficher"
+          AC-012-03 "Les propriétés système se lisent une à une, avec une valeur par défaut, ou toutes ensemble"
+        }
+      }
+    }
+  }
+
+  // Source : décision du 2026-12-08 ; os/cli_opts.clj, os/exit_codes.clj, os/exiting.clj, echo.clj, echo/*.clj ;
+  // copies d'auto-build (auto_build.prd, FEAT-001 et FEAT-002)
+  feature FEAT-008 "Traitements en ligne de commande" {
+    summary "Lancer un traitement avec ses options, l'afficher en titres et étapes colorés, et rendre un code de sortie fiable"
+    persona "Exploitant d'un traitement par lots"
+    value-proposition "Des traitements qui se lancent, s'affichent et échouent tous de la même façon, utilisables en script"
+    priority should
+    status delivered
+    addresses "Lancer et suivre un traitement par lots"
+    advances "Copies partagées identiques à auto-build"
+    stories {
+      US-013 "En tant qu'exploitant, je veux qu'un traitement documente ses options et refuse un usage incorrect,
+              afin de le lancer sans lire son code." {
+        acceptance-criteria {
+          AC-013-01 "-h ou --help affiche l'usage et les options, sans exécuter le traitement"
+          AC-013-02 "Une option inconnue ou un argument inattendu est signalé avec l'usage, et le traitement ne s'exécute pas"
+          AC-013-03 "-v, répétable, augmente le détail affiché"
+          AC-013-04 "Le code de sortie est 0 en cas de succès, et un code dédié pour chaque cas d'échec"
+        }
+      }
+      US-014 "En tant qu'exploitant, je veux voir où en est un traitement et pourquoi il échoue." {
+        acceptance-criteria {
+          AC-014-01 "Le traitement s'affiche comme un titre, ses étapes comme des sous-titres indentés"
+          AC-014-02 "La fin est verte en cas de succès, rouge en cas d'échec ; les erreurs et exceptions sont en rouge"
+          AC-014-03 "Plusieurs actions parallèles s'affichent chacune avec son préfixe"
+        }
+      }
+    }
+  }
+
+  // Source : décision du 2026-12-08 ; os/cmd.clj, os/file.clj, os/filename.clj, os/edn_utils.clj, os/formatter.clj
+  feature FEAT-009 "Fichiers et commandes système" {
+    summary "Lancer des commandes externes et suivre leur sortie, manipuler fichiers et chemins, lire et écrire des fichiers edn"
+    persona "Exploitant d'un traitement par lots"
+    value-proposition "Un traitement qui pilote des commandes et des fichiers sans se bloquer, et qui dit précisément ce qui échoue"
+    priority should
+    status delivered
+    addresses "Lancer et suivre un traitement par lots"
+    advances "Copies partagées identiques à auto-build"
+    stories {
+      US-015 "En tant qu'exploitant, je veux qu'une commande lancée par un traitement soit suivie et arrêtée proprement." {
+        acceptance-criteria {
+          AC-015-01 "La sortie d'une commande est affichée au fil de l'eau ou seulement en cas d'échec, limitée à ses dernières lignes"
+          AC-015-02 "Une commande qui ne peut pas démarrer est signalée avec la commande et le répertoire"
+          AC-015-03 "Une commande arrêtée l'est avec ses sous-processus"
+          AC-015-04 "Après une étape en échec, les étapes suivantes sont signalées comme sautées"
+        }
+      }
+      US-016 "En tant que développeur, je veux lire, écrire, copier et chercher des fichiers, et lire et écrire de l'edn." {
+        acceptance-criteria {
+          AC-016-01 "Un fichier ou un répertoire se crée, se copie, se supprime et se cherche par motif"
+          AC-016-02 "Un fichier edn lu donne son contenu ou la cause de l'échec, avec son chemin absolu"
+          AC-016-03 "Un fichier edn écrit se termine par un saut de ligne et est formaté par zprint"
+          AC-016-04 "Les chemins se combinent, se relativisent et changent d'extension"
+        }
+      }
+    }
+  }
+
+  // Source : http/url.cljc (commit « url-parsing »), http/request.clj ; usage d'auto-web
+  feature FEAT-010 "Adresses et requêtes HTTP" {
+    summary "Analyser une adresse web en ses parties et paramètres, et envoyer une requête GET côté serveur"
+    persona "Développeur d'une application Hephaistox"
+    value-proposition "Lire une adresse de la même façon côté serveur et navigateur"
+    priority could
+    status delivered
+    addresses "Écrire un code métier indépendant de la plateforme"
+    advances "Comportement identique en Clojure et en ClojureScript"
+    stories {
+      US-017 "En tant que développeur, je veux décomposer une adresse web, sur toute plateforme." {
+        acceptance-criteria {
+          AC-017-01 "Une adresse se décompose en protocole, hôte, port, chemin, paramètres et ancre"
+          AC-017-02 "Les paramètres de la requête deviennent une map"
+          AC-017-03 "Le domaine de premier niveau de l'hôte est extrait"
+          AC-017-04 "Côté serveur, une requête GET s'envoie avec ou sans options"
+        }
+      }
+    }
+  }
+
+  // Proposé : socle, REQ-TST-005 ; Automaton-conception-fr.md (reproductibilité)
+  feature FEAT-011 "Horloge réglable" {
+    summary "Une date et une heure de référence que les tests et la recette peuvent fixer et avancer (proposé)"
+    persona "Développeur d'une application Hephaistox"
+    value-proposition "Tester en quelques secondes les règles qui dépendent du temps, et rejouer un calcul à l'identique (proposé)"
+    priority could
+    status proposed
+    addresses "Écrire un code métier indépendant de la plateforme"
+    advances "Comportement identique en Clojure et en ClojureScript"
+  }
+
+  // ---------------------------------------------------------------------------
+  // Parcours
+  // ---------------------------------------------------------------------------
+
+  // Proposé. Canal « app » : le terminal (pas de canal ligne de commande dans le métamodèle)
+  journey "Diagnostiquer un traitement par lots en échec" for "Exploitant d'un traitement par lots" {
+    trigger "Un traitement lancé la veille a échoué"
+    outcome "La cause est trouvée et le traitement relancé avec le bon réglage"
+    steps {
+      step 1 {
+        action "Relance le traitement avec -v"
+        system-response "Affiche chaque étape et la sortie des commandes au fil de l'eau"
+        channel app
+        emotional-tone anxious
+      }
+      step 2 {
+        action "Lit l'étape en rouge et son message"
+        system-response "Montre la commande en cause, son répertoire et ses dernières lignes de sortie"
+        channel app
+        emotional-tone neutral
+      }
+      step 3 {
+        action "Augmente le détail des journaux de l'espace de noms en cause"
+        system-response "Les journaux de cet espace de noms apparaissent, les autres restent silencieux"
+        channel app
+        emotional-tone confident
+      }
+      step 4 {
+        action "Corrige le réglage et relance"
+        system-response "Le traitement se termine en vert et rend 0"
+        channel app
+        emotional-tone delighted
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hypothèses de travail, risques, contraintes, questions
+  // ---------------------------------------------------------------------------
+
+  // Source : Home.org (« This project should be agnostic of any environment … Android ») ; validation : proposé
+  assumption "Les mêmes fonctions suffisent à toutes les plateformes visées" {
+    statement "Les plateformes visées (ligne de commande, serveur, navigateur, Android) se contentent des mêmes fonctions de base, avec une implémentation clj et une cljs"
+    impact-if-wrong "Une plateforme demande des adaptations propres, et le code cljc doit être découpé"
+    validation-plan "Lister à la relecture (issue #28) les plateformes réellement visées, dont Android"
+    status unvalidated
+    underpins "FEAT-001", "FEAT-003", "FEAT-005"
+  }
+
+  // Source : log/static_ns_level.cljc (ns-rules)
+  assumption "Les règles de journalisation conviennent à tous les projets" {
+    statement "Les règles de journalisation écrites dans auto-core, qui citent des espaces de noms d'auto-web et de monorepo-app, conviennent à toutes les applications"
+    impact-if-wrong "Une application ne peut pas régler ses propres journaux sans modifier auto-core"
+    validation-plan "Recenser à la relecture les besoins de réglage de landing et d'auto-web"
+    status unvalidated
+    underpins "FEAT-001"
+  }
+
+  risk "Projets épinglés sur des versions différentes" {
+    statement "Les projets utilisent auto-core à des commits différents, ou par transitivité sans le déclarer : une correction ne les atteint pas tous"
+    likelihood high
+    impact medium
+    mitigation mitigate
+    owner "Mainteneur d'auto-core"
+    threatens "Une base technique commune à jour dans tous les projets"
+  }
+
+  risk "Copies divergentes avec auto-build" {
+    statement "Une correction faite dans une seule des deux copies rouvre l'écart, comme avant la PR #39"
+    likelihood medium
+    impact medium
+    mitigation mitigate
+    owner "Mainteneur d'auto-core"
+    threatens "Copies partagées identiques à auto-build"
+  }
+
+  // Source : wiki hephaistox, design/adr.org, ADR 001 « Domain code is in cljc » (reprise dans auto_build.prd)
+  constraint "Code de domaine en cljc" {
+    statement "Tout code qui ne dépend pas d'une technologie est écrit en cljc ; chaque technologie est enveloppée dans
+               un espace de noms dédié, clj ou cljs"
+    source organizational
+    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-010"
+  }
+
+  // Source : Home.org (ADR-core-3) ; log.cljc (« the log is relying on configuration namespace »)
+  constraint "Journal indépendant de la configuration applicative" {
+    statement "La configuration ne dépend pas du journal ; le niveau des journaux est décidé à la compilation, d'après l'environnement"
+    source technical
+    constrains "FEAT-001", "FEAT-007"
+  }
+
+  // Source : décision du 2026-12-08 ; auto_build.prd (non-goal « Partager un socle commun avec auto-core »)
+  constraint "Copies identiques à auto-build" {
+    statement "Les espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd reprennent le code d'auto-build, au nom près ; toute correction est faite dans les deux"
+    source organizational
+    constrains "FEAT-008", "FEAT-009"
+  }
+
+  // Source : os/*.clj (babashka.fs, babashka.process) ; .github/workflows/commit_validation.yml
+  constraint "Linux et macOS" {
+    statement "Les outils système appellent des commandes Unix ; Windows n'est pas pris en charge"
+    source technical
+    constrains "FEAT-008", "FEAT-009"
+  }
+
+  // Source : LICENSE.md
+  constraint "Licence CC BY-NC 4.0" {
+    statement "auto-core est distribué sous licence Creative Commons Attribution-NonCommercial 4.0"
+    source contractual
+    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009", "FEAT-010"
+  }
+
+  // Source : socle, socle_commun.sysreq, REQ-COD-001 et REQ-SEC-014 (proposé : le socle vise les applications)
+  constraint "Règles du socle applicables à une bibliothèque" {
+    statement "Le code ne décrit pas l'historique de ses modifications (REQ-COD-001) et aucune dépendance ne présente
+               de vulnérabilité publiée critique ou haute (REQ-SEC-014). Les autres exigences du socle visent les
+               applications : auto-core ne l'adopte pas, mais aide les applications à le respecter (proposé)"
+    source organizational
+    constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009", "FEAT-010"
+  }
+
+  open-question "Règles de journalisation propres aux projets" {
+    question "Les règles de journalisation doivent-elles rester dans auto-core, ou chaque application doit-elle déclarer les siennes ?"
+    context "Les règles citent auto-web et monorepo-app, et deux destinations (suivi d'erreurs) sont déclarées sans implémentation"
+    owner "Anthony Caumond"
+    deadline 2027-01-31
+    status open
+    blocks "FEAT-001"
+  }
+
+  open-question "Ce qu'auto-core offre pour le socle" {
+    question "auto-core doit-il fournir les briques qui aident les applications à respecter le socle : masquage des données sensibles dans les journaux (REQ-JRN-004), conversion sans perte (REQ-SEC-004), horloge réglable (REQ-TST-005) ?"
+    context "Le socle impose ces règles aux applications ; sans brique commune, chaque application les réécrit"
+    owner "Anthony Caumond"
+    deadline 2027-01-31
+    status open
+    blocks "FEAT-011"
+  }
+
+  open-question "Fonctions que personne n'utilise" {
+    question "La traduction, la configuration, les mots-clés, les nombres et la requête HTTP, utilisés par aucun projet, sont-ils gardés ?"
+    context "Le wiki les présente comme des fonctions de base ; aucun projet ne les appelle au 2026-12-08. La décision du 2026-12-08 garde os et echo pour les traitements par lots"
+    owner "Anthony Caumond"
+    deadline 2027-01-31
+    status open
+    blocks "FEAT-006", "FEAT-007", "FEAT-010"
+  }
+
+  open-question "Chargement de la configuration" {
+    question "La configuration doit-elle être lue au chargement de l'espace de noms, depuis run_config.edn, ou à la demande de l'application ?"
+    context "Aujourd'hui, la lecture se fait dès le require, avec un nom de fichier imposé ; le wiki parle de config.edn par environnement"
+    owner "Anthony Caumond"
+    deadline 2027-01-31
+    status open
+    blocks "FEAT-007"
+  }
+
+  // ---------------------------------------------------------------------------
+  // Versions
+  // ---------------------------------------------------------------------------
+
+  release "R0 — Existant" {
+    target-date "2026-12-08"
+    theme "Ce que fait le code de main au commit 10baeff"
+    status shipped
+    includes {
+      "FEAT-001"
+      "FEAT-002"
+      "FEAT-003"
+      "FEAT-004"
+      "FEAT-005"
+      "FEAT-006"
+      "FEAT-007"
+      "FEAT-008"
+      "FEAT-009"
+      "FEAT-010"
+    }
+  }
+
+  // Proposé : correspond à l'issue #29
+  release "R1 — Conformité aux spécifications" {
+    target-date "2027-01-31"
+    theme "Code conforme aux spécifications validées, et tous les projets utilisateurs sur la même version"
+    status planned
+    depends-on "R0 — Existant"
+    includes {
+      "FEAT-011"
+    }
+    exit-criteria {
+      "Chaque exigence validée est couverte par un test ou par une issue d'écart ouverte"
+      "Chaque espace de noms cljc a un test lancé en clj et en cljs"
+      "Les projets utilisateurs déclarent auto-core et l'épinglent sur le même commit"
+    }
+  }
+}
