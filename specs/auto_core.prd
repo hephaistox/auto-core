@@ -1,12 +1,12 @@
 // auto-core — Fiche produit
-// Ce qui est proposé pour la relecture porte la mention « proposé ».
-// Les fonctionnalités décrivent l'existant : leur statut est delivered, sauf celles marquées proposed.
+// Les fonctionnalités décrivent l'existant : leur statut est delivered.
+// Les histoires encore à construire portent la mention « à construire », avec leur issue.
 
 product "auto-core" {
 
   vision "auto-core rassemble les fonctions que l'on souhaite mettre à disposition de tous les projets utilisant automaton.
           Les fonctionnalités typiques sont les journaux, validation des données, identifiants, structures de données,
-          textes, traduction, configuration, et outils système. Écrites une fois, en cljc quand c'est possible, elles se
+          textes, traduction, environnement, et outils système. Écrites une fois, en cljc quand c'est possible, elles se
           comportent de la même façon en Clojure et en ClojureScript."
 
   problem {
@@ -204,7 +204,7 @@ product "auto-core" {
     metric {
       indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
       target "100 %"
-      baseline "13 sur 22 au 2026-12-08 (10baeff, après retrait des ns numbers, http/url et keyword)"
+      baseline "13 sur 22 au 2026-12-08 (après retrait des ns numbers, http/url et keyword)"
       measurement "Comparaison de src/cljc et test/cljc ; bb clj-test et bb cljs-node-test"
     }
   }
@@ -265,6 +265,7 @@ product "auto-core" {
           AC-002-03 "Un journal écarté par les règles n'a aucun coût à l'exécution : le choix est fait à la compilation"
           AC-002-04 "L'environnement est lu dans la propriété système env, dev par défaut"
           AC-002-05 "Une destination inconnue est signalée, sans empêcher les autres destinations"
+          AC-002-06 "Chaque projet déclare ses propres règles ; les règles par défaut d'auto-core ne citent aucun autre projet (à construire, avant R1)"
         }
       }
       US-003 "En tant que développeur, je veux que les journaux n'écrivent ni secret ni donnée personnelle,
@@ -544,7 +545,7 @@ product "auto-core" {
   }
 
   constraint "Réglages par environnement" {
-    statement "La configuration et le détail des journaux varient selon l'environnement : production, recette,
+    statement "Le détail des journaux varie selon l'environnement : production, recette,
                développement, test, REPL, et application seule ou monorepo. L'environnement est choisi au lancement,
                par une propriété système que chaque alias peut fixer"
     source technical
@@ -555,13 +556,6 @@ product "auto-core" {
     statement "auto-core fonctionne quand plusieurs projets sont chargés ensemble, comme dans le monorepo : il ne
                choisit pas un réglage d'après un fichier trouvé dans le classpath, qui rassemble alors les fichiers de
                tous les projets, mais d'après l'environnement déclaré au lancement"
-    source technical
-    constrains "FEAT-001", "FEAT-007"
-  }
-
-  constraint "Journal dépendant de la configuration, configuration indépendante du journal" {
-    statement "Le journal s'appuie sur la configuration : rien n'est journalisé avant qu'elle soit connue. La
-               configuration ne journalise pas et ne dépend pas du journal, pour pouvoir être chargée la première"
     source technical
     constrains "FEAT-001", "FEAT-007"
   }
@@ -595,7 +589,7 @@ product "auto-core" {
   constraint "Règles du socle applicables à une bibliothèque" {
     statement "Le code ne décrit pas l'historique de ses modifications (REQ-COD-001) et aucune dépendance ne présente
                de vulnérabilité publiée critique ou haute (REQ-SEC-014). Les autres exigences du socle visent les
-               applications : auto-core ne l'adopte pas, mais aide les applications à le respecter"
+               applications : auto-core ne l'adopte pas ; s'il aide les applications à le respecter, ce n'est qu'un effet de bord"
     source organizational
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
   }
@@ -615,7 +609,7 @@ product "auto-core" {
     owner "Anthony Caumond"
     deadline 2027-01-31
     status resolved
-    blocks "FEAT-011"
+    blocks "FEAT-001", "FEAT-002"
   }
 
   open-question "Fonctions que personne n'utilise" {
@@ -633,7 +627,7 @@ product "auto-core" {
 
   release "R0 — Existant" {
     target-date "2026-12-08"
-    theme "Ce que fait le code de main au commit 10baeff"
+    theme "Ce que fait le code de main au commit 10baeff, sans le code mort retiré depuis (nombres, HTTP, configuration, mots-clés)"
     status shipped
     includes {
       "FEAT-001"
