@@ -77,8 +77,8 @@ product "auto-core" {
     role "Équipe qui voudrait réutiliser auto-core pour ses propres projets"
     goals { "Disposer d'utilitaires Clojure et ClojureScript prêts à l'emploi" }
     frustrations { "Des conventions propres à Hephaistox (règles de journalisation, langues, coordonnées)" }
-    context "Hors cible : licence CC BY-NC 4.0"
-    weight excluded
+    context "Toléré, sans engagement : ni support ni stabilité d'API garantis ; licence à fixer selon la distribution d'Opti"
+    weight secondary
   }
 
   // ---------------------------------------------------------------------------
