@@ -17,12 +17,40 @@ If every tool, when ordered, or even of its own accord, could do the work that b
 #+END_QUOTE
 
 * Main features
-- This project should be agnostic of any environment, so it should run on the following examples of technology: CLI, backend of web app, frontend of web app, Android frontend, Android backend, ...
-- Create cljc versions of features which are not naturally behaving the same between clj and cljs: uuids, utf8 text coloring, format, regexp ...
-- Data structure helpers : regular expression, strings, keywords, maps, sequences, uuids
-- Logging in clj and cljs with a proxy from cljc
-- Configuration management
-- Translation
+The reference is the specification in [[file:specs/][specs/]]: the product ([[file:specs/auto_core.prd][auto_core.prd]]), the system requirements ([[file:specs/auto_core.sysreq][auto_core.sysreq]]), the architecture ([[file:specs/auto_core.arch][auto_core.arch]]) and its libraries ([[file:specs/stack-binding.yaml][stack-binding.yaml]]). The gaps between the code and the requirements are listed in [[file:specs/ecarts.md][ecarts.md]], each with its issue.
+
+Portable core (cljc, same API on the JVM, in the browser and on Node.js):
+- *Logs* (=auto-core.log=): six levels, the loggers chosen at compile time by namespace and environment. auto-core's rules are only defaults: a project declares its own with =(auto-core.log/declare-rules! [...])=, and the values of its sensitive keys are masked with =(auto-core.log/declare-sensitive-keys! #{:password})=.
+- *Schemas* (=auto-core.schema=): Malli validation with readable explanations, default values, lossless conversion of received data (=coerce=).
+- *Identifiers* (=auto-core.uuid=): uuids sortable by creation time, or unguessable.
+- *Data structures* (=auto-core.data.*=): maps, sequences, fixed-size queue, immutable priority map.
+- *Portable texts* (=auto-core.string.*=): format, shorten, split, regular expressions, terminal colors.
+- *Translation* (=auto-core.i18n.*=): tempura translator, base languages (fr, en, pl) that an application extends, missing translation report.
+- *Environment* (=auto-core.env=): execution environment and system properties.
+
+System tools (clj, Unix), the same as auto-build's, only the root prefix differs:
+- *Command line treatments* (=auto-core.os.cli-opts=, =auto-core.echo.*=, =auto-core.os.exiting=): options, headers and steps, exit codes.
+- *Files and commands* (=auto-core.os.*=, =auto-core.code.formatter=): external commands and their output, files and paths, edn files.
+
+* Usage
+Add auto-core to your =deps.edn=, pinned on a commit of =main=:
+#+begin_src clojure
+com.github.hephaistox/auto-core {:git/sha "..."}
+#+end_src
+
+* Development
+| Command                        | What it does                                                        |
+|--------------------------------+---------------------------------------------------------------------|
+| =bb clj-test test-clj -v=      | Clojure tests                                                       |
+| =bb cljs-node-test all -v=     | ClojureScript tests, on Node.js                                     |
+| =bb format=, =bb lint=         | Format and lint the code                                            |
+| =bb bp=                        | Everything to check before a push                                   |
+| =bb vulns=                     | Fail on a dependency with a known critical or high vulnerability    |
+| =clojure -M:bench=             | Priority map benchmark; =check= is the CI guard, =update= documents |
+| =bb deps=                      | Pin auto-build on its latest commit and upgrade the dependencies    |
+| =bb repl=, =bb docs=           | REPL, API documentation                                             |
+
+The CI (« Commit validation ») runs, on each push: the auto-build pin check, lint, format, the Clojure and ClojureScript tests, the vulnerability audit and the benchmark guard. Every week, « Dependencies » upgrades auto-build and the Clojure dependencies; every month, « Benchmark » updates the documented results of the priority map.
 
 * LICENCE
 See the license in [[LICENSE.md]].
