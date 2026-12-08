@@ -55,32 +55,22 @@ product "auto-core" {
   }
 
   persona "Développeur d'une application Hephaistox" {
-    role "Développeur de landing ou d'une application cliente, côté serveur et navigateur"
+    role "Développeur de landing ou d'une application cliente, côté serveur et navigateur, qui lance aussi les traitements par lots de son application"
     goals {
       "Journaliser l'activité de l'application et choisir ce qui est affiché selon l'environnement"
       "Présenter l'application dans la langue de l'utilisateur"
       "Générer des identifiants qu'on ne peut pas deviner"
+      "Lancer un traitement par lots avec ses options et savoir sans ambiguïté s'il a réussi"
+      "Suivre un traitement en cours et comprendre un échec par ses journaux"
     }
     frustrations {
       "Des journaux trop bavards en production ou muets en développement"
       "Une traduction manquante qui casse l'affichage"
-    }
-    context "Application Clojure côté serveur et ClojureScript côté navigateur, avec des environnements de développement, de recette et de production"
-    weight primary
-  }
-
-  persona "Exploitant d'un traitement par lots" {
-    role "Personne qui lance un traitement long en ligne de commande (calcul, simulation, import) et suit son déroulement"
-    goals {
-      "Lancer un traitement avec ses options et savoir sans ambiguïté s'il a réussi"
-      "Suivre un traitement en cours et comprendre un échec par ses journaux"
-    }
-    frustrations {
       "Un traitement qui échoue sans dire pourquoi, ou qui rend 0 alors qu'il a échoué"
       "Des sorties illisibles où l'erreur se perd"
     }
-    context "Terminal sous Linux ou macOS, éventuellement sur un serveur ; traitements de quelques secondes à plusieurs heures"
-    weight secondary
+    context "Application Clojure côté serveur et ClojureScript côté navigateur, avec des environnements de développement, de recette et de production ; ses traitements par lots (calcul, simulation, import) tournent en ligne de commande, de quelques secondes à plusieurs heures"
+    weight primary
   }
 
   persona "Projet extérieur à Hephaistox" {
@@ -152,7 +142,7 @@ product "auto-core" {
   }
 
   job "Lancer et suivre un traitement par lots" {
-    persona "Exploitant d'un traitement par lots"
+    persona "Développeur d'une application Hephaistox"
     statement "Quand je dois lancer un traitement long,
                je veux le démarrer avec ses options, voir où il en est et connaître son résultat de façon fiable,
                afin de l'enchaîner dans un script et d'intervenir dès qu'il échoue."
@@ -451,7 +441,7 @@ product "auto-core" {
 
   feature FEAT-008 "Traitements en ligne de commande" {
     summary "Lancer un traitement avec ses options, l'afficher en titres et étapes colorés, et rendre un code de sortie fiable"
-    persona "Exploitant d'un traitement par lots"
+    persona "Développeur d'une application Hephaistox"
     value-proposition "Des traitements qui se lancent, s'affichent et échouent tous de la même façon, utilisables en script"
     priority should
     status delivered
@@ -479,7 +469,7 @@ product "auto-core" {
 
   feature FEAT-009 "Fichiers et commandes système" {
     summary "Lancer des commandes externes et suivre leur sortie, manipuler fichiers et chemins, lire et écrire des fichiers edn"
-    persona "Exploitant d'un traitement par lots"
+    persona "Développeur d'une application Hephaistox"
     value-proposition "Un traitement qui pilote des commandes et des fichiers sans se bloquer, et qui dit précisément ce qui échoue"
     priority should
     status delivered
@@ -539,7 +529,7 @@ product "auto-core" {
   // Parcours
   // ---------------------------------------------------------------------------
 
-  journey "Diagnostiquer un traitement par lots en échec" for "Exploitant d'un traitement par lots" {
+  journey "Diagnostiquer un traitement par lots en échec" for "Développeur d'une application Hephaistox" {
     trigger "Un traitement lancé la veille a échoué"
     outcome "La cause est trouvée et le traitement relancé avec le bon réglage"
     steps {
