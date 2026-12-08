@@ -198,8 +198,8 @@ product "auto-core" {
   // ---------------------------------------------------------------------------
 
   goal "Comportement identique en Clojure et en ClojureScript" {
-    statement "Chaque espace de noms cljc d'auto-core est testé sur les deux plateformes (proposé)"
-    horizon mid-term
+    statement "Chaque espace de noms cljc d'auto-core est testé sur les deux plateformes"
+    horizon short-term
     owner "Mainteneur d'auto-core"
     metric {
       indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
