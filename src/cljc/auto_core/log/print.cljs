@@ -3,6 +3,7 @@
 trace -> debug -> info -> warn -> error -> fatal"
   (:require
    [auto-core.log.mask :as log-mask]
+   [cljs.pprint        :as pp]
    [clojure.string     :as str]))
 
 (defn get-logger
@@ -19,9 +20,24 @@ trace -> debug -> info -> warn -> error -> fatal"
     (:error :fatal) js/console.error
     js/console.log))
 
+(defn- one-liner-print
+  "`elt` as written in the log: maps, sets and vectors are pretty printed, as on the JVM."
+  [elt]
+  (if (or (map? elt) (set? elt) (vector? elt))
+    (-> elt
+        pp/pprint
+        with-out-str
+        str/trimr)
+    elt))
+
+(defn message-str
+  "The text written for `message`, sensitive keys masked and data pretty printed."
+  [message]
+  (str/join " " (map one-liner-print (log-mask/mask-all message))))
+
 (defn log-fn
   "* ignored
   * `level`
   * `message`"
   [_ level & message]
-  (let [logger (get-logger level)] (logger (str/join " " (log-mask/mask-all message)))))
+  (let [logger (get-logger level)] (logger (message-str message))))
