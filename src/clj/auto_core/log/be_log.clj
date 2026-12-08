@@ -8,14 +8,18 @@
    [auto-core.log.terminal    :as core-log-terminal]))
 
 (defn- logger-ids-to-logger-fns
-  "Based on logger-id chooses from registered strategies which logging function to use."
+  "Based on logger-id chooses from registered strategies which logging function to use.
+  An id without implementation is reported and discarded; with none left, the log does nothing."
   [logger-ids]
-  (reduce (fn [acc logger-id]
-            (if-let [logger-strategy (get-in log-be-registry/strategies-registry [logger-id :impl])]
-              (conj acc logger-strategy)
-              (do (core-log-terminal/log "WARN: Logging strategy is nil for id: " logger-id) acc)))
-          []
-          logger-ids))
+  (-> (reduce
+       (fn [acc logger-id]
+         (if-let [logger-strategy (get-in log-be-registry/strategies-registry [logger-id :impl])]
+           (conj acc logger-strategy)
+           (do (core-log-terminal/log "WARN: Logging strategy is nil for id: " logger-id) acc)))
+       []
+       logger-ids)
+      not-empty
+      (or [log-be-registry/no-op-fn])))
 
 (defmacro log
   [logger-ids level & message]

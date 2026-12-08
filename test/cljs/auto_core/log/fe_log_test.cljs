@@ -41,3 +41,9 @@
                                  :password "secret"})))
       "A sensitive key is never written in clear")
   (log-mask/reset-sensitive-keys! #{}))
+
+(deftest unknown-logger-test
+  (is (= "foo" (with-out-str (sut/log [:auto-core.log.registry/print :unknown/logger] :info "foo")))
+      "A logger without implementation is discarded, the others still log")
+  (is (= "" (with-out-str (sut/log [:unknown/logger] :info "foo")))
+      "With no known logger, the log does nothing"))

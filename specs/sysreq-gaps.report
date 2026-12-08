@@ -20,12 +20,10 @@ Reprises d'auto-build : 35 exigences reprennent un énoncé d'auto-build (REQ-TR
   REQ-FIC-003 à 008, REQ-NFR-006).
 
 ## Potential Gaps
-- Écarts entre le code et les exigences : 16 relevés (E-01 à E-16). Corrigés : E-05, E-13, E-14, E-16 ; E-12 est une
-  différence admise. Les 11 restants ont chacun une issue (specs/ecarts.md). Les plus graves : E-01 (règles de
-  production jamais appliquées), E-03 (message joint perdu), E-04 (destination inconnue qui casse un journal en
-  ClojureScript), E-15 (identifiant « impossible à deviner » non cryptographique côté navigateur).
-- Destinations de suivi d'erreurs (error-tracking-context, error-tracking-alert) : déclarées dans le registre et
-  dans les règles de production, sans implémentation ni fonctionnalité du PRD. À construire ou à retirer, avec E-04.
+- Écarts entre le code et les exigences : 16 relevés (E-01 à E-16). Corrigés : E-04, E-05, E-12, E-13, E-14, E-16.
+  Les 10 restants ont chacun une issue (specs/ecarts.md). Les plus graves : E-01 (règles de production jamais
+  appliquées), E-03 (message joint perdu), E-15 (identifiant « impossible à deviner » non cryptographique côté
+  navigateur).
 - REQ-TXT-001 : la liste des directives de format communes à Clojure et à goog.string est déduite ; à confirmer.
 - REQ-TRT-001 : l'usage affiché est « Usage: bb <traitement> », hérité d'auto-build ; un traitement lancé
   autrement que par bb affiche donc un usage faux. À trancher sans casser la copie.

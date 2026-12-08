@@ -1,4 +1,4 @@
-(ns auto-core.os.formatter
+(ns auto-core.code.formatter
   "Format code to apply rules in `zprintrc`.
 
   Proxy to [zprint](https://github.com/kkinnear/zprint)"

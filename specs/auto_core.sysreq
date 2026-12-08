@@ -800,7 +800,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     source "Constraint: Copies identiques à auto-build ; Goal: Copies partagées identiques à auto-build"
     :: "Une correction faite d'un seul côté rouvre l'écart"
     "auto-core doit garder ses espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd identiques à
-     ceux d'auto-build, au nom d'espace de noms et à l'alignement près."
+     ceux d'auto-build, au préfixe près (auto-core au lieu d'auto-build) et à l'alignement près."
     priority must
 
   REQ-NFR-006 "Systèmes de type Unix" : ubiquitous

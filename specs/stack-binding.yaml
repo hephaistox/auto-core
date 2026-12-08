@@ -23,7 +23,7 @@ conventions:
     Echo: auto-core.echo, auto-core.echo.base, auto-core.echo.headers, auto-core.os.colorized-text
     Fichiers: auto-core.os.file, auto-core.os.filename
     Edn: auto-core.os.edn-utils, auto-core.os.edn-utils.impl.reader
-    Formateur: auto-core.os.formatter
+    Formateur: auto-core.code.formatter
     Sortie: auto-core.os.exit-codes, auto-core.os.exiting
   distribution:
     consommation: "git :git/sha dans le deps.edn de chaque projet (com.github.hephaistox/auto-core)"
