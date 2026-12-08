@@ -13,7 +13,10 @@
    [auto-core.log.strategy   :as log-strategy]))
 
 (def ns-rules
-  "Decides the level of log depending on namespace
+  "Default rules of auto-core: they cite no namespace of another project, and apply only to the namespaces no rule of
+  the project covers (see `declare-project-rules!`).
+
+  Decides the level of log depending on namespace
   The order is important, the rules at the beginning of the sequence are superseeding the last ones
   So the first matching rule is applying
   This order (a little bit counter intuitive) has been chosen for performance/simplicity reasons.
@@ -37,23 +40,7 @@
     :logger ::log-registry/error-tracking-alert}
    {:rule-id :default
     :logger ::log-registry/text-based
-    :min-level :info}
-   {:rule-id :monorepo-app
-    :re #"monorepo-app.*"
-    :min-level :info
-    :logger ::log-registry/print}
-   {:rule-id :ac-edn-utils
-    :re #"auto-core.adapters.edn-utils"
-    :min-level :info
-    :logger ::log-registry/text-based}
-   {:rule-id :aw-duplex-messages
-    :re #"auto-web.duplex.message-handler"
-    :min-level :info
-    :logger ::log-registry/text-based}
-   {:rule-id :log-http
-    :re #"auto-web.middleware.log-http"
-    :min-level :info
-    :logger ::log-registry/text-based}])
+    :min-level :info}])
 
 (defn apply-ns-rule
   "If `ns` match the regular expression `re` then return a vector with:
@@ -135,3 +122,53 @@
   "
   ([config ns-rules*] (->StaticNsLevelStrategy config ns-rules*))
   ([config] (make-static-ns-level-strategy config ns-rules)))
+
+;; ********************************************************************************
+;; Rules of the project
+;; ********************************************************************************
+
+(defonce
+  ^{:doc
+    "Rules declared by the projects, in their declaration order. Read at compile time by the log macros."}
+  project-rules
+  (atom []))
+
+(defn declare-project-rules!
+  "Adds `rules` to the rules of the project, after those already declared. Same shape as `ns-rules`."
+  [rules]
+  (swap! project-rules into rules))
+
+(defn reset-project-rules!
+  "Replaces the rules of the project by `rules`."
+  [rules]
+  (reset! project-rules (vec rules)))
+
+(defn covers?
+  "Does a rule of `rules` apply to `ns` in `env`: its regular expression matches `ns`, or it is a `:default` rule?"
+  [rules env ns]
+  (->> (filter-rules-by-env rules env)
+       (some (fn [{:keys [re rule-id]
+                   :as rule}]
+               (if re (apply-ns-rule ns rule) (= :default rule-id))))
+       boolean))
+
+(defrecord ProjectFirstStrategy [env project-rules project-strategy default-strategy]
+  log-strategy/Strategy
+    (apply-strategy [_ ns level]
+      (log-strategy/apply-strategy
+       (if (covers? project-rules env ns) project-strategy default-strategy)
+       ns
+       level))
+    (rule-ids [_]
+      (into (log-strategy/rule-ids project-strategy) (log-strategy/rule-ids default-strategy))))
+
+(defn make-project-first-strategy
+  "The strategy applying `project-rules` to the namespaces they cover, and `default-rules` to the others."
+  [{:keys [env]
+    :as config}
+   project-rules
+   default-rules]
+  (->ProjectFirstStrategy env
+                          project-rules
+                          (make-static-ns-level-strategy config project-rules)
+                          (make-static-ns-level-strategy config default-rules)))

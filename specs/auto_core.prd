@@ -265,7 +265,7 @@ product "auto-core" {
           AC-002-03 "Un journal écarté par les règles n'a aucun coût à l'exécution : le choix est fait à la compilation"
           AC-002-04 "L'environnement est lu dans la propriété système env, dev par défaut"
           AC-002-05 "Une destination inconnue est signalée, sans empêcher les autres destinations"
-          AC-002-06 "Chaque projet déclare ses propres règles ; les règles par défaut d'auto-core ne citent aucun autre projet (à construire, avant R1)"
+          AC-002-06 "Chaque projet déclare ses propres règles ; les règles par défaut d'auto-core ne citent aucun autre projet"
         }
       }
       US-003 "En tant que développeur, je veux que les journaux n'écrivent ni secret ni donnée personnelle,
