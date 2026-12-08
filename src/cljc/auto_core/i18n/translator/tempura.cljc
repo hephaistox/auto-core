@@ -5,6 +5,7 @@
   It will be the job of `automton-web` to provide that features"
   (:require
    [auto-core.data.map        :as utils-map]
+   [auto-core.env             :as core-env]
    [auto-core.i18n.translator :as core-translator]
    [auto-core.log             :as core-log]
    [taoensso.tempura          :as tempura]))
@@ -22,17 +23,18 @@
   [dicts]
   (apply utils-map/deep-merge tempura-missing-text dicts))
 
+(def default-locale "Language used when the requested ones have no translation." :fr)
+
 (defn create-opts
-  "Create the options for tempura/tr
+  "Create the options for tempura/tr: French is the fallback language, and the cache is on except in `:dev`.
   Params:
   * `dicts` list of dictionaries to append together, the default keys for missing keys and the core dictionary are defaulted"
   [& dicts]
-  (let [debug true ;; (= :dev (conf-core/read-param [:env]))
-       ]
+  (let [cache? (not= :dev core-env/env)]
     {:dict (append-dictionaries dicts)
-     :cache-dict? (not debug)
-     :default-local :fr
-     :cache-locales (not debug)}))
+     :cache-dict? cache?
+     :default-locale default-locale
+     :cache-locales? cache?}))
 
 (defrecord TempuraTranslator [opts main-langs]
   core-translator/Translator
@@ -52,7 +54,7 @@
 (defn make-translator
   "Build a TempuraTranslator
   Params:
-  * `dicts` ordered list of dictionaries, the last is lower priority. A least priority dictionary is added with missing keys for tempura in it. You can overide in your own app
+  * `dicts` ordered list of dictionaries, the last one has the highest priority. A lowest priority dictionary is added with missing keys for tempura in it. You can overide in your own app
   * `main-langs` language defaulted by tempura if not found is a list to accept locales"
   [main-langs & dicts]
   (-> (apply create-opts dicts)
