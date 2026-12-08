@@ -1,7 +1,8 @@
 (ns auto-core.data.fixed-size-queue-test
   (:require
    [auto-core.data.fixed-size-queue :as sut]
-   [clojure.test                    :refer [deftest is]]))
+   #?(:clj [clojure.test :refer [deftest is]]
+      :cljs [cljs.test :refer [deftest is] :include-macros true])))
 
 (deftest enqueue-test
   (is (= [:b :c] (sut/content (reduce sut/enqueue (sut/init 2) [:a :b :c])))

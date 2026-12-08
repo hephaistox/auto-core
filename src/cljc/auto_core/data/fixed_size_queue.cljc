@@ -5,7 +5,8 @@
 (defn init
   "An empty queue keeping at most `size` values."
   [size]
-  {:iqueue clojure.lang.PersistentQueue/EMPTY
+  {:iqueue #?(:clj clojure.lang.PersistentQueue/EMPTY
+              :cljs cljs.core/PersistentQueue.EMPTY)
    :size size})
 
 (defn pop "Drops the oldest value of `queue`." [queue] (update queue :iqueue clojure.core/pop))
