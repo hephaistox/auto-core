@@ -645,15 +645,6 @@ product "auto-core" {
     blocks "FEAT-006", "FEAT-007"
   }
 
-  open-question "Chargement de la configuration" {
-    question "La configuration doit-elle être lue au chargement de l'espace de noms, depuis run_config.edn, ou à la demande de l'application ?"
-    context "Aujourd'hui, la lecture se fait dès le require, dans un fichier au nom imposé, le même pour tous les environnements"
-    owner "Anthony Caumond"
-    deadline 2027-01-31
-    status open
-    blocks "FEAT-007"
-  }
-
   // ---------------------------------------------------------------------------
   // Versions
   // ---------------------------------------------------------------------------
