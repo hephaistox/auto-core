@@ -407,8 +407,8 @@ product "auto-core" {
     }
   }
 
-  feature FEAT-007 "Configuration et environnement" {
-    summary "Connaître l'environnement d'exécution et lire la configuration de l'application dans un fichier edn"
+  feature FEAT-007 "Environnement" {
+    summary "Connaître l'environnement d'exécution et lire les propriétés système"
     persona "Développeur d'une application Hephaistox"
     value-proposition "Des réglages différents en développement, en test et en production, sans changer le code"
     priority should
@@ -419,7 +419,6 @@ product "auto-core" {
       US-012 "En tant que développeur d'une application, je veux des réglages par environnement, choisis au lancement." {
         acceptance-criteria {
           AC-012-01 "L'environnement est donné par une propriété système au lancement, et vaut dev à défaut"
-          AC-012-02 "La configuration est lue dans le fichier run_config.edn ; un fichier absent ou invalide donne un statut d'échec, que l'application peut afficher"
           AC-012-03 "Les propriétés système se lisent une à une, avec une valeur par défaut, ou toutes ensemble"
         }
       }
