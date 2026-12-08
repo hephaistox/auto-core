@@ -480,16 +480,6 @@ product "auto-core" {
     }
   }
 
-  feature FEAT-011 "Horloge réglable" {
-    summary "Une date et une heure de référence que les tests et la recette peuvent fixer et avancer (proposé)"
-    persona "Développeur d'une application Hephaistox"
-    value-proposition "Tester en quelques secondes les règles qui dépendent du temps, et rejouer un calcul à l'identique (proposé)"
-    priority could
-    status proposed
-    addresses "Écrire un code métier indépendant de la plateforme"
-    advances "Comportement identique en Clojure et en ClojureScript"
-  }
-
   // ---------------------------------------------------------------------------
   // Parcours
   // ---------------------------------------------------------------------------
@@ -663,9 +653,6 @@ product "auto-core" {
     theme "Code conforme aux spécifications validées"
     status planned
     depends-on "R0 — Existant"
-    includes {
-      "FEAT-011"
-    }
     exit-criteria {
       "Chaque exigence validée est couverte par un test ou par une issue d'écart ouverte"
       "Chaque espace de noms cljc a un test lancé en clj et en cljs"
