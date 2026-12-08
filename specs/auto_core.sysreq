@@ -95,7 +95,8 @@ requirements "Journal" scoped-to Journal {
   REQ-JRN-011 "Journal écarté" : unwanted
     depends-on REQ-JRN-008
     source "AC-002-02"
-    :: "Un journal qu'aucune règle ne retient ne doit rien écrire"
+    :: "Le filtrage par règles n'a de valeur que si « non retenu » veut dire silence complet : un journal écarté qui
+        s'écrit quand même ramène le bruit et les coûts que les règles sont censées supprimer"
     "Si aucune règle ne retient un journal pour son espace de noms, son niveau et l'environnement, alors auto-core
      doit ne l'écrire nulle part."
     priority must
