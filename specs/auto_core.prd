@@ -194,7 +194,7 @@ product "auto-core" {
   }
 
   // ---------------------------------------------------------------------------
-  // Objectifs (proposés)
+  // Objectifs
   // ---------------------------------------------------------------------------
 
   goal "Comportement identique en Clojure et en ClojureScript" {
@@ -210,7 +210,7 @@ product "auto-core" {
   }
 
   goal "Copies partagées identiques à auto-build" {
-    statement "Les espaces de noms communs à auto-core et auto-build ne diffèrent que par leur nom (proposé)"
+    statement "Les espaces de noms communs à auto-core et auto-build ne diffèrent que par leur nom"
     horizon short-term
     owner "Mainteneur d'auto-core"
     metric {
