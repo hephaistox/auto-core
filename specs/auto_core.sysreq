@@ -321,7 +321,7 @@ requirements "Structures de données" scoped-to Donnees {
 
   REQ-DON-012 "Clés et priorités par paires" : unwanted
     source "AC-009-02"
-    :: "Déduite : une clé sans priorité est une erreur d'appel, pas une donnée"
+    :: "une clé sans priorité est une erreur d'appel, pas une donnée"
     "Si une file de priorité est créée avec un nombre impair de clés et de priorités, alors auto-core doit lever une
      erreur qui cite les valeurs reçues."
     priority should
