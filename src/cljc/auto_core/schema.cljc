@@ -11,12 +11,12 @@
 (def registry (merge (malli/default-schemas) (malli-util/schemas)))
 
 (defn close-map-schema
-  "Turn a map schema into a closed one."
-  [map-schema]
-  (update map-schema
-          1
-          (fn [schema-params]
-            (if (map? schema-params) (assoc schema-params :closed true) schema-params))))
+  "Turn a map schema into a closed one, whether it has properties or not."
+  [[schema-type properties :as map-schema]]
+  (if (map? properties)
+    (assoc (vec map-schema) 1 (assoc properties :closed true))
+    (into [schema-type {:closed true}]
+          (rest map-schema))))
 
 (defn validate-data
   "Return true if the data is matching the schema
@@ -75,7 +75,7 @@
 (defn add-default
   "Adds to `data` default values defined in the `schema`."
   [schema data]
-  (malli/decode schema
+  (malli/decode (malli/schema schema {:registry registry})
                 data
                 (malli-transform/default-value-transformer {::malli-transform/add-optional-keys
                                                             true})))
