@@ -135,7 +135,7 @@ requirements "Journal" scoped-to Journal {
   REQ-JRN-016 "Niveau par défaut" : state-driven
     depends-on REQ-JRN-010
     source "AC-002-02"
-    :: "Déduite : info et plus suffisent à suivre une application sans la noyer sous le détail"
+    :: "info et plus suffisent à suivre une application sans la noyer sous le détail"
     "Tant qu'aucune règle propre ne s'applique à un espace de noms, auto-core doit écrire vers la destination texte
      les journaux de niveau info et plus graves, et écarter trace et debug."
     priority should
