@@ -30,7 +30,7 @@ product "auto-core" {
     "Dépendre d'un environnement d'exécution particulier — ce qui ne tourne que sur une plateforme est isolé dans un espace de noms clj ou cljs"
     "Fournir les composants propres à une plateforme de présentation — le routage, le rendu, le middleware ou les sessions côté web (cela relève d'auto-web), tout comme les composants d'interface natifs d'Android ou d'iOS — auto-core reste sous la couche de présentation, indépendant de la plateforme"
     "Fournir les briques d'optimisation ou de simulation — cela relève d'auto-opti et d'auto-sim"
-    "Réimplémenter les bibliothèques de l'écosystème — auto-core enveloppe Malli, tempura, tools.logging, babashka.fs et babashka.process, il ne les remplace pas (proposé)"
+    "Réimplémenter les bibliothèques externes qu'il utilise — auto-core les enveloppe pour en offrir une interface stable, il ne les remplace pas"
     "S'engager à soutenir les projets extérieurs — ils sont tolérés (persona secondaire), sans garantie de support ni de stabilité d'API ; la licence EPL-2.0 n'interdit pas leur usage (proposé)"
   }
 
