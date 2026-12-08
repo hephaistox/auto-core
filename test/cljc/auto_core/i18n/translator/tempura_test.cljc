@@ -18,6 +18,17 @@
                 (map first)
                 set)))))
 
+(deftest create-opts-test
+  (testing "French is the fallback language, tempura options are well named"
+    (is (= :fr (:default-locale (sut/create-opts dict-stub))))
+    (is (contains? (sut/create-opts dict-stub) :cache-locales?))))
+
+(deftest fallback-test
+  (testing "A key missing in the requested language is translated in French"
+    (is (= "seulement-fr"
+           (-> (sut/make-translator [] {:fr {:only-fr "seulement-fr"}})
+               (core-translator/translate [:en] :only-fr []))))))
+
 (deftest TempuraTranslator-test
   (testing "Is the specified language working"
     (is (= (get-in sut/tempura-missing-text [:en :missing])
