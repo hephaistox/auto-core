@@ -226,7 +226,7 @@ product "auto-core" {
     expected-outcome "Le code métier des bibliothèques Automaton reste en cljc ; aucune brique ne passe en clj ou en cljs pour une raison technique de base"
     mechanism "La seule raison de quitter le cljc est d'utiliser une fonction propre à une plateforme ; auto-core la fournit des deux côtés"
     validation-method "À la relecture des bibliothèques, compter les espaces de noms clj ou cljs qui n'utilisent qu'une fonction de base disponible dans auto-core"
-    status proposed
+    status validated
     proposes "FEAT-001"
     predicts "Comportement identique en Clojure et en ClojureScript"
   }
