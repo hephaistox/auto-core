@@ -31,7 +31,7 @@ product "auto-core" {
     "Fournir des composants web (routage, rendu, middleware, sessions) — cela relève d'auto-web (proposé)"
     "Fournir les briques d'optimisation ou de simulation — cela relève d'auto-opti et d'auto-sim (proposé)"
     "Réimplémenter les bibliothèques de l'écosystème — auto-core enveloppe Malli, tempura, tools.logging, babashka.fs et babashka.process, il ne les remplace pas (proposé)"
-    "Servir des projets hors Hephaistox — la licence CC BY-NC 4.0 en exclut l'usage commercial (proposé)"
+    "S'engager à soutenir les projets extérieurs — ils sont tolérés (persona secondaire), sans garantie de support ni de stabilité d'API ; la licence EPL-2.0 n'interdit pas leur usage (proposé)"
   }
 
   // ---------------------------------------------------------------------------
@@ -77,7 +77,7 @@ product "auto-core" {
     role "Équipe qui voudrait réutiliser auto-core pour ses propres projets"
     goals { "Disposer d'utilitaires Clojure et ClojureScript prêts à l'emploi" }
     frustrations { "Des conventions propres à Hephaistox (règles de journalisation, langues, coordonnées)" }
-    context "Toléré, sans engagement : ni support ni stabilité d'API garantis ; licence à fixer selon la distribution d'Opti"
+    context "Toléré, sans engagement : ni support ni stabilité d'API garantis (licence EPL-2.0, usage commercial permis)"
     weight secondary
   }
 
@@ -648,8 +648,8 @@ product "auto-core" {
     constrains "FEAT-008", "FEAT-009"
   }
 
-  constraint "Licence CC BY-NC 4.0" {
-    statement "auto-core est distribué sous licence Creative Commons Attribution-NonCommercial 4.0"
+  constraint "Licence EPL-2.0" {
+    statement "auto-core est distribué sous licence Eclipse Public License 2.0, avec l'option de licence secondaire GPL/AGPL activée pour rester compatible avec les composants d'optimisation en AGPL ; elle remplace la CC BY-NC 4.0, qui ne convient pas à du code"
     source contractual
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009", "FEAT-010"
   }
