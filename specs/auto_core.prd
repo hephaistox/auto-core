@@ -92,7 +92,7 @@ product "auto-core" {
                afin de choisir plus tard, et de changer, l'endroit où elle s'exécute."
     type functional
     importance critical
-    satisfaction underserved
+    satisfaction adequately-served
     desired-outcomes {
       "Minimiser le nombre de fonctions de base dont le résultat diffère entre clj et cljs" {
         importance high
@@ -148,7 +148,7 @@ product "auto-core" {
                afin de l'enchaîner dans un script et d'intervenir dès qu'il échoue."
     type functional
     importance important
-    satisfaction underserved
+    satisfaction adequately-served
     desired-outcomes {
       "Minimiser le temps pour savoir pourquoi un traitement a échoué" {
         importance high
