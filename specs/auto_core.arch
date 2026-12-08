@@ -49,7 +49,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     // -------------------------------------------------------------------------
     typedef ValeurEdn = string            // toute valeur Clojure, transmise telle quelle
     typedef Schema = ValeurEdn            // schéma Malli, sous forme de donnée
-    typedef NomDEnvironnement = string    // valeur de la propriété système env : dev, test, production…
+    typedef NomDEnvironnement = keyword   // valeur de la propriété système env, en mot-clé : :dev, :test, :production…
 
     enum NiveauDeJournal {
       trace = 10
