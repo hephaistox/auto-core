@@ -169,12 +169,14 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       oneway ecrire(1: required string espaceDeNoms, 2: required NiveauDeJournal niveau, 3: required list<Destination> destinations, 4: required list<ValeurEdn> message) returns void
     }
 
-    interface Environnement satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003] {
+    interface Environnement satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003, REQ-ENV-004] {
       safe environnement() returns NomDEnvironnement
       safe propriete(1: required string nom, 2: optional string valeurParDefaut) returns string
         :: "JVM seulement"
       safe proprietes() returns map<string, string>
         :: "JVM seulement"
+      safe reglage(1: required string variable, 2: required ValeurEdn valeurParDefaut, 3: required ValeurEdn lecture) returns ValeurEdn
+        :: "JVM seulement ; lecture : la fonction qui convertit le texte (entier, décimal, texte, map EDN)"
     }
 
     interface ValidationDesDonnees satisfies [REQ-SCH-001, REQ-SCH-002, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-008] {
@@ -316,8 +318,8 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
         requires Textes
         requires ConsoleJs
       }
-      component LectureDeLEnvironnement :: "Environnement choisi au lancement et propriétés système"
-          satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003] {
+      component LectureDeLEnvironnement :: "Environnement choisi au lancement, propriétés système et variables d'environnement"
+          satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003, REQ-ENV-004] {
         provides Environnement
       }
       component Validation :: "Proxy de Malli : conformité, explication, schémas fermés, valeurs par défaut"

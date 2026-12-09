@@ -408,7 +408,7 @@ product "auto-core" {
   }
 
   feature FEAT-007 "Environnement" {
-    summary "Connaître l'environnement d'exécution et lire les propriétés système"
+    summary "Connaître l'environnement d'exécution, lire les propriétés système et les réglages donnés par variables d'environnement"
     persona "Développeur d'une application Hephaistox"
     value-proposition "Des réglages différents en développement, en test et en production, sans changer le code"
     priority should
@@ -420,6 +420,7 @@ product "auto-core" {
         acceptance-criteria {
           AC-012-01 "L'environnement est donné par une propriété système au lancement, et vaut dev à défaut"
           AC-012-03 "Les propriétés système se lisent une à une, avec une valeur par défaut, ou toutes ensemble"
+          AC-012-04 "Un réglage se lit dans une variable d'environnement, converti en nombre, texte ou map EDN ; absent, vide ou illisible, il prend sa valeur par défaut, celle de la production, et une valeur illisible est journalisée sans arrêter l'application"
         }
       }
     }
