@@ -469,6 +469,15 @@ requirements "Environnement" scoped-to Environnement {
     "auto-core doit choisir ses réglages d'après l'environnement déclaré au lancement, et jamais d'après un fichier
      trouvé dans le classpath."
     priority must
+
+  REQ-ENV-004 "Réglages par variables d'environnement" : event-driven
+    source "AC-012-04"
+    :: "Un environnement de test et les tests changent services externes, limites, délais et nombres d'essais sans
+        changer le code"
+    "Quand un code Clojure lit un réglage dans une variable d'environnement, auto-core doit rendre sa valeur convertie
+     par la lecture donnée, ou la valeur par défaut donnée quand la variable est absente, vide ou illisible, et
+     journaliser en erreur une valeur illisible sans lever d'exception."
+    priority should
 }
 
 // -----------------------------------------------------------------------------

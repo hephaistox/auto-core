@@ -26,7 +26,7 @@ Portable core (cljc, same API on the JVM, in the browser and on Node.js):
 - *Data structures* (=auto-core.data.*=): maps, sequences, fixed-size queue, immutable priority map.
 - *Portable texts* (=auto-core.string.*=): format, shorten, split, regular expressions, terminal colors.
 - *Translation* (=auto-core.i18n.*=): tempura translator, base languages (fr, en, pl) that an application extends, missing translation report.
-- *Environment* (=auto-core.env=): execution environment and system properties.
+- *Environment* (=auto-core.env=, =auto-core.env-var=): execution environment, system properties, and settings read from environment variables with their production default.
 
 System tools (clj, Unix), the same as auto-build's, only the root prefix differs:
 - *Command line treatments* (=auto-core.os.cli-opts=, =auto-core.echo.*=, =auto-core.os.exiting=): options, headers and steps, exit codes.
