@@ -106,6 +106,7 @@ chaineMain:
 # Workflows périodiques
 periodiques:
   dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, antq)", fusion: "automatique si la validation réussit" }
+  documentation: { workflow: docs.yml, cadence: "à chaque tag poussé", outil: "bb docs (codox, specy) : gh-pages et wiki", exigences: "REQ-DOC-010 d'auto-build" }
   benchmark:   { workflow: benchmark.yml, cadence: "mensuelle", outil: "clojure -M:bench update", fusion: "automatique si la validation réussit", exigences: "REQ-DON-013" }
 
 actionsGitHub:                  # chacune appelée à un commit donné (socle REQ-CHD-012)
