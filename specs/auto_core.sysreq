@@ -1,6 +1,7 @@
 // auto-core — Exigences système
-// Les raisons marquées « déduite » sont à confirmer à la relecture. Les exigences « à construire » n'ont pas encore de
-// code.
+// Chaque exigence a son code et un test, ou une vérification décrite dans specs/sysreq-gaps.report.
+// auto-core n'a pas de modèle de domaine (.domain) : c'est une bibliothèque technique, sans métier ; les contextes
+// ci-dessous (scoped-to) nomment des familles de fonctions, que specs/auto_core.arch découpe en composants.
 // Le système nommé dans les énoncés est « auto-core » : la bibliothèque clj/cljs/cljc utilisée par les projets
 // Hephaistox. Les traitements, commandes, affichage et fichiers reprennent les énoncés d'auto-build, avec
 // « traitement » pour « tâche ».
@@ -821,10 +822,13 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority must
 
   REQ-NFR-007 "Validation de chaque push" : event-driven
-    source "Release R1"
-    :: "Toute branche poussée est vérifiée avec des versions d'outils fixées"
+    source "Release R1 ; Constraint: Règles du socle applicables à une bibliothèque ; code : .github/workflows/commit_validation.yml"
+    :: "Toute branche poussée est vérifiée avec des versions d'outils fixées (socle REQ-CHD-012) ; un refus passager
+        de Maven Central ou de GitHub ne fait pas échouer la validation (socle REQ-CHD-011), un test qui échoue n'est
+        pas repris"
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit lancer le lint, vérifier le format
-     et lancer les tests Clojure et ClojureScript sous Node.js, sur Ubuntu avec Java 21."
+     et lancer les tests Clojure et ClojureScript sous Node.js, sur Ubuntu 24.04 avec Java 21.0.13, chaque action
+     appelée à un commit donné, en reprenant deux fois, après 30 puis 60 secondes, un téléchargement refusé."
     priority must
 
   REQ-NFR-008 "Licence EPL-2.0" : ubiquitous
