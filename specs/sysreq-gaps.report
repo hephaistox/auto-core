@@ -1,7 +1,7 @@
-# System Requirements Report — 2026-12-08
+# System Requirements Report — 2026-12-16
 
-Rapport de couverture de specs/auto_core.sysreq.
-Base : branche specy, après retrait du code mort (nombres, HTTP, configuration, mots-clés).
+Rapport de couverture de specs/auto_core.sysreq, tenu à jour avec lui.
+Base : main.
 
 ## Coverage
 Fonctionnalités du PRD couvertes : 9/9 (FEAT-001 à FEAT-009).
@@ -10,18 +10,19 @@ Contraintes du PRD reprises : toutes (cljc, environnement, monorepo, journal en 
 Exigences « à construire », sans code : aucune.
 
 ## Requirement Quality
-Total requirements: 104 (fonctionnelles : 93, non fonctionnelles : 11)
-With source traceability: 104/104 (100 %)
-With rationale (::): 104/104 (100 %)
-Rationale marquée « déduite » : 11 (REQ-JRN-016, REQ-DON-002, 003, 012, REQ-TXT-001, REQ-TRT-003, 005,
-  REQ-EXT-007, 008, REQ-FIC-002, REQ-NFR-011)
-Priorités : must 64, should 35, could 5
+Total requirements: 105 (fonctionnelles : 94, non fonctionnelles : 11)
+With source traceability: 105/105 (100 %)
+With rationale (::): 105/105 (100 %)
+Rationale marquée « déduite » : aucune (les 11 du premier relevé ont été confirmées le 2026-12-08)
+Priorités : must 64, should 36, could 5
+Ajoutée depuis le premier relevé : REQ-ENV-004 (variable d'environnement obligatoire, 2026-12-09).
+Espaces de noms cljc testés des deux côtés (REQ-NFR-003) : tous, y compris log, log.strategy, log.terminal,
+  log.registry, log.fe-registry, string.format et i18n.translator depuis le 2026-12-16.
 Reprises d'auto-build : 35 exigences reprennent un énoncé d'auto-build (REQ-TRT, REQ-AFF-001 à 005, REQ-EXT,
   REQ-FIC-003 à 008, REQ-NFR-006).
 
 ## Potential Gaps
-- Écarts entre le code et les exigences : 16 relevés (E-01 à E-16), tous corrigés (specs/ecarts.md).
-- REQ-TXT-001 : la liste des directives de format communes à Clojure et à goog.string est déduite ; à confirmer.
+- Écarts entre le code et les exigences : 19 relevés (E-01 à E-19), tous corrigés (specs/ecarts.md).
 - REQ-TRT-001 : l'usage affiché est « Usage: bb <traitement> », hérité d'auto-build ; un traitement lancé
   autrement que par bb affiche donc un usage faux. À trancher sans casser la copie.
 - Aucune exigence de performance chiffrée hors de la file de priorité (REQ-DON-009) et du journal (REQ-JRN-012) :

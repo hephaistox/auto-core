@@ -1,4 +1,6 @@
 // auto-core — Fiche produit
+// auto-core n'a pas de modèle de domaine (.domain) : bibliothèque technique, sans métier ; l'architecture
+// (auto_core.arch) relie directement les exigences aux composants.
 // Les fonctionnalités décrivent l'existant : leur statut est delivered.
 // Les histoires encore à construire portent la mention « à construire », avec leur issue.
 
@@ -587,8 +589,9 @@ product "auto-core" {
   }
 
   constraint "Règles du socle applicables à une bibliothèque" {
-    statement "Le code ne décrit pas l'historique de ses modifications (REQ-COD-001) et aucune dépendance ne présente
-               de vulnérabilité publiée critique ou haute (REQ-SEC-014). Les autres exigences du socle visent les
+    statement "Le code ne décrit pas l'historique de ses modifications (REQ-COD-001), aucune dépendance ne présente
+               de vulnérabilité publiée critique ou haute (REQ-SEC-014), et la chaîne CI appelle ses outils à une version
+               fixée (REQ-CHD-012) et reprend un téléchargement refusé (REQ-CHD-011). Les autres exigences du socle visent les
                applications : auto-core ne l'adopte pas ; s'il aide les applications à le respecter, ce n'est qu'un effet de bord"
     source organizational
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"

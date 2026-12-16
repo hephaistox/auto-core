@@ -12,7 +12,7 @@ conventions:
     Journal: auto-core.log, auto-core.log.strategy, auto-core.log.static-ns-level, auto-core.log.registry, auto-core.log.log-levels, auto-core.log.mask
     JournalServeur: auto-core.log.be-log, auto-core.log.be-registry, auto-core.log.log4j2, auto-core.log.terminal
     JournalNavigateur: auto-core.log.fe-log, auto-core.log.fe-registry, auto-core.log.print
-    LectureDeLEnvironnement: auto-core.env, auto-core.java-properties
+    LectureDeLEnvironnement: auto-core.env, auto-core.java-properties, auto-core.env-var
     Validation: auto-core.schema
     Identifiants: auto-core.uuid
     Donnees: auto-core.data.map, auto-core.data.sequence, auto-core.data.priority-map, auto-core.data.fixed-size-queue
@@ -27,7 +27,7 @@ conventions:
     Sortie: auto-core.os.exit-codes, auto-core.os.exiting
   distribution:
     consommation: "git :git/sha dans le deps.edn de chaque projet (com.github.hephaistox/auto-core)"
-    licence: "CC BY-NC 4.0 (LICENSE.md)"
+    licence: "EPL-2.0 (LICENSE.md, package.json)"
 
 types:
   string: string
@@ -67,7 +67,7 @@ libraries:
 
 # Bibliothèques des alias (développement, tests, CI)
 outillage:
-  clojurescript:    { lib: thheller/shadow-cljs, version: "3.5.15", portee: "alias :cljs-deps ; npm shadow-cljs ^3.5.15" }
+  clojurescript:    { lib: thheller/shadow-cljs, version: "3.6.0", portee: "alias :cljs-deps ; npm shadow-cljs ^3.6.0" }
   sourceMaps:       { lib: source-map-support, version: "^0.5.21", portee: "npm, tests sous Node.js" }
   testsGeneratifs:  { lib: org.clojure/test.check, version: "1.1.3", portee: "alias :test-clj, :cljs-deps" }
   lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git 3f288f1f16d167723ad87cc35b1dfee3c1681e10", portee: "alias :clj-test-runner" }
@@ -76,21 +76,25 @@ outillage:
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
   outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé dans bb.edn sur son dernier commit" }
 
-# Outils (versions fixées en CI dans commit_validation.yml)
+# Outils (versions fixées en CI dans les workflows, tenues à jour par bb deps)
 outils:
-  java:       { version: "21 (Temurin)" }
+  image:      { version: "ubuntu-24.04" }
+  java:       { version: "21.0.13 (Temurin)" }
   clojureCli: { version: "1.12.8.1686" }
-  babashka:   { version: "1.13.230" }
-  cljKondo:   { version: "2026.12.01" }
+  babashka:   { version: "1.13.231" }
+  cljKondo:   { version: "2026.12.07" }
+  fd:         { version: "10.5.2", installe: "binaire publié, contrôlé par son SHA-256, téléchargement repris après 30 puis 60 s" }
   zprint:     { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet" }
   nodejs:     { version: "celle du runner Ubuntu" }
   osvDev:     { version: "API publique https://api.osv.dev/v1, sans jeton" }
 
 # Chaîne de validation (« Commit validation », à chaque push), dans l'ordre
 chaineCI:
-  - { etape: lint,           outil: "bb lint -v",                             bloque: oui }
-  - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-003" }
-  - { etape: tests,          outil: "bb gha (tests clj, puis cljs sous Node.js)", bloque: oui, exigences: "REQ-NFR-007" }
+  - { etape: cache,          outil: "actions/cache, avant le premier appel de bb ou clojure", bloque: non, exigences: "REQ-NFR-007" }
+  - { etape: dependancesDeBb, outil: "bb prepare, repris après 30 puis 60 s",   bloque: oui, exigences: "REQ-NFR-007" }
+  - { etape: lint,           outil: "bb lint -v",                             bloque: oui, exigences: "REQ-NFR-007" }
+  - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-007" }
+  - { etape: tests,          outil: "bb gha (tests clj, puis cljs sous Node.js), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007" }
   - { etape: vulnerabilites, outil: "bb vulns (OSV.dev)",                     bloque: oui, exigences: "REQ-NFR-010" }
   - { etape: benchmark,      outil: "clojure -M:bench check",                 bloque: oui, exigences: "REQ-DON-013" }
   - { etape: informations,   outil: "bb heph-info",                           bloque: non }
@@ -104,10 +108,10 @@ periodiques:
   dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, antq)", fusion: "automatique si la validation réussit" }
   benchmark:   { workflow: benchmark.yml, cadence: "mensuelle", outil: "clojure -M:bench update", fusion: "automatique si la validation réussit", exigences: "REQ-DON-013" }
 
-actionsGitHub:
-  checkout:   { action: actions/checkout, version: "v7" }
-  java:       { action: actions/setup-java, version: "v6" }
+actionsGitHub:                  # chacune appelée à un commit donné (socle REQ-CHD-012)
+  checkout:   { action: actions/checkout, version: "v7.0.1 (3d3c42e5aac5ba805825da76410c181273ba90b1)" }
+  java:       { action: actions/setup-java, version: "v6.3.0 (d1374f8ac74474200d16ef8ecee22c7ae7a51880)", java: "21.0.13" }
   clojure:    { action: DeLaGuardo/setup-clojure, version: "v13.7.0 (6d46099eae24853c33c0482f2bb54edf4f1a4c74)" }
-  cache:      { action: actions/cache, version: "v6" }
+  cache:      { action: actions/cache, version: "v6.1.0 (55cc8345863c7cc4c66a329aec7e433d2d1c52a9)" }
   statutGit:  { action: CatChen/check-git-status-action, version: "v1.4.4 (145c6862ec36429d009388546d022b5ae4d0ebae)" }
-  pullRequest: { action: peter-evans/create-pull-request, version: "v8" }
+  pullRequest: { action: peter-evans/create-pull-request, version: "v8.1.4 (197560e40247a4a511e4a792e6dbcfbcabd37b03)" }

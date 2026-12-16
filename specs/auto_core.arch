@@ -318,9 +318,10 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
         requires Textes
         requires ConsoleJs
       }
-      component LectureDeLEnvironnement :: "Environnement choisi au lancement, propriétés système et variables d'environnement"
+      component LectureDeLEnvironnement :: "Environnement choisi au lancement, propriétés système et variables d'environnement ; une variable obligatoire absente est journalisée (auto-core.env-var)"
           satisfies [REQ-ENV-001, REQ-ENV-002, REQ-ENV-003, REQ-ENV-004] {
         provides Environnement
+        requires Journalisation
       }
       component Validation :: "Proxy de Malli : conformité, explication, schémas fermés, valeurs par défaut"
           satisfies [REQ-SCH-001, REQ-SCH-002, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-008] {
@@ -390,14 +391,20 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       }
     }
 
-    container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
-        technology "GitHub Actions, Ubuntu, Java 21, Node.js"
+    container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle REQ-CHD-011, REQ-CHD-012) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
+        technology "GitHub Actions, Ubuntu 24.04, Java 21.0.13, Node.js"
         satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
       component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, audit OSV des dépendances, garde-fou du benchmark de la file de priorité, sur chaque push"
           satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
         requires Journalisation
         requires ExecutionDesEtapes
         requires StructuresDeDonnees
+      }
+      component BenchmarkMensuel :: "benchmark.yml : benchmark complet chaque mois, résultats proposés dans une pull request validée puis fusionnée"
+          satisfies [REQ-DON-013] {
+        requires StructuresDeDonnees
+      }
+      component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, dépendances Hephaistox à jour vers main, fusion des mises à jour validées (exigences d'auto-build REQ-MNT)" {
       }
     }
 
@@ -422,6 +429,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     connect ProjetHephaistox -> Sortie.SortieDuProcessus over "Appel de fonction" sync
 
     connect Journal.Environnement        -> LectureDeLEnvironnement.Environnement over "Appel de fonction, à la compilation" sync
+    connect LectureDeLEnvironnement.Journalisation -> Journal.Journalisation over "Appel de fonction, à l'exécution" sync :: "REQ-ENV-004 ; le journal lit l'environnement à la compilation, l'environnement journalise à l'exécution : pas de cycle à l'exécution"
     connect Journal.EcritureServeur      -> JournalServeur.EcritureServeur over "Expansion de macro clj" sync
     connect Journal.EcritureNavigateur   -> JournalNavigateur.EcritureNavigateur over "Expansion de macro cljs" sync
     connect JournalServeur.Textes        -> TextesPortables.Textes over "Appel de fonction" sync
@@ -440,6 +448,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     connect ValidationDesCommits.Journalisation -> Journal.Journalisation over "Tests Clojure et ClojureScript" sync
     connect ValidationDesCommits.ExecutionDesEtapes -> Commandes.ExecutionDesEtapes over "Tests Clojure" sync
     connect ValidationDesCommits.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Tests et benchmark court" sync
+    connect BenchmarkMensuel.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Benchmark complet" sync
 
     connect JournalServeur    -> Log4j2.JournalJvm over "tools.logging" sync
     connect JournalNavigateur -> ConsoleJavaScript.ConsoleJs over "Appel JavaScript" sync
