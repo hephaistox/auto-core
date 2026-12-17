@@ -1,5 +1,5 @@
 // auto-core — Exigences système
-// Chaque exigence a son code et un test, ou une vérification décrite dans specs/sysreq-gaps.report.
+// Chaque exigence a son code et un test, ou sa justification dit comment elle est vérifiée (« Vérifiée hors test : … »).
 // auto-core n'a pas de modèle de domaine (.domain) : c'est une bibliothèque technique, sans métier ; les contextes
 // ci-dessous (scoped-to) nomment des familles de fonctions, que specs/auto_core.arch découpe en composants.
 // Le système nommé dans les énoncés est « auto-core » : la bibliothèque clj/cljs/cljc utilisée par les projets
@@ -330,7 +330,9 @@ requirements "Structures de données" scoped-to Donnees {
   REQ-DON-013 "Gain mesuré" : ubiquitous
     source "AC-009-04"
     :: "Le choix d'une structure dédiée doit rester justifié par une mesure reproductible, et protégé d'une régression
-        par un garde-fou en intégration continue"
+        par un garde-fou en intégration continue. Vérifiée hors test : garde-fou en CI (clojure -M:bench check, gain
+        d'au moins x100 à 10^5 clés) et benchmark complet relancé chaque mois par le workflow « Benchmark », qui
+        propose ses résultats dans la docstring"
     "auto-core doit fournir un benchmark qui compare la file de priorité à une liste triée de nouveau à chaque
      opération, et en documenter les résultats dans l'espace de noms de la file ; une version courte, lancée en
      intégration continue, doit échouer si le rapport file/vecteur tombe sous un seuil, et le benchmark complet doit
@@ -709,7 +711,8 @@ requirements "Commandes externes" scoped-to Commandes {
 
   REQ-EXT-011 "Lecture des sorties sans attente active" : ubiquitous
     source "AC-015-01"
-    :: "Ne pas consommer un cœur pendant qu'une commande longue tourne"
+    :: "Ne pas consommer un cœur pendant qu'une commande longue tourne. Vérifiée hors test : relecture du code
+        (l'attente de 10 ms entre deux lectures d'un flux vide est invisible de l'extérieur)"
     "auto-core doit attendre au moins 10 millisecondes avant de relire un flux de commande vide."
     priority could
 }
@@ -824,7 +827,9 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
   REQ-NFR-005 "Copies identiques à auto-build" : ubiquitous
     source "Constraint: Copies identiques à auto-build ; Goal: Copies partagées identiques à auto-build"
     :: "Une correction faite d'un seul côté rouvre l'écart. La file de taille fixe sert aussi aux structures de
-        données portables d'auto-core, d'où sa variante cljs, dont auto-build, outillage babashka, n'a pas besoin"
+        données portables d'auto-core, d'où sa variante cljs, dont auto-build, outillage babashka, n'a pas besoin.
+        Vérifiée hors test : copies comparées à la main avec auto-build à chaque modification d'un espace de noms
+        partagé"
     "auto-core doit garder ses espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd identiques à
      ceux d'auto-build, au préfixe près (auto-core au lieu d'auto-build) et à l'alignement près ; par dérogation, la
      file de taille fixe d'auto-core est en cljc et ne diffère de celle d'auto-build que par sa variante cljs."
@@ -832,7 +837,8 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-006 "Systèmes de type Unix" : ubiquitous
     source "Constraint: Linux et macOS"
-    :: "Les outils système appellent des commandes Unix ; Windows est hors périmètre"
+    :: "Les outils système appellent des commandes Unix ; Windows est hors périmètre. Vérifiée hors test : Linux par
+        la CI (Ubuntu), macOS par le développement quotidien"
     "auto-core doit fonctionner sous Linux et macOS."
     priority must
 
@@ -848,13 +854,15 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-008 "Licence EPL-2.0" : ubiquitous
     source "Constraint: Licence EPL-2.0"
-    :: "Une licence de code, compatible avec les composants d'optimisation en AGPL"
+    :: "Une licence de code, compatible avec les composants d'optimisation en AGPL. Vérifiée hors test : relecture de
+        LICENSE.md"
     "auto-core doit être distribué sous Eclipse Public License 2.0, avec l'option de licence secondaire GPL/AGPL."
     priority must
 
   REQ-NFR-009 "Code sans historique" : ubiquitous
     source "Constraint: Règles du socle applicables à une bibliothèque (REQ-COD-001)"
-    :: "L'historique est dans git ; dans le code, il vieillit et trompe"
+    :: "L'historique est dans git ; dans le code, il vieillit et trompe. Vérifiée hors test : relecture des
+        commentaires"
     "auto-core doit ne contenir aucun commentaire ni aucune documentation de code qui décrive l'historique de ses
      modifications."
     priority should

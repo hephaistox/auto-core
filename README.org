@@ -17,7 +17,7 @@ If every tool, when ordered, or even of its own accord, could do the work that b
 #+END_QUOTE
 
 * Main features
-The reference is the specification in [[file:specs/][specs/]]: the product ([[file:specs/auto_core.prd][auto_core.prd]]), the system requirements ([[file:specs/auto_core.sysreq][auto_core.sysreq]]), the architecture ([[file:specs/auto_core.arch][auto_core.arch]]) and its libraries ([[file:specs/stack-binding.yaml][stack-binding.yaml]]). The gaps between the code and the requirements are listed in [[file:specs/ecarts.md][ecarts.md]], each with its issue.
+The reference is the specification in [[file:specs/][specs/]]: the product ([[file:specs/auto_core.prd][auto_core.prd]]), the system requirements ([[file:specs/auto_core.sysreq][auto_core.sysreq]]), the architecture ([[file:specs/auto_core.arch][auto_core.arch]]) and its libraries ([[file:specs/stack-binding.yaml][stack-binding.yaml]]). The gaps between the code and the requirements are tracked as [[https://github.com/hephaistox/auto-core/issues][issues]].
 
 Portable core (cljc, same API on the JVM, in the browser and on Node.js):
 - *Logs* (=auto-core.log=): six levels, the loggers chosen at compile time by namespace and environment. auto-core's rules are only defaults: a project declares its own with =(auto-core.log/declare-rules! [...])=, and the values of its sensitive keys are masked with =(auto-core.log/declare-sensitive-keys! #{:password})=.
