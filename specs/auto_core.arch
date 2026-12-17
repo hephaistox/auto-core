@@ -71,7 +71,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     }
 
     struct RegleDeJournal :: "Associe un espace de noms et un environnement à une destination, entre deux niveaux"
-        satisfies [REQ-JRN-008] {
+        satisfies [REQ-LOG-008] {
       1: required string expression
       2: optional NomDEnvironnement environnement
       3: optional NiveauDeJournal niveauMinimum
@@ -102,7 +102,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     }
 
     struct Printers :: "Fonctions d'affichage passées à chaque traitement : titres en arbre"
-        satisfies [REQ-AFF-001, REQ-AFF-002, REQ-AFF-003, REQ-AFF-004, REQ-AFF-005] {
+        satisfies [REQ-CON-001, REQ-CON-002, REQ-CON-003, REQ-CON-004, REQ-CON-005] {
       1: required string title
       2: required string titleValid
       3: required string titleError
@@ -148,8 +148,8 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     // Interfaces du noyau portable
     // -------------------------------------------------------------------------
     interface Journalisation :: "Un même appel en clj, cljs et cljc ; destinations choisies à la compilation"
-        satisfies [REQ-JRN-001, REQ-JRN-002, REQ-JRN-003, REQ-JRN-008, REQ-JRN-009, REQ-JRN-010, REQ-JRN-011,
-                   REQ-JRN-012, REQ-JRN-014, REQ-JRN-015, REQ-JRN-016, REQ-JRN-017] {
+        satisfies [REQ-LOG-001, REQ-LOG-002, REQ-LOG-003, REQ-LOG-008, REQ-LOG-009, REQ-LOG-010, REQ-LOG-011,
+                   REQ-LOG-012, REQ-LOG-014, REQ-LOG-015, REQ-LOG-016, REQ-LOG-017] {
       oneway message(1: required NiveauDeJournal niveau, 2: required list<ValeurEdn> message) returns void
       oneway exception(1: required NiveauDeJournal niveau, 2: required ValeurEdn exception, 3: optional list<ValeurEdn> message) returns void
       oneway donnees(1: required NiveauDeJournal niveau, 2: required ValeurEdn donnees, 3: optional list<ValeurEdn> message) returns void
@@ -161,12 +161,12 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     }
 
     interface EcritureServeur :: "Écrit un journal déjà retenu, côté JVM"
-        satisfies [REQ-JRN-004, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+        satisfies [REQ-LOG-004, REQ-LOG-006, REQ-LOG-007, REQ-LOG-013] {
       oneway ecrire(1: required string espaceDeNoms, 2: required NiveauDeJournal niveau, 3: required list<Destination> destinations, 4: required list<ValeurEdn> message) returns void
     }
 
     interface EcritureNavigateur :: "Écrit un journal déjà retenu, côté JavaScript"
-        satisfies [REQ-JRN-005, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+        satisfies [REQ-LOG-005, REQ-LOG-006, REQ-LOG-007, REQ-LOG-013] {
       oneway ecrire(1: required string espaceDeNoms, 2: required NiveauDeJournal niveau, 3: required list<Destination> destinations, 4: required list<ValeurEdn> message) returns void
     }
 
@@ -221,7 +221,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       safe sequenceAnsi(1: required string effet) returns string
     }
 
-    interface CaptureDErreurs satisfies [REQ-ERR-001] {
+    interface CaptureDErreurs satisfies [REQ-EXC-001] {
       safe tryAll(1: required ValeurEdn expression, 2: required ValeurEdn gestionnaire) returns ValeurEdn
         :: "Macro try-all : la valeur de l'expression, ou celle du gestionnaire appelé avec l'erreur"
     }
@@ -254,7 +254,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       safe codeDeSortie(1: required Printers printers, 2: required ResultatDEtapes resultat, 3: required string titre) returns CodeDeSortie
     }
 
-    interface Affichage satisfies [REQ-AFF-001, REQ-AFF-002, REQ-AFF-003, REQ-AFF-004, REQ-AFF-005] {
+    interface Affichage satisfies [REQ-CON-001, REQ-CON-002, REQ-CON-003, REQ-CON-004, REQ-CON-005] {
       safe printers() returns Printers
     }
 
@@ -305,21 +305,21 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
         satisfies [REQ-NFR-001, REQ-NFR-002, REQ-NFR-004] {
 
       component Journal :: "API du journal en cljc, niveaux, règles et choix des destinations à la compilation"
-          satisfies [REQ-JRN-001, REQ-JRN-002, REQ-JRN-003, REQ-JRN-008, REQ-JRN-009, REQ-JRN-010, REQ-JRN-011,
-                     REQ-JRN-012, REQ-JRN-014, REQ-JRN-015, REQ-JRN-016, REQ-JRN-017] {
+          satisfies [REQ-LOG-001, REQ-LOG-002, REQ-LOG-003, REQ-LOG-008, REQ-LOG-009, REQ-LOG-010, REQ-LOG-011,
+                     REQ-LOG-012, REQ-LOG-014, REQ-LOG-015, REQ-LOG-016, REQ-LOG-017] {
         provides Journalisation
         requires Environnement
         requires EcritureServeur
         requires EcritureNavigateur
       }
       component JournalServeur :: "Adaptateur clj : destinations du journal sur la JVM, mise en forme des données"
-          satisfies [REQ-JRN-004, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+          satisfies [REQ-LOG-004, REQ-LOG-006, REQ-LOG-007, REQ-LOG-013] {
         provides EcritureServeur
         requires Textes
         requires JournalJvm
       }
       component JournalNavigateur :: "Adaptateur cljs : destinations du journal dans la console"
-          satisfies [REQ-JRN-005, REQ-JRN-006, REQ-JRN-007, REQ-JRN-013] {
+          satisfies [REQ-LOG-005, REQ-LOG-006, REQ-LOG-007, REQ-LOG-013] {
         provides EcritureNavigateur
         requires Textes
         requires ConsoleJs
@@ -347,7 +347,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
         provides Textes
       }
       component ErreursPortables :: "Attraper toute erreur d'une expression, sans conditionnel de plateforme chez l'appelant"
-          satisfies [REQ-ERR-001] {
+          satisfies [REQ-EXC-001] {
         provides CaptureDErreurs
       }
       component Traducteur :: "Proxy de tempura, langues connues et rapport des traductions manquantes"
@@ -375,7 +375,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
         requires ManipulationDeFichiers
       }
       component Echo :: "Titres en arbre et couleurs"
-          satisfies [REQ-AFF-001, REQ-AFF-002, REQ-AFF-003, REQ-AFF-004, REQ-AFF-005] {
+          satisfies [REQ-CON-001, REQ-CON-002, REQ-CON-003, REQ-CON-004, REQ-CON-005] {
         provides Affichage
         requires Textes
       }
@@ -401,7 +401,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       }
     }
 
-    container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle REQ-CHD-011, REQ-CHD-012) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
+    container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle:REQ-CHD-011, socle:REQ-CHD-012) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
         technology "GitHub Actions, Ubuntu 24.04, Java 21.0.13, Node.js"
         satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
       component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, audit OSV des dépendances, garde-fou du benchmark de la file de priorité, sur chaque push"
@@ -414,7 +414,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
           satisfies [REQ-DON-013] {
         requires StructuresDeDonnees
       }
-      component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, dépendances Hephaistox à jour vers main, fusion des mises à jour validées (exigences d'auto-build REQ-MNT) ; docs.yml, copié de même, publie la documentation et le wiki à chaque tag (REQ-DOC-010 d'auto-build)" {
+      component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, dépendances Hephaistox à jour vers main, fusion des mises à jour validées (exigences d'auto-build:REQ-MNT) ; docs.yml, copié de même, publie la documentation et le wiki à chaque tag (auto-build:REQ-DOC-010)" {
       }
     }
 

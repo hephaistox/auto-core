@@ -608,9 +608,9 @@ product "auto-core" {
   }
 
   constraint "Règles du socle applicables à une bibliothèque" {
-    statement "Le code ne décrit pas l'historique de ses modifications (REQ-COD-001), aucune dépendance ne présente
-               de vulnérabilité publiée critique ou haute (REQ-SEC-014), et la chaîne CI appelle ses outils à une version
-               fixée (REQ-CHD-012) et reprend un téléchargement refusé (REQ-CHD-011). Les autres exigences du socle visent les
+    statement "Le code ne décrit pas l'historique de ses modifications (socle:REQ-COD-001), aucune dépendance ne présente
+               de vulnérabilité publiée critique ou haute (socle:REQ-SEC-014), et la chaîne CI appelle ses outils à une version
+               fixée (socle:REQ-CHD-012) et reprend un téléchargement refusé (socle:REQ-CHD-011). Les autres exigences du socle visent les
                applications : auto-core ne l'adopte pas ; s'il aide les applications à le respecter, ce n'est qu'un effet de bord"
     source organizational
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
@@ -618,29 +618,32 @@ product "auto-core" {
 
   open-question "Règles de journalisation propres aux projets" {
     question "Les règles de journalisation doivent-elles rester dans auto-core, ou chaque application doit-elle déclarer les siennes ?"
-    context "Les règles citent auto-web et monorepo-app, et deux destinations (suivi d'erreurs) sont déclarées sans implémentation. Décision : auto-core ne référence aucun autre projet Automaton — retirer de la liste par défaut les trois règles qui citent auto-web/monorepo-app, et exposer l'injection des règles par projet (l'arité à deux arguments de make-static-ns-level-strategy existe mais n'est pas exposée par auto-core.log). Chaque projet déclare alors les siennes. Les deux destinations de suivi d'erreurs sont retirées."
+    context "Les règles citent auto-web et monorepo-app, et deux destinations (suivi d'erreurs) sont déclarées sans implémentation."
     owner "Anthony Caumond"
     deadline 2027-01-31
     status resolved
     blocks "FEAT-001"
+    resolution "auto-core ne référence aucun autre projet Automaton — retirer de la liste par défaut les trois règles qui citent auto-web/monorepo-app, et exposer l'injection des règles par projet (l'arité à deux arguments de make-static-ns-level-strategy existe mais n'est pas exposée par auto-core.log). Chaque projet déclare alors les siennes. Les deux destinations de suivi d'erreurs sont retirées."
   }
 
   open-question "Ce qu'auto-core offre pour le socle" {
-    question "auto-core doit-il fournir les briques qui aident les applications à respecter le socle : masquage des données sensibles dans les journaux (REQ-JRN-004), conversion sans perte (REQ-SEC-004), horloge réglable (REQ-TST-005) ?"
-    context "Le socle impose ces règles aux applications ; sans brique commune, chaque application les réécrit. Décision : aider le socle n'est pas l'objectif d'auto-core — son objectif est d'être le point commun, indépendant de la techno, à toutes les applications. Ces briques (masquage, conversion sans perte, horloge) n'entrent dans auto-core que si elles sont communes et indépendantes de la techno ; aider le socle n'en est qu'un effet de bord."
+    question "auto-core doit-il fournir les briques qui aident les applications à respecter le socle : masquage des données sensibles dans les journaux (socle:REQ-JRN-004), conversion sans perte (socle:REQ-SEC-004), horloge réglable (socle:REQ-TST-005) ?"
+    context "Le socle impose ces règles aux applications ; sans brique commune, chaque application les réécrit."
     owner "Anthony Caumond"
     deadline 2027-01-31
     status resolved
     blocks "FEAT-001", "FEAT-002"
+    resolution "Aider le socle n'est pas l'objectif d'auto-core — son objectif est d'être le point commun, indépendant de la techno, à toutes les applications. Ces briques (masquage, conversion sans perte, horloge) n'entrent dans auto-core que si elles sont communes et indépendantes de la techno ; aider le socle n'en est qu'un effet de bord."
   }
 
   open-question "Fonctions que personne n'utilise" {
     question "Faut-il garder les fonctions qu'aucun projet n'utilise ?"
-    context "Aucun projet ne les appelle au 2026-12-08 ; os et echo sont gardés pour les traitements par lots. Résolu : traduction gardée (utile aux futures applis React, type Agora) ; nombres, requête HTTP, configuration (run_config) et mots-clés retirés."
+    context "Aucun projet ne les appelle au 2026-12-08 ; os et echo sont gardés pour les traitements par lots."
     owner "Anthony Caumond"
     deadline 2027-01-31
     status resolved
     blocks "FEAT-006", "FEAT-007"
+    resolution "Traduction gardée (utile aux futures applis React, type Agora) ; nombres, requête HTTP, configuration (run_config) et mots-clés retirés."
   }
 
   // ---------------------------------------------------------------------------
@@ -649,7 +652,7 @@ product "auto-core" {
 
   release "R0 — Existant" {
     target-date "2026-12-08"
-    theme "Ce que fait le code de main au commit 10baeff, sans le code mort retiré depuis (nombres, HTTP, configuration, mots-clés)"
+    theme "Ce que fait le code de main au 2026-12-08, sans le code mort retiré depuis (nombres, HTTP, configuration, mots-clés)"
     status shipped
     includes {
       "FEAT-001"

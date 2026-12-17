@@ -10,7 +10,7 @@
    [clojure.test            :refer [deftest is testing]]))
 
 (deftest kill-test
-  (testing "REQ-CMD-009 A running process is killed with its whole tree"
+  (testing "auto-build:REQ-CMD-009 A running process is killed with its whole tree"
     (let [process (sut/muted-non-blocking ["sleep" "30"] ".")
           out (atom [])
           killed (sut/kill process #(swap! out conj %))]
@@ -66,20 +66,21 @@
                                             "Way back"
                                             "Back error"
                                             :back))]
-    (testing "REQ-CMD-001 After a failing step, each next step is skipped"
+    (testing "auto-build:REQ-CMD-001 After a failing step, each next step is skipped"
       (is (= :skipped (:next res)))
       (is (= :skipped (:analysis res)))
       (is (th/printed? printed :subtitle "Skip: Next step"))
       (is (th/printed? printed :subtitle "Skip: Analysis")))
-    (testing "REQ-CMD-002 An unconditional step is run even after a failure"
+    (testing "auto-build:REQ-CMD-002 An unconditional step is run even after a failure"
       (is (= :success (get-in res [:back :status])))
       (is (= :cmd-failed (:status res)) "The previous failure is kept"))
-    (testing "REQ-CMD-003 A failing command prints the step error and the command"
+    (testing "auto-build:REQ-CMD-003 A failing command prints the step error and the command"
       (is (th/printed? printed :errorln "The step has failed"))
       (is (th/printed? printed :errorln "Error during execution of `false`")))))
 
 (deftest output-test
-  (testing "REQ-CMD-004 Not verbose, the output is printed only on failure, its last 100 lines"
+  (testing
+    "auto-build:REQ-CMD-004 Not verbose, the output is printed only on failure, its last 100 lines"
     (let [printed (atom [])
           printers (th/recording-printers printed)]
       (sut/execute-whateverstatus {} printers "." nil ["echo" "hidden"] "Ok" "Error" :ok)
@@ -96,7 +97,7 @@
         (testing "REQ-NFR-004 At most 100 lines of each stream of a step are kept"
           (is (= 100 (count (get-in res [:failing :out-stream]))))))))
   (testing
-    "REQ-CMD-005 Verbose, the command is printed before it runs, then each line of its output"
+    "auto-build:REQ-CMD-005 Verbose, the command is printed before it runs, then each line of its output"
     (let [printed (atom [])
           printers (th/recording-printers printed)]
       (sut/execute-whateverstatus {} printers "." 1 ["seq" "1" "2"] "Verbose" "Error" :verbose)
@@ -110,7 +111,7 @@
 
 (deftest process-test
   (testing
-    "REQ-CMD-006 A command that can't start prints the command and its directory, the step fails"
+    "auto-build:REQ-CMD-006 A command that can't start prints the command and its directory, the step fails"
     (let [printed (atom [])
           printers (th/recording-printers printed)
           res (sut/execute-whateverstatus {}
@@ -124,11 +125,11 @@
       (is (= :cmd-failed (:status res)))
       (is (th/printed? printed :errorln "/non-existing-dir"))
       (is (th/printed? printed :errorln "ls"))))
-  (testing "REQ-CMD-007 An empty command starts no process and is not successful"
+  (testing "auto-build:REQ-CMD-007 An empty command starts no process and is not successful"
     (let [process (sut/muted [] ".")]
       (is (nil? (:bb-proc process)))
       (is (not= :success (:status process)))))
-  (testing "REQ-CMD-008 A command without directory is run in the current directory"
+  (testing "auto-build:REQ-CMD-008 A command without directory is run in the current directory"
     (is (= [(str (fs/canonicalize "."))]
            (map #(str (fs/canonicalize %)) (:out-stream (sut/as-string ["pwd"] "")))))))
 
@@ -152,15 +153,15 @@
   (let [printed (atom [])
         printers (th/recording-printers printed)]
     (testing
-      "REQ-CLI-010 A task with all its steps successful ends with 0 and `<task> is successful`"
+      "auto-build:REQ-CLI-010 A task with all its steps successful ends with 0 and `<task> is successful`"
       (is (= 0 (sut/status-to-exit-code {:status :success} printers "lint")))
       (is (th/printed? printed :title-valid "lint is successful")))
-    (testing "REQ-CLI-010 A task with a failing step ends with 1 and `<task> has failed`"
+    (testing "auto-build:REQ-CLI-010 A task with a failing step ends with 1 and `<task> has failed`"
       (is (= 1 (sut/status-to-exit-code {:status :cmd-failed} printers "lint")))
       (is (th/printed? printed :title-error "lint has failed")))))
 
 (deftest exit-codes-test
-  (testing "REQ-CLI-011 The exit codes table"
+  (testing "auto-build:REQ-CLI-011 The exit codes table"
     (is (= [0 1 2 3 126 127 128 129 130 131 132 255]
            [exit-codes/ok
             exit-codes/general-errors
@@ -177,7 +178,7 @@
 
 (deftest exiting-test
   (testing
-    "REQ-CLI-013 A project replaces the process exit, to chain tasks until the first non zero code"
+    "auto-build:REQ-CLI-013 A project replaces the process exit, to chain tasks until the first non zero code"
     (let [codes (atom [])]
       (binding [exiting/exit (fn [code & _] (swap! codes conj code) (when-not (zero? code) code))]
         (is (= 2 (or (exiting/exit 0) (exiting/exit 2) (exiting/exit 1)))))

@@ -27,7 +27,7 @@ conventions:
     Formateur: auto-core.code.formatter
     Sortie: auto-core.os.exit-codes, auto-core.os.exiting
   distribution:
-    consommation: "git :git/sha dans le deps.edn de chaque projet (com.github.hephaistox/auto-core)"
+    consommation: "git :git/sha dans le deps.edn de chaque projet (com.github.hephaistox/auto-core), épinglé sur main"
     licence: "EPL-2.0 (LICENSE.md, package.json)"
 
 types:
@@ -71,11 +71,11 @@ outillage:
   clojurescript:    { lib: thheller/shadow-cljs, version: "3.6.0", portee: "alias :cljs-deps ; npm shadow-cljs ^3.6.0" }
   sourceMaps:       { lib: source-map-support, version: "^0.5.21", portee: "npm, tests sous Node.js" }
   testsGeneratifs:  { lib: org.clojure/test.check, version: "1.1.3", portee: "alias :test-clj, :cljs-deps" }
-  lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git 3f288f1f16d167723ad87cc35b1dfee3c1681e10", portee: "alias :clj-test-runner" }
+  lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git, commit fixé dans deps.edn", portee: "alias :clj-test-runner" }
   benchmark:        { lib: criterium/criterium, version: "0.4.6", portee: "alias :bench" }
   documentation:    { lib: codox/codox, version: "0.10.8", portee: "alias :codox" }
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
-  outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé dans bb.edn sur son dernier commit" }
+  outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
 
 # Outils (versions fixées en CI dans les workflows, tenues à jour par bb deps)
 outils:
@@ -102,18 +102,18 @@ chaineCI:
 
 # Dépendances à jour pour main (« Dependencies up to date », sur les pull requests vers main et sur main)
 chaineMain:
-  - { etape: dependances,    outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs)", bloque: "vers main seulement", exigences: "REQ-MNT-001, REQ-MNT-011 d'auto-build" }
+  - { etape: dependances,    outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs)", bloque: "vers main seulement", exigences: "auto-build:REQ-MNT-001, auto-build:REQ-MNT-011" }
 
 # Workflows périodiques
 periodiques:
   dependances: { workflow: dependencies.yml, cadence: "hebdomadaire", outil: "bb deps (auto-build, antq)", fusion: "automatique si la validation réussit" }
-  documentation: { workflow: docs.yml, cadence: "à chaque tag poussé", outil: "bb docs (codox, specy) : gh-pages et wiki", exigences: "REQ-DOC-010 d'auto-build" }
+  documentation: { workflow: docs.yml, cadence: "à chaque tag poussé", outil: "bb docs (codox, specy) : gh-pages et wiki", exigences: "auto-build:REQ-DOC-010" }
   benchmark:   { workflow: benchmark.yml, cadence: "mensuelle", outil: "clojure -M:bench update", fusion: "automatique si la validation réussit", exigences: "REQ-DON-013" }
 
-actionsGitHub:                  # chacune appelée à un commit donné (socle REQ-CHD-012)
-  checkout:   { action: actions/checkout, version: "v7.0.1 (3d3c42e5aac5ba805825da76410c181273ba90b1)" }
-  java:       { action: actions/setup-java, version: "v6.3.0 (d1374f8ac74474200d16ef8ecee22c7ae7a51880)", java: "21.0.13" }
-  clojure:    { action: DeLaGuardo/setup-clojure, version: "v13.7.0 (6d46099eae24853c33c0482f2bb54edf4f1a4c74)" }
-  cache:      { action: actions/cache, version: "v6.1.0 (55cc8345863c7cc4c66a329aec7e433d2d1c52a9)" }
-  statutGit:  { action: CatChen/check-git-status-action, version: "v1.4.4 (145c6862ec36429d009388546d022b5ae4d0ebae)" }
-  pullRequest: { action: peter-evans/create-pull-request, version: "v8.1.4 (197560e40247a4a511e4a792e6dbcfbcabd37b03)" }
+actionsGitHub:                  # chacune appelée à un commit donné (socle:REQ-CHD-012)
+  checkout:   { action: actions/checkout, version: "v7.0.1" }
+  java:       { action: actions/setup-java, version: "v6.3.0", java: "21.0.13" }
+  clojure:    { action: DeLaGuardo/setup-clojure, version: "v13.7.0" }
+  cache:      { action: actions/cache, version: "v6.1.0" }
+  statutGit:  { action: CatChen/check-git-status-action, version: "v1.4.4" }
+  pullRequest: { action: peter-evans/create-pull-request, version: "v8.1.4" }

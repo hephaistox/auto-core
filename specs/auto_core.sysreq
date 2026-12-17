@@ -5,9 +5,14 @@
 // Le système nommé dans les énoncés est « auto-core » : la bibliothèque clj/cljs/cljc utilisée par les projets
 // Hephaistox. Les traitements, commandes, affichage et fichiers reprennent les énoncés d'auto-build, avec
 // « traitement » pour « tâche ».
-// Contextes : Journal (JRN), Validation (SCH), Identifiants (IDT), Structures de données (DON), Textes (TXT),
-// Traduction (TRD), Environnement (ENV), Traitements en ligne de commande (TRT, AFF), Commandes externes (EXT),
+// Contextes : Journal (LOG), Validation (SCH), Identifiants (IDT), Structures de données (DON), Textes (TXT),
+// Traduction (TRD), Environnement (ENV), Erreurs (EXC), Traitements en ligne de commande (TRT, CON), Commandes externes (EXT),
 // Fichiers (FIC), exigences non fonctionnelles (NFR).
+// Identifiants RETIRÉS, à ne pas réutiliser, car leur préfixe est celui d'un autre projet : REQ-JRN-001 à 017, devenues
+// REQ-LOG-001 à 017, et REQ-AFF-001 à 005, devenues REQ-CON-001 à 005 (préfixes du socle) ; REQ-ERR-001, devenue
+// REQ-EXC-001 (préfixe d'auto-web).
+// Une exigence d'un autre projet est citée avec son nom : socle:REQ-CHD-012 (dépôt hephaistox/socle),
+// auto-build:REQ-MNT-001.
 
 // -----------------------------------------------------------------------------
 // Journal
@@ -16,22 +21,22 @@
 requirements "Journal" scoped-to Journal {
   prd-source "auto_core.prd"
 
-  REQ-JRN-001 "Six niveaux" : ubiquitous
+  REQ-LOG-001 "Six niveaux" : ubiquitous
     source "AC-001-01"
     :: "Un vocabulaire de gravité commun à tous les projets, ordonné pour filtrer par seuil"
     "auto-core doit offrir six niveaux de journal, ordonnés du plus détaillé au plus grave : trace, debug, info,
      warn, error, fatal."
     priority must
 
-  REQ-JRN-002 "Quatre formes par niveau" : ubiquitous
-    depends-on REQ-JRN-001
+  REQ-LOG-002 "Quatre formes par niveau" : ubiquitous
+    depends-on REQ-LOG-001
     source "AC-001-02"
     :: "Journaliser un message, une exception ou des données sans les convertir à la main"
     "auto-core doit offrir, pour chaque niveau, un journal de message, un journal d'exception, un journal de données
      et un journal de texte à formater."
     priority must
 
-  REQ-JRN-003 "Un seul point d'entrée en cljc" : ubiquitous
+  REQ-LOG-003 "Un seul point d'entrée en cljc" : ubiquitous
     source "Constraint: Journal en cljc ; AC-001-03"
     :: "Mettre un code en cljc ne doit pas empêcher de journaliser, et le choix serveur ou navigateur doit pouvoir
         être repoussé"
@@ -39,14 +44,14 @@ requirements "Journal" scoped-to Journal {
      ou cljc."
     priority must
 
-  REQ-JRN-004 "Destination texte côté serveur" : event-driven
+  REQ-LOG-004 "Destination texte côté serveur" : event-driven
     source "AC-001-03"
     :: "log4j2 stocke et transporte les journaux du serveur : auto-core ne fait que lui confier les messages"
     "Quand un code Clojure journalise vers la destination texte, auto-core doit transmettre le message à log4j2, par
      tools.logging, au niveau du journal et sous le nom de l'espace de noms appelant."
     priority must
 
-  REQ-JRN-005 "Destination texte côté navigateur" : event-driven
+  REQ-LOG-005 "Destination texte côté navigateur" : event-driven
     source "AC-001-03"
     :: "La console du navigateur filtre par niveau : chaque niveau doit arriver dans la méthode correspondante"
     "Quand un code ClojureScript journalise vers la destination texte, auto-core doit écrire le message dans la
@@ -54,22 +59,22 @@ requirements "Journal" scoped-to Journal {
      console.error pour error et fatal."
     priority must
 
-  REQ-JRN-006 "Données mises en forme" : event-driven
+  REQ-LOG-006 "Données mises en forme" : event-driven
     source "AC-001-04"
     :: "Une map écrite sur une seule ligne est illisible dès qu'elle grossit"
     "Quand un journal contient une map, un ensemble ou un vecteur, auto-core doit l'écrire mis en forme sur plusieurs
      lignes, en Clojure comme en ClojureScript."
     priority should
 
-  REQ-JRN-007 "Message joint à une exception ou à des données" : event-driven
-    depends-on REQ-JRN-002
+  REQ-LOG-007 "Message joint à une exception ou à des données" : event-driven
+    depends-on REQ-LOG-002
     source "AC-001-02"
     :: "Le message dit pourquoi l'exception ou les données sont journalisées"
     "Quand un journal d'exception ou de données reçoit un message en plus, auto-core doit écrire ce message avec
      l'exception ou les données."
     priority must
 
-  REQ-JRN-008 "Règles de journal" : ubiquitous
+  REQ-LOG-008 "Règles de journal" : ubiquitous
     source "AC-002-01"
     :: "Régler le détail par endroit du code et par environnement, sans toucher aux appels"
     "auto-core doit choisir les destinations d'un journal d'après des règles qui associent chacune une expression
@@ -77,24 +82,24 @@ requirements "Journal" scoped-to Journal {
      facultatifs, et une destination."
     priority must
 
-  REQ-JRN-009 "Première règle qui correspond" : event-driven
-    depends-on REQ-JRN-008
+  REQ-LOG-009 "Première règle qui correspond" : event-driven
+    depends-on REQ-LOG-008
     source "AC-002-02"
     :: "L'ordre des règles suffit à exprimer les exceptions, sans calcul de priorité"
     "Quand plusieurs règles dont l'expression correspond à l'espace de noms visent une même destination, auto-core
      doit appliquer à cette destination la première d'entre elles."
     priority must
 
-  REQ-JRN-010 "Règles par défaut de l'environnement" : event-driven
-    depends-on REQ-JRN-008, REQ-ENV-001
+  REQ-LOG-010 "Règles par défaut de l'environnement" : event-driven
+    depends-on REQ-LOG-008, REQ-ENV-001
     source "AC-002-02"
     :: "Tout espace de noms est journalisé sans règle propre"
     "Quand aucune règle propre à l'espace de noms ne vise une destination, auto-core doit appliquer à cette
      destination les règles par défaut sans environnement ou de l'environnement courant."
     priority must
 
-  REQ-JRN-011 "Journal écarté" : unwanted
-    depends-on REQ-JRN-008
+  REQ-LOG-011 "Journal écarté" : unwanted
+    depends-on REQ-LOG-008
     source "AC-002-02"
     :: "Le filtrage par règles n'a de valeur que si « non retenu » veut dire silence complet : un journal écarté qui
         s'écrit quand même ramène le bruit et les coûts que les règles sont censées supprimer"
@@ -102,8 +107,8 @@ requirements "Journal" scoped-to Journal {
      doit ne l'écrire nulle part."
     priority must
 
-  REQ-JRN-012 "Choix fait à la compilation" : ubiquitous
-    depends-on REQ-JRN-008
+  REQ-LOG-012 "Choix fait à la compilation" : ubiquitous
+    depends-on REQ-LOG-008
     source "AC-002-03"
     :: "Un journal écarté n'émet aucun code : ni appel ni évaluation de ses arguments, coût nul à l'exécution. Pour un
         journal retenu, seuls les arguments que l'appelant calcule lui-même sont évalués, à sa charge. Changer une
@@ -112,14 +117,14 @@ requirements "Journal" scoped-to Journal {
      l'exécution."
     priority must
 
-  REQ-JRN-013 "Destination inconnue" : unwanted
+  REQ-LOG-013 "Destination inconnue" : unwanted
     source "AC-002-05"
     :: "Une destination déclarée mais pas encore construite ne doit pas faire taire les autres"
     "Si une règle retenue nomme une destination sans implémentation sur la plateforme, alors auto-core doit le
      signaler et écrire le journal dans les autres destinations retenues."
     priority must
 
-  REQ-JRN-014 "Règles déclarées par chaque projet" : ubiquitous
+  REQ-LOG-014 "Règles déclarées par chaque projet" : ubiquitous
     source "AC-002-06 ; question « Règles de journalisation propres aux projets »"
     :: "Chaque application règle ses journaux sans modifier auto-core"
     "auto-core doit permettre à chaque projet de déclarer ses propres règles de journal, appliquées avant les règles
@@ -127,21 +132,21 @@ requirements "Journal" scoped-to Journal {
      règle du projet ne couvre."
     priority must
 
-  REQ-JRN-015 "Règles par défaut indépendantes des autres projets" : ubiquitous
+  REQ-LOG-015 "Règles par défaut indépendantes des autres projets" : ubiquitous
     source "AC-002-06"
     :: "auto-core ne connaît aucun projet qui l'utilise"
     "auto-core doit ne citer, dans ses règles de journal par défaut, aucun espace de noms qui n'est pas le sien."
     priority must
 
-  REQ-JRN-016 "Niveau par défaut" : state-driven
-    depends-on REQ-JRN-010
+  REQ-LOG-016 "Niveau par défaut" : state-driven
+    depends-on REQ-LOG-010
     source "AC-002-02"
     :: "info et plus suffisent à suivre une application sans la noyer sous le détail"
     "Tant qu'aucune règle propre ne s'applique à un espace de noms, auto-core doit écrire vers la destination texte
      les journaux de niveau info et plus graves, et écarter trace et debug."
     priority should
 
-  REQ-JRN-017 "Données sensibles masquées" : event-driven
+  REQ-LOG-017 "Données sensibles masquées" : event-driven
     source "AC-003-01"
     :: "Un journal qui fuit ne doit révéler ni secret ni donnée personnelle"
     "Quand un journal contient des données dont une clé est déclarée sensible, auto-core doit en écrire la valeur
@@ -392,7 +397,7 @@ requirements "Textes portables" scoped-to Textes {
 requirements "Erreurs portables" scoped-to ErreursPortables {
   prd-source "auto_core.prd"
 
-  REQ-ERR-001 "Toute erreur attrapée" : event-driven
+  REQ-EXC-001 "Toute erreur attrapée" : event-driven
     source "AC-017-01, AC-017-02 ; error.cljc:try-all ; test: error_test.cljc:try-all-test"
     :: "Aucun conditionnel de plateforme dans le code qui attrape une erreur"
     "Quand une expression évaluée par auto-core lève une erreur, quelle que soit la plateforme, auto-core doit la
@@ -599,33 +604,33 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
 requirements "Affichage d'un traitement" scoped-to Traitements {
   prd-source "auto_core.prd"
 
-  REQ-AFF-001 "Titres de niveau 1 et 2" : ubiquitous
+  REQ-CON-001 "Titres de niveau 1 et 2" : ubiquitous
     source "AC-014-01"
     :: "Présenter un traitement comme un arbre : le traitement, puis ses étapes"
     "auto-core doit afficher le titre d'un traitement au niveau 1 et chacune de ses étapes au niveau 2, chaque niveau
      étant décalé d'un espace vers la droite et préfixé par « * »."
     priority must
 
-  REQ-AFF-002 "Issue d'un traitement mise en évidence" : ubiquitous
+  REQ-CON-002 "Issue d'un traitement mise en évidence" : ubiquitous
     source "AC-014-02"
     :: "Lire d'un coup d'œil si le traitement a réussi"
     "auto-core doit afficher le titre de fin d'un traitement réussi en vert préfixé par « > », et celui d'un
      traitement échoué en rouge préfixé par « ! »."
     priority must
 
-  REQ-AFF-003 "Texte indenté sous son titre" : ubiquitous
+  REQ-CON-003 "Texte indenté sous son titre" : ubiquitous
     source "AC-014-01"
     :: "Rattacher visuellement les messages à l'étape en cours"
     "auto-core doit indenter chaque message de deux espaces de plus que le dernier titre affiché."
     priority should
 
-  REQ-AFF-004 "Erreurs en rouge" : ubiquitous
+  REQ-CON-004 "Erreurs en rouge" : ubiquitous
     source "AC-014-02"
     :: "Une erreur doit ressortir et rester rare (une ligne par erreur, pas son détail)"
     "auto-core doit afficher les messages d'erreur en rouge."
     priority must
 
-  REQ-AFF-005 "Noms et chemins délimités" : ubiquitous
+  REQ-CON-005 "Noms et chemins délimités" : ubiquitous
     source "AC-014-01"
     :: "Distinguer dans un message ce qui est un nom de fichier, d'alias ou de commande"
     "auto-core doit afficher les chemins, alias, branches, tags et commandes cités dans un message entre accents
@@ -844,8 +849,8 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-007 "Validation de chaque push" : event-driven
     source "Release R1 ; Constraint: Règles du socle applicables à une bibliothèque ; code : .github/workflows/commit_validation.yml"
-    :: "Toute branche poussée est vérifiée avec des versions d'outils fixées (socle REQ-CHD-012) ; un refus passager
-        de Maven Central ou de GitHub ne fait pas échouer la validation (socle REQ-CHD-011), un test qui échoue n'est
+    :: "Toute branche poussée est vérifiée avec des versions d'outils fixées (socle:REQ-CHD-012) ; un refus passager
+        de Maven Central ou de GitHub ne fait pas échouer la validation (socle:REQ-CHD-011), un test qui échoue n'est
         pas repris"
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit lancer le lint, vérifier le format
      et lancer les tests Clojure et ClojureScript sous Node.js, sur Ubuntu 24.04 avec Java 21.0.13, chaque action
@@ -854,13 +859,13 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-008 "Licence EPL-2.0" : ubiquitous
     source "Constraint: Licence EPL-2.0"
-    :: "Une licence de code, compatible avec les composants d'optimisation en AGPL. Vérifiée hors test : relecture de
-        LICENSE.md"
+    :: "Une licence de code, compatible avec les composants d'optimisation en AGPL. Le dépôt ne porte pas encore la
+        notice de licence secondaire (#70). Vérifiée hors test : relecture de LICENSE.md"
     "auto-core doit être distribué sous Eclipse Public License 2.0, avec l'option de licence secondaire GPL/AGPL."
     priority must
 
   REQ-NFR-009 "Code sans historique" : ubiquitous
-    source "Constraint: Règles du socle applicables à une bibliothèque (REQ-COD-001)"
+    source "Constraint: Règles du socle applicables à une bibliothèque (socle:REQ-COD-001)"
     :: "L'historique est dans git ; dans le code, il vieillit et trompe. Vérifiée hors test : relecture des
         commentaires"
     "auto-core doit ne contenir aucun commentaire ni aucune documentation de code qui décrive l'historique de ses
@@ -868,7 +873,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority should
 
   REQ-NFR-010 "Dépendances sans vulnérabilité grave" : ubiquitous
-    source "Constraint: Règles du socle applicables à une bibliothèque (REQ-SEC-014)"
+    source "Constraint: Règles du socle applicables à une bibliothèque (socle:REQ-SEC-014)"
     :: "Une bibliothèque commune propage ses vulnérabilités à tous les projets ; l'audit (OSV) relève du socle"
     "auto-core doit ne dépendre d'aucune bibliothèque qui présente une vulnérabilité publiée de gravité critique ou
      haute."

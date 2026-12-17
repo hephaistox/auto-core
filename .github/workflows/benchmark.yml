@@ -20,7 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Cache clojure dependencies
-        # Restored before the first clojure call (socle REQ-CHD-011)
+        # Restored before the first clojure call (socle:REQ-CHD-011)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -33,7 +33,7 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
-          # A fixed version, as every tool of the chain (socle REQ-CHD-012)
+          # A fixed version, as every tool of the chain (socle:REQ-CHD-012)
           java-version: '21.0.13'
       - name: Install clojure tools
         # Same pin as « Commit validation »
@@ -41,7 +41,7 @@ jobs:
         with:
           cli: 1.12.8.1686
       - name: Run the whole benchmark and document its results
-        # A dependency source that refuses a download is tried again 30 then 60 s later (socle REQ-CHD-011)
+        # A dependency source that refuses a download is tried again 30 then 60 s later (socle:REQ-CHD-011)
         run: |
           set -o pipefail
           for attempt in 1 2 3; do
