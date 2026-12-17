@@ -24,6 +24,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     consumes GenerationDIdentifiants
     consumes StructuresDeDonnees
     consumes Textes
+    consumes CaptureDErreurs
     consumes Traduction
     consumes Environnement
     consumes AnalyseDeLaLigneDeCommande
@@ -220,6 +221,11 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       safe sequenceAnsi(1: required string effet) returns string
     }
 
+    interface CaptureDErreurs satisfies [REQ-ERR-001] {
+      safe tryAll(1: required ValeurEdn expression, 2: required ValeurEdn gestionnaire) returns ValeurEdn
+        :: "Macro try-all : la valeur de l'expression, ou celle du gestionnaire appelé avec l'erreur"
+    }
+
     interface Traduction satisfies [REQ-TRD-001, REQ-TRD-002, REQ-TRD-003, REQ-TRD-004, REQ-TRD-005, REQ-TRD-006, REQ-TRD-007] {
       safe traduire(1: required list<string> langues, 2: required string cle, 3: optional list<ValeurEdn> parametres) returns string
       safe languesConnues() returns ValeurEdn
@@ -340,6 +346,10 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
           satisfies [REQ-TXT-001, REQ-TXT-002, REQ-TXT-003, REQ-TXT-004, REQ-TXT-005] {
         provides Textes
       }
+      component ErreursPortables :: "Attraper toute erreur d'une expression, sans conditionnel de plateforme chez l'appelant"
+          satisfies [REQ-ERR-001] {
+        provides CaptureDErreurs
+      }
       component Traducteur :: "Proxy de tempura, langues connues et rapport des traductions manquantes"
           satisfies [REQ-TRD-001, REQ-TRD-002, REQ-TRD-003, REQ-TRD-004, REQ-TRD-005, REQ-TRD-006, REQ-TRD-007] {
         provides Traduction
@@ -418,6 +428,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     connect ProjetHephaistox -> Identifiants.GenerationDIdentifiants over "Appel de fonction" sync
     connect ProjetHephaistox -> Donnees.StructuresDeDonnees over "Appel de fonction" sync
     connect ProjetHephaistox -> TextesPortables.Textes over "Appel de fonction" sync
+    connect ProjetHephaistox -> ErreursPortables.CaptureDErreurs over "Macro" sync
     connect ProjetHephaistox -> Traducteur.Traduction over "Appel de fonction" sync
     connect ProjetHephaistox -> LectureDeLEnvironnement.Environnement over "Appel de fonction" sync
     connect ProjetHephaistox -> LigneDeCommande.AnalyseDeLaLigneDeCommande over "Appel de fonction" sync

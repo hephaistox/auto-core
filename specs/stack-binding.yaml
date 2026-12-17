@@ -17,6 +17,7 @@ conventions:
     Identifiants: auto-core.uuid
     Donnees: auto-core.data.map, auto-core.data.sequence, auto-core.data.priority-map, auto-core.data.fixed-size-queue
     TextesPortables: auto-core.string, auto-core.string.format, auto-core.string.regexp
+    ErreursPortables: auto-core.error
     Traducteur: auto-core.i18n.language, auto-core.i18n.translator, auto-core.i18n.translator.tempura, auto-core.i18n.missing-translation-report
     LigneDeCommande: auto-core.os.cli-opts
     Commandes: auto-core.os.cmd
