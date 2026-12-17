@@ -514,8 +514,9 @@ requirements "Lancement d'un traitement" scoped-to Traitements {
     source "AC-013-01"
     :: "Chaque traitement documente lui-même ses options, sans documentation séparée"
     "Quand un développeur lance un traitement avec l'option -h ou --help, auto-core doit afficher l'usage
-     « Usage: bb <traitement> [options] » suivi de la liste des options, ne pas exécuter le traitement et terminer
-     avec le code 0."
+     « Usage: <lanceur> <traitement> [options] » suivi de la liste des options, ne pas exécuter le traitement et
+     terminer avec le code 0 ; le lanceur est celui que le traitement déclare, bb s'il n'en déclare aucun, et il
+     est omis hors de bb."
     priority must
 
   REQ-TRT-002 "Option inconnue" : unwanted
