@@ -53,6 +53,10 @@ com.github.hephaistox/auto-core {:git/sha "..."}
 The CI (« Commit validation ») runs, on each push: the auto-build pin check, lint, format, the Clojure and ClojureScript tests, the vulnerability audit and the benchmark guard. Every week, « Dependencies » upgrades auto-build and the Clojure dependencies; every month, « Benchmark » updates the documented results of the priority map.
 
 * LICENCE
-See the license in [[LICENSE.md]].
+Eclipse Public License 2.0, see [[LICENSE.md]].
+
+This Source Code may also be made available under the following Secondary Licenses when the conditions for such
+availability set forth in the Eclipse Public License, v. 2.0 are satisfied: GNU General Public License, version 2.0
+or any later version.
 
 Copyright © 2020-2026 Hephaistox

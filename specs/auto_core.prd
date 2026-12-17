@@ -602,7 +602,8 @@ product "auto-core" {
   }
 
   constraint "Licence EPL-2.0" {
-    statement "auto-core est distribué sous licence Eclipse Public License 2.0, avec l'option de licence secondaire GPL/AGPL activée pour rester compatible avec les composants d'optimisation en AGPL ; elle remplace la CC BY-NC 4.0, qui ne convient pas à du code"
+    statement "auto-core est distribué sous licence Eclipse Public License 2.0, avec la licence secondaire GPL 2.0 ou ultérieure (notice du
+               README), qui permet de le combiner aux composants d'optimisation en AGPL-3.0 ; elle remplace la CC BY-NC 4.0, qui ne convient pas à du code"
     source contractual
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
   }

@@ -859,9 +859,10 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 
   REQ-NFR-008 "Licence EPL-2.0" : ubiquitous
     source "Constraint: Licence EPL-2.0"
-    :: "Une licence de code, compatible avec les composants d'optimisation en AGPL. Le dépôt ne porte pas encore la
-        notice de licence secondaire (#70). Vérifiée hors test : relecture de LICENSE.md"
-    "auto-core doit être distribué sous Eclipse Public License 2.0, avec l'option de licence secondaire GPL/AGPL."
+    :: "Une licence de code, compatible avec les composants d'optimisation en AGPL. La GPL 3.0 (article 13)
+        permet cette combinaison (#70). Vérifiée hors test : relecture de LICENSE.md et du README"
+    "auto-core doit être distribué sous Eclipse Public License 2.0, avec la GPL 2.0 ou
+     ultérieure pour licence secondaire."
     priority must
 
   REQ-NFR-009 "Code sans historique" : ubiquitous
