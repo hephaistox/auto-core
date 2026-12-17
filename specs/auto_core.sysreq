@@ -384,6 +384,21 @@ requirements "Textes portables" scoped-to Textes {
 }
 
 // -----------------------------------------------------------------------------
+// Erreurs portables
+// -----------------------------------------------------------------------------
+
+requirements "Erreurs portables" scoped-to ErreursPortables {
+  prd-source "auto_core.prd"
+
+  REQ-ERR-001 "Toute erreur attrapée" : event-driven
+    source "AC-017-01, AC-017-02 ; error.cljc:try-all ; test: error_test.cljc:try-all-test"
+    :: "Aucun conditionnel de plateforme dans le code qui attrape une erreur"
+    "Quand une expression évaluée par auto-core lève une erreur, quelle que soit la plateforme, auto-core doit la
+     confier au gestionnaire fourni et rendre sa valeur ; sans erreur, auto-core doit rendre la valeur de l'expression."
+    priority should
+}
+
+// -----------------------------------------------------------------------------
 // Traduction
 // -----------------------------------------------------------------------------
 

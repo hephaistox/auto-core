@@ -385,6 +385,25 @@ product "auto-core" {
     }
   }
 
+  feature FEAT-010 "Erreurs portables" {
+    summary "Attraper toute erreur d'une expression par le même appel sur toutes les plateformes"
+    persona "Développeur d'une bibliothèque Automaton"
+    value-proposition "Un code métier sans conditionnel de plateforme pour attraper une erreur ; le porter sur une autre plateforme ne le change pas"
+    priority should
+    status delivered
+    addresses "Écrire un code métier indépendant de la plateforme"
+    advances "Comportement identique en Clojure et en ClojureScript"
+    stories {
+      US-017 "En tant que développeur, je veux attraper toute erreur d'une expression sans écrire la classe d'erreur de
+              chaque plateforme." {
+        acceptance-criteria {
+          AC-017-01 "Une expression sans erreur rend sa valeur ; avec une erreur, le gestionnaire reçoit l'erreur et rend la valeur"
+          AC-017-02 "Toute erreur est attrapée : une exception sur la JVM, toute valeur levée en JavaScript"
+        }
+      }
+    }
+  }
+
   feature FEAT-006 "Traduction" {
     summary "Traduire des textes avec tempura, parmi les langues connues, avec repli sur une autre langue et rapport des traductions manquantes"
     persona "Développeur d'une application Hephaistox"
@@ -650,6 +669,9 @@ product "auto-core" {
     theme "Code conforme aux spécifications validées"
     status planned
     depends-on "R0 — Existant"
+    includes {
+      "FEAT-010"
+    }
     exit-criteria {
       "Chaque exigence validée est couverte par un test ou par une issue d'écart ouverte"
       "Chaque espace de noms cljc a un test lancé en clj et en cljs"
