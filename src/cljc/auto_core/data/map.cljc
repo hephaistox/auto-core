@@ -51,29 +51,23 @@
 ;; ********************************************************************************
 
 (defn get-key-or-before
-  "Returns the key if it exists in the sorted-map
+  "Returns the key `n` if it exists in the sorted-map, the last key before it otherwise, `nil` if there is none.
 
-  Note this is not an efficient way
+  In logarithmic time: the keys of the map are not scanned.
 
   Params:
   * `m` the sorted map
   * `n`"
-  [^clojure.lang.PersistentTreeMap m n]
-  (->> m
-       keys
-       (take-while (partial >= n))
-       last))
+  [m n]
+  (ffirst (rsubseq m <= n)))
 
 (defn get-key-or-after
   "Returns the key `n` if it exists in the sorted-map, the first key after it otherwise, `nil` if there is none.
 
-  Note this is not an efficient way
+  In logarithmic time: the keys of the map are not scanned.
 
   Params:
   * `m` the sorted map
   * `n`"
-  [^clojure.lang.PersistentTreeMap m n]
-  (->> m
-       keys
-       (drop-while #(< % n))
-       first))
+  [m n]
+  (ffirst (subseq m >= n)))
