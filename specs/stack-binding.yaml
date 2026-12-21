@@ -77,12 +77,13 @@ outillage:
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
   outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
 
-# Outils (versions fixées en CI dans les workflows, tenues à jour par bb deps)
+# Outils (versions fixées dans .github/tool-versions.env, lu par les workflows et seul tenu à jour par bb deps,
+# socle:REQ-CHD-012, socle:REQ-MAJ-008)
 outils:
   image:      { version: "ubuntu-24.04" }
   java:       { version: "21.0.13 (Temurin)" }
   clojureCli: { version: "1.12.8.1686" }
-  babashka:   { version: "1.13.231" }
+  babashka:   { version: "1.13.232" }
   cljKondo:   { version: "2026.12.07" }
   fd:         { version: "10.5.2", installe: "binaire publié, contrôlé par son SHA-256, téléchargement repris après 30 puis 60 s" }
   zprint:     { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet" }
@@ -94,7 +95,7 @@ chaineCI:
   - { etape: cache,          outil: "actions/cache, avant le premier appel de bb ou clojure", bloque: non, exigences: "REQ-NFR-007" }
   - { etape: dependancesDeBb, outil: "bb prepare, repris après 30 puis 60 s",   bloque: oui, exigences: "REQ-NFR-007" }
   - { etape: lint,           outil: "bb lint -v",                             bloque: oui, exigences: "REQ-NFR-007" }
-  - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-007" }
+  - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-007, socle:REQ-DPT-001" }
   - { etape: tests,          outil: "bb gha (tests clj, puis cljs sous Node.js), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007" }
   - { etape: vulnerabilites, outil: "bb vulns (OSV.dev)",                     bloque: oui, exigences: "REQ-NFR-010" }
   - { etape: benchmark,      outil: "clojure -M:bench check",                 bloque: oui, exigences: "REQ-DON-013" }
@@ -102,7 +103,8 @@ chaineCI:
 
 # Dépendances à jour pour main (« Dependencies up to date », sur les pull requests vers main et sur main)
 chaineMain:
-  - { etape: dependances,    outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs)", bloque: "vers main seulement", exigences: "auto-build:REQ-MNT-001, auto-build:REQ-MNT-011" }
+  - { etape: dependances,    outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs, exigences du socle citées, registre specs/socle.edn)", bloque: "vers main seulement", exigences: "auto-build:REQ-MNT-001, auto-build:REQ-MNT-011, socle:REQ-MAJ-009, socle:REQ-DPT-004" }
+  - { etape: socle,          outil: "bb socle --markdown : une issue « Socle : exigences à classer », chaque semaine et sur main", bloque: non, exigences: "socle:REQ-DPT-004" }
 
 # Workflows périodiques
 periodiques:

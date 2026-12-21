@@ -608,11 +608,12 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
   }
 
-  constraint "Règles du socle applicables à une bibliothèque" {
-    statement "Le code ne décrit pas l'historique de ses modifications (socle:REQ-COD-001), aucune dépendance ne présente
-               de vulnérabilité publiée critique ou haute (socle:REQ-SEC-014), et la chaîne CI appelle ses outils à une version
-               fixée (socle:REQ-CHD-012) et reprend un téléchargement refusé (socle:REQ-CHD-011). Les autres exigences du socle visent les
-               applications : auto-core ne l'adopte pas ; s'il aide les applications à le respecter, ce n'est qu'un effet de bord"
+  constraint "Socle" {
+    statement "auto-core est une bibliothèque Hephaistox sans interface : il adopte socle_bibliotheque.sysreq du socle
+               (dépôt public hephaistox/auto-socle), qui inclut socle_depot.sysreq, et respecte chacune de leurs
+               exigences, présente ou à venir, sauf ses dérogations ; son registre specs/socle.edn classe chacune. Les
+               exigences du socle qui visent les applications ne s'appliquent pas à lui : s'il aide les applications à
+               les respecter, ce n'est qu'un effet de bord"
     source organizational
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
   }

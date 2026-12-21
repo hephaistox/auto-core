@@ -46,7 +46,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
   }
 
   system AutoCore :: "Bibliothèque clj/cljs/cljc de fonctions de base pour les projets Hephaistox"
-      satisfies [REQ-NFR-001, REQ-NFR-008, REQ-NFR-009, REQ-NFR-010, REQ-NFR-011] {
+      satisfies [REQ-NFR-001, REQ-NFR-008, REQ-NFR-010, REQ-SOC-001] {
 
     // -------------------------------------------------------------------------
     // Types
@@ -401,8 +401,8 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       }
     }
 
-    container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle:REQ-CHD-011, socle:REQ-CHD-012) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
-        technology "GitHub Actions, Ubuntu 24.04, Java 21.0.13, Node.js"
+    container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle:REQ-CHD-011, socle:REQ-CHD-012), versions des outils dans .github/tool-versions.env (socle:REQ-MAJ-008) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
+        technology "GitHub Actions, Ubuntu 24.04, Java 21, Node.js"
         satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
       component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, audit OSV des dépendances, garde-fou du benchmark de la file de priorité, sur chaque push"
           satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {

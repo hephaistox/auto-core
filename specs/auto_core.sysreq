@@ -7,11 +7,12 @@
 // « traitement » pour « tâche ».
 // Contextes : Journal (LOG), Validation (SCH), Identifiants (IDT), Structures de données (DON), Textes (TXT),
 // Traduction (TRD), Environnement (ENV), Erreurs (EXC), Traitements en ligne de commande (TRT, CON), Commandes externes (EXT),
-// Fichiers (FIC), exigences non fonctionnelles (NFR).
+// Fichiers (FIC), exigences non fonctionnelles (NFR), Adoption du socle (SOC).
 // Identifiants RETIRÉS, à ne pas réutiliser, car leur préfixe est celui d'un autre projet : REQ-JRN-001 à 017, devenues
 // REQ-LOG-001 à 017, et REQ-AFF-001 à 005, devenues REQ-CON-001 à 005 (préfixes du socle) ; REQ-ERR-001, devenue
-// REQ-EXC-001 (préfixe d'auto-web).
-// Une exigence d'un autre projet est citée avec son nom : socle:REQ-CHD-012 (dépôt hephaistox/socle),
+// REQ-EXC-001 (préfixe d'auto-web). Retirées car le socle les porte (socle_depot.sysreq) : REQ-NFR-009 et REQ-NFR-011,
+// devenues socle:REQ-COD-001 et socle:REQ-DPT-003.
+// Une exigence d'un autre projet est citée avec son nom : socle:REQ-CHD-012 (dépôt hephaistox/auto-socle),
 // auto-build:REQ-MNT-001.
 
 // -----------------------------------------------------------------------------
@@ -849,13 +850,15 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority must
 
   REQ-NFR-007 "Validation de chaque push" : event-driven
-    source "Release R1 ; Constraint: Règles du socle applicables à une bibliothèque ; code : .github/workflows/commit_validation.yml"
-    :: "Toute branche poussée est vérifiée avec des versions d'outils fixées (socle:REQ-CHD-012) ; un refus passager
-        de Maven Central ou de GitHub ne fait pas échouer la validation (socle:REQ-CHD-011), un test qui échoue n'est
-        pas repris"
+    source "Release R1 ; Constraint: Socle ; socle:REQ-DPT-001 ; code : .github/workflows/commit_validation.yml"
+    :: "Application à auto-core de socle:REQ-DPT-001. Toute branche poussée est vérifiée avec des versions d'outils
+        fixées dans .github/tool-versions.env, hors des workflows, que seul bb deps met à jour (socle:REQ-CHD-012,
+        socle:REQ-MAJ-008) ; un refus passager de Maven Central ou de GitHub ne fait pas échouer la validation
+        (socle:REQ-CHD-011), un test qui échoue n'est pas repris"
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit lancer le lint, vérifier le format
-     et lancer les tests Clojure et ClojureScript sous Node.js, sur Ubuntu 24.04 avec Java 21.0.13, chaque action
-     appelée à un commit donné, en reprenant deux fois, après 30 puis 60 secondes, un téléchargement refusé."
+     et lancer les tests Clojure et ClojureScript sous Node.js, sur Ubuntu 24.04, avec Java et chaque outil à la
+     version fixée dans .github/tool-versions.env, chaque action appelée à un commit donné, en reprenant deux fois,
+     après 30 puis 60 secondes, un téléchargement refusé."
     priority must
 
   REQ-NFR-008 "Licence EPL-2.0" : ubiquitous
@@ -866,24 +869,35 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
      ultérieure pour licence secondaire."
     priority must
 
-  REQ-NFR-009 "Code sans historique" : ubiquitous
-    source "Constraint: Règles du socle applicables à une bibliothèque (socle:REQ-COD-001)"
-    :: "L'historique est dans git ; dans le code, il vieillit et trompe. Vérifiée hors test : relecture des
-        commentaires"
-    "auto-core doit ne contenir aucun commentaire ni aucune documentation de code qui décrive l'historique de ses
-     modifications."
-    priority should
-
-  REQ-NFR-010 "Dépendances sans vulnérabilité grave" : ubiquitous
-    source "Constraint: Règles du socle applicables à une bibliothèque (socle:REQ-SEC-014)"
-    :: "Une bibliothèque commune propage ses vulnérabilités à tous les projets ; l'audit (OSV) relève du socle"
-    "auto-core doit ne dépendre d'aucune bibliothèque qui présente une vulnérabilité publiée de gravité critique ou
-     haute."
+  REQ-NFR-010 "Dépendances sans vulnérabilité grave" : event-driven
+    source "Constraint: Socle ; socle:REQ-MAJ-004, socle:REQ-SEC-014 ; code : scripts/vulns.bb"
+    :: "Application à auto-core de socle:REQ-MAJ-004 et socle:REQ-SEC-014 : une bibliothèque commune propage ses
+        vulnérabilités à tous les projets. OSV.dev rassemble les alertes de GitHub, du NVD et des écosystèmes ; une
+        alerte écartée après examen est déclarée dans vulns-ignore.edn avec sa raison, signalée sans faire échouer"
+    "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit chercher dans OSV.dev chaque
+     dépendance Maven d'auto-core, transitives comprises, et échouer si l'une présente une vulnérabilité publiée de
+     gravité critique ou haute qui n'est pas déclarée dans vulns-ignore.edn."
     priority must
+}
 
-  REQ-NFR-011 "Dépendances utilisées seulement" : ubiquitous
-    source "Non-goal: Réimplémenter les bibliothèques de l'écosystème ; question « Fonctions que personne n'utilise »"
-    :: "chaque dépendance transmise aux projets doit servir"
-    "auto-core doit ne déclarer comme dépendance que des bibliothèques que son code utilise."
-    priority should
+// -----------------------------------------------------------------------------
+// Adoption du socle — auto-core est une bibliothèque sans interface
+// -----------------------------------------------------------------------------
+
+requirements "Adoption du socle" scoped-to AutoCore {
+  prd-source "auto_core.prd"
+
+  REQ-SOC-001 "Paramètres du socle" : ubiquitous
+    source "Constraint: Socle ; socle:REQ-DPT-004"
+    :: "auto-core est un dépôt et une bibliothèque sans interface : il adopte socle_bibliotheque.sysreq, qui inclut
+        socle_depot.sysreq ; chaque exigence de ces fichiers s'applique à lui sans qu'il la cite, et son registre
+        specs/socle.edn classe chacune. Ici, ses seuls paramètres ; il n'a aucune dérogation. Chaque paramètre est tenu
+        par son exigence : REQ-NFR-001, REQ-NFR-003 et REQ-NFR-004 (socle:REQ-BIB-001, socle:REQ-BIB-002), REQ-NFR-007
+        (socle:REQ-DPT-001, socle:REQ-CHD-011, socle:REQ-CHD-012), REQ-NFR-010 (socle:REQ-MAJ-004, socle:REQ-SEC-014),
+        REQ-NFR-008 (socle:REQ-DPT-002). Le registre est contrôlé par bb deps-check et ses exigences à classer listées
+        par bb socle, tâches d'auto-build. Vérifiée hors test : par ces exigences, par le contrôle du registre et à la
+        relecture"
+    "auto-core doit appliquer le socle avec pour plateformes la JVM, Node.js et le navigateur, les outils de sa chaîne
+     à une version fixée dans .github/tool-versions.env, et la licence EPL-2.0."
+    priority must
 }
