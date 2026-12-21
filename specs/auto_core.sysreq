@@ -47,8 +47,10 @@ requirements "Journal" scoped-to Journal {
 
   REQ-LOG-004 "Destination texte côté serveur" : event-driven
     source "AC-001-03"
-    :: "log4j2 stocke et transporte les journaux du serveur : auto-core ne fait que lui confier les messages"
-    "Quand un code Clojure journalise vers la destination texte, auto-core doit transmettre le message à log4j2, par
+    :: "Le moteur de journalisation de la JVM stocke et transporte les journaux du serveur : auto-core ne fait que lui
+        confier les messages. auto-core n'impose aucun moteur (socle:REQ-LIV-003) : l'application déclare le sien
+        (log4j2, logback…), tools.logging le trouve ; sans moteur, il écrit dans java.util.logging"
+    "Quand un code Clojure journalise vers la destination texte, auto-core doit transmettre le message à
      tools.logging, au niveau du journal et sous le nom de l'espace de noms appelant."
     priority must
 
@@ -820,7 +822,10 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
   REQ-NFR-003 "Espaces de noms cljc testés des deux côtés" : ubiquitous
     depends-on REQ-NFR-001
     source "Goal: Comportement identique en Clojure et en ClojureScript ; release R1"
-    :: "Seul un test lancé des deux côtés prouve le même comportement"
+    :: "Seul un test lancé des deux côtés prouve le même comportement. Application à auto-core de socle:REQ-BIB-002 :
+        ses plateformes sont la JVM et le moteur JavaScript ; Node.js et le navigateur exécutent le même code compilé,
+        auto-core n'ayant aucun code propre au navigateur (crypto.randomUUID est celui de globalThis des deux côtés) :
+        les tests sous Node.js valent pour le navigateur"
     "auto-core doit avoir, pour chaque espace de noms cljc, un test lancé en Clojure et sous Node.js."
     priority must
 
@@ -870,13 +875,14 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority must
 
   REQ-NFR-010 "Dépendances sans vulnérabilité grave" : event-driven
-    source "Constraint: Socle ; socle:REQ-MAJ-004, socle:REQ-SEC-014 ; code : scripts/vulns.bb"
+    source "Constraint: Socle ; socle:REQ-MAJ-004, socle:REQ-SEC-014 ; code : bb vulns (auto-build), .github/workflows/vulnerabilities.yml"
     :: "Application à auto-core de socle:REQ-MAJ-004 et socle:REQ-SEC-014 : une bibliothèque commune propage ses
         vulnérabilités à tous les projets. OSV.dev rassemble les alertes de GitHub, du NVD et des écosystèmes ; une
-        alerte écartée après examen est déclarée dans vulns-ignore.edn avec sa raison, signalée sans faire échouer"
+        alerte écartée après examen est déclarée dans vulns-ignore.edn avec sa raison, signalée sans faire échouer.
+        Chaque matin aussi, sur main : un échec y lance « Dependencies » en correctif de sécurité (socle:REQ-MAJ-003)"
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit chercher dans OSV.dev chaque
-     dépendance Maven d'auto-core, transitives comprises, et échouer si l'une présente une vulnérabilité publiée de
-     gravité critique ou haute qui n'est pas déclarée dans vulns-ignore.edn."
+     dépendance Maven qu'auto-core livre, transitives comprises, et échouer si l'une présente une vulnérabilité publiée
+     de gravité critique ou haute qui n'est pas déclarée dans vulns-ignore.edn."
     priority must
 }
 
@@ -891,13 +897,29 @@ requirements "Adoption du socle" scoped-to AutoCore {
     source "Constraint: Socle ; socle:REQ-DPT-004"
     :: "auto-core est un dépôt et une bibliothèque sans interface : il adopte socle_bibliotheque.sysreq, qui inclut
         socle_depot.sysreq ; chaque exigence de ces fichiers s'applique à lui sans qu'il la cite, et son registre
-        specs/socle.edn classe chacune. Ici, ses seuls paramètres ; il n'a aucune dérogation. Chaque paramètre est tenu
+        specs/socle.edn classe chacune. Ici, ses seuls paramètres ; sa seule dérogation est REQ-SOC-002. Chaque paramètre est tenu
         par son exigence : REQ-NFR-001, REQ-NFR-003 et REQ-NFR-004 (socle:REQ-BIB-001, socle:REQ-BIB-002), REQ-NFR-007
         (socle:REQ-DPT-001, socle:REQ-CHD-011, socle:REQ-CHD-012), REQ-NFR-010 (socle:REQ-MAJ-004, socle:REQ-SEC-014),
-        REQ-NFR-008 (socle:REQ-DPT-002). Le registre est contrôlé par bb deps-check et ses exigences à classer listées
-        par bb socle, tâches d'auto-build. Vérifiée hors test : par ces exigences, par le contrôle du registre et à la
+        REQ-NFR-008 (socle:REQ-DPT-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
+        publication (socle:REQ-BIB-008), sont auto-opti, auto-web et auto-sim. Les workflows et tâches d'auto-build
+        réalisent le reste : publication par la chaîne (release.yml), contrôle des vulnérabilités et des dépendances
+        livrées (bb vulns, bb deps-used), mises à jour (bb deps, Dependabot). Le registre est contrôlé par bb deps-check
+        et ses exigences à classer listées par bb socle. Vérifiée hors test : par ces exigences, par le contrôle du registre et à la
         relecture"
     "auto-core doit appliquer le socle avec pour plateformes la JVM, Node.js et le navigateur, les outils de sa chaîne
      à une version fixée dans .github/tool-versions.env, et la licence EPL-2.0."
+    priority must
+
+  REQ-SOC-002 "Réglages du journal tenus par auto-core" : ubiquitous
+    depends-on REQ-LOG-012, REQ-LOG-014, REQ-LOG-017
+    source "Constraint: Socle ; dérogation à socle:REQ-BIB-004"
+    :: "Les macros de journal choisissent les destinations à la compilation (REQ-LOG-012) : les règles du projet
+        (REQ-LOG-014) ne peuvent pas leur être passées en argument, elles sont lues là où la macro s'étend. Les clés
+        sensibles (REQ-LOG-017) sont masquées par chaque destination, au moment d'écrire, quel que soit l'espace de
+        noms appelant. Ces deux réglages sont donc gardés par auto-core, chacun dans un atome déclaré une fois par
+        l'application (declare-project-rules!, declare-sensitive-keys!) et remplaçable par les tests
+        (reset-project-rules!, reset-sensitive-keys!) ; auto-core ne garde aucun autre état"
+    "auto-core doit garder, pour l'application qui l'utilise, ses règles de journal et ses clés sensibles, déclarées par
+     elle, et aucun autre état."
     priority must
 }

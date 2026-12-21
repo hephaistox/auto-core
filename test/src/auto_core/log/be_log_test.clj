@@ -3,22 +3,22 @@
    [auto-core.log                 :as core-log]
    [auto-core.log.be-log          :as sut]
    [auto-core.log.be-registry]
-   [auto-core.log.log4j2]
    [auto-core.log.mask            :as log-mask]
    [auto-core.log.registry]
    [auto-core.log.static-ns-level :as log-static-ns-level]
+   [auto-core.log.tools-logging]
    [clojure.string                :as str]
    [clojure.test                  :refer [deftest is testing]]))
 
 (deftest log-test
   (testing
-    "Log expand to text-based log4j2. Meaning the strategy applied at compile time, and as expected"
+    "Log expand to text-based tools.logging. Meaning the strategy applied at compile time, and as expected"
     (is (= (macroexpand `(core-log/trace "Hey"))
            (macroexpand `(sut/log [:auto-core.log.registry/no-op] :trace "Hey"))))
     (is (= `((juxt ~auto-core.log.be-registry/no-op-fn) ~*ns* :trace "Hey" "Ho")
            (macroexpand `(sut/log [:auto-core.log.registry/no-op] :trace "Hey" "Ho")))))
   (testing "Fatal expand to print. Meaning the strategy applied at compile time, and as expected"
-    (is (= `((juxt ~auto-core.log.log4j2/log-fn) ~*ns* :fatal "Hey")
+    (is (= `((juxt ~auto-core.log.tools-logging/log-fn) ~*ns* :fatal "Hey")
            (macroexpand `(core-log/fatal "Hey")))))
   (testing "Fatal is happening and printing the expected string"
     (is (= "Hey\n" (with-out-str (sut/log [:auto-core.log.registry/print] :fatal "Hey")))))

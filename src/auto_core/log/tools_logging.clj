@@ -1,6 +1,6 @@
-(ns auto-core.log.log4j2
-  "It's a simple redirection to clojure tools logging
-   Set to log4j2 [check setup in](clojure/deps.edn)
+(ns auto-core.log.tools-logging
+  "Sends the logs of the JVM to clojure.tools.logging. auto-core imposes no logging backend: the application declares
+  its own (log4j2, logback...); without one, tools.logging writes to java.util.logging.
 
    For more information read docs/tutorial/logging.md"
   (:require

@@ -247,7 +247,7 @@ product "auto-core" {
     advances "Comportement identique en Clojure et en ClojureScript"
     tested-by "Des fonctions de base en cljc gardent le code métier portable"
     non-goals {
-      "Stocker, transporter ou consulter les journaux — log4j2 côté serveur et la console côté navigateur s'en chargent"
+      "Stocker, transporter ou consulter les journaux — le moteur de journalisation que l'application choisit côté serveur (log4j2, logback…) et la console côté navigateur s'en chargent ; auto-core n'impose pas ce moteur"
     }
     stories {
       US-001 "En tant que développeur, je veux journaliser avec le même appel en clj, en cljs et en cljc,
@@ -255,7 +255,7 @@ product "auto-core" {
         acceptance-criteria {
           AC-001-01 "Six niveaux sont offerts, du plus détaillé au plus grave : trace, debug, info, warn, error, fatal"
           AC-001-02 "Chaque niveau se décline pour un message, une exception, des données et un texte à formater"
-          AC-001-03 "Le même appel écrit dans log4j2 côté serveur et dans la console du navigateur côté client, au niveau correspondant"
+          AC-001-03 "Le même appel écrit dans tools.logging côté serveur et dans la console du navigateur côté client, au niveau correspondant"
           AC-001-04 "Les données (maps, ensembles, vecteurs) sont mises en forme lisiblement dans le message"
         }
       }
