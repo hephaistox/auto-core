@@ -16,7 +16,8 @@
    [auto-core.env                 :refer [env]]
    [auto-core.log.mask            :as log-mask]
    [auto-core.log.static-ns-level :as log-static-ns-level]
-   [auto-core.log.strategy        :as log-strategy]
+   ;; Not called here, but by the code the macros below expand to
+   [auto-core.log.strategy]
    #?(:clj [auto-core.log.be-log]
       :cljs [auto-core.log.fe-log]))
   #?(:cljs (:require-macros [auto-core.log])))
