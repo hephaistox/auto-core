@@ -107,9 +107,6 @@ jobs:
             echo "::warning::A dependency source refused a download, run again in $((attempt * 30)) s"
             sleep $((attempt * 30))
           done
-      - name: Dependencies without known critical or high vulnerability
-        # OSV.dev audit of every Maven dependency, transitive ones included (REQ-NFR-010)
-        run: bb vulns
       - name: Priority map benchmark guard
         # Fails when the gain of the priority map over a sorted vector falls under its threshold (REQ-DON-013)
         run: clojure -M:bench check

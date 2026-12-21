@@ -4,7 +4,7 @@
   This strategy is a static one, it means it is applied at the compile time, so:
   * Any evolution of that strategy requires a new deployment.
   * All drop logs are not time consuming (except if the caller line makes some computation - which is the responsability of the caller)
-  * All selected lines could then decide on runtime if there are needed or not. For instance log4j2 logger could use its own parameters to update dynamically which one is used or not
+  * All selected lines could then decide on runtime if there are needed or not. For instance the logging backend of the JVM could use its own parameters to update dynamically which one is used or not
 
   See `auto-core.log.strategy.static-ns-level/ns-rules` for rule definition details "
   (:require

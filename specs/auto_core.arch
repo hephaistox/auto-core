@@ -1,7 +1,7 @@
 // Architecture d'auto-core.
 // auto-core n'est pas un service : c'est une bibliothèque chargée par les projets Hephaistox (deps.edn), dans leur
 // processus — JVM côté serveur et traitements, JavaScript dans le navigateur et sous Node.js. Ses composants
-// s'appellent par fonction ; les technologies (log4j2, console, commandes Unix) sont atteintes par des adaptateurs
+// s'appellent par fonction ; les technologies (tools.logging, console, commandes Unix) sont atteintes par des adaptateurs
 // dédiés.
 // Deux conteneurs : le noyau portable (cljc, avec ses adaptateurs clj et cljs), utilisable sur toutes les plateformes,
 // et les outils système (clj seul, copies d'auto-build), utilisables seulement sur la JVM, sous Linux et macOS.
@@ -35,7 +35,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     consumes Formatage
     consumes SortieDuProcessus
   }
-  externalSystem Log4j2 :: "log4j2, atteint par tools.logging : stocke et transporte les journaux côté JVM" {
+  externalSystem MoteurDeJournalJvm :: "Moteur de journalisation de la JVM que l'application déclare (log4j2, logback…, java.util.logging à défaut), atteint par tools.logging : stocke et transporte les journaux côté JVM" {
     provides JournalJvm
   }
   externalSystem ConsoleJavaScript :: "Console du navigateur ou de Node.js" {
@@ -46,7 +46,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
   }
 
   system AutoCore :: "Bibliothèque clj/cljs/cljc de fonctions de base pour les projets Hephaistox"
-      satisfies [REQ-NFR-001, REQ-NFR-008, REQ-NFR-010, REQ-SOC-001] {
+      satisfies [REQ-NFR-001, REQ-NFR-008, REQ-NFR-010, REQ-SOC-001, REQ-SOC-002] {
 
     // -------------------------------------------------------------------------
     // Types
@@ -403,9 +403,9 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
 
     container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle:REQ-CHD-011, socle:REQ-CHD-012), versions des outils dans .github/tool-versions.env (socle:REQ-MAJ-008) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
         technology "GitHub Actions, Ubuntu 24.04, Java 21, Node.js"
-        satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
-      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, audit OSV des dépendances, garde-fou du benchmark de la file de priorité, sur chaque push"
-          satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013] {
+        satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013, REQ-SOC-001] {
+      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, dépendances livrées toutes utilisées, garde-fou du benchmark de la file de priorité, sur chaque push"
+          satisfies [REQ-NFR-003, REQ-NFR-007, REQ-DON-013] {
         requires Journalisation
         requires ExecutionDesEtapes
         requires StructuresDeDonnees
@@ -414,7 +414,14 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
           satisfies [REQ-DON-013] {
         requires StructuresDeDonnees
       }
-      component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, dépendances Hephaistox à jour vers main, fusion des mises à jour validées (exigences d'auto-build:REQ-MNT) ; docs.yml, copié de même, publie la documentation et le wiki à chaque tag (auto-build:REQ-DOC-010)" {
+      component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, versions externes publiées depuis 7 jours, dépendances Hephaistox à jour vers main, registre du socle contrôlé, fusion des mises à jour validées (exigences d'auto-build:REQ-MNT) ; docs.yml, copié de même, publie la documentation et le wiki de chaque version (auto-build:REQ-DOC-010)"
+          satisfies [REQ-SOC-001] {
+      }
+      component ControleDesVulnerabilites :: "vulnerabilities.yml, copié d'auto-build : bb vulns à chaque push et chaque matin ; un échec sur main lance « Dependencies » en correctif de sécurité"
+          satisfies [REQ-NFR-010] {
+      }
+      component PublicationDUneVersion :: "release.yml, copié d'auto-build : seule voie de publication ; version candidate une fois épinglée par auto-opti, auto-web et auto-sim sur leur main validé, puis version sur son commit, après bb vulns et bb deps-used"
+          satisfies [REQ-SOC-001] {
       }
     }
 
@@ -461,7 +468,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     connect ValidationDesCommits.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Tests et benchmark court" sync
     connect BenchmarkMensuel.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Benchmark complet" sync
 
-    connect JournalServeur    -> Log4j2.JournalJvm over "tools.logging" sync
+    connect JournalServeur    -> MoteurDeJournalJvm.JournalJvm over "tools.logging" sync
     connect JournalNavigateur -> ConsoleJavaScript.ConsoleJs over "Appel JavaScript" sync
     connect Commandes         -> OutilsUnix.ExecutionDeCommandes over "Processus" sync
 

@@ -6,5 +6,5 @@
   {::print {:description "Simple print"}
    ::text-based
    {:description
-    "Basic one - sends everything to flatten text (js/console for clojurescript and log4j2 for clojure)"}
+    "Basic one - sends everything to flatten text (js/console for clojurescript and tools.logging for clojure)"}
    ::no-op {:description "Deactivate that log"}})
