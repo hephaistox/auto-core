@@ -66,9 +66,7 @@
   "Minimal gain at `check-size` keys; far under the measured one, so the noise of a shared runner doesn't fail it."
   100)
 
-(def priority-map-file
-  "Where the results are documented."
-  "src/cljc/auto_core/data/priority_map.cljc")
+(def priority-map-file "Where the results are documented." "src/auto_core/data/priority_map.cljc")
 
 (defn- format-size [n] (str "10^" (Math/round (Math/log10 n))))
 
