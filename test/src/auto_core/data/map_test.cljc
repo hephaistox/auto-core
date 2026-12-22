@@ -50,6 +50,13 @@
                           :two {:three 3}}
                          nil))
       "Nil is working as an empty map")
+  (is (= {:one nil
+          :two nil}
+         (sut/deep-merge {:one 1
+                          :two {:three 3}}
+                         {:one nil
+                          :two nil}))
+      "A nil value of the last map is kept, as any other value that is not a map")
   (is (= {:one 1
           :two {:three 3
                 :fourth 4

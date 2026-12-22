@@ -25,9 +25,9 @@
   (gen/one-of [gen/small-integer gen/string-alphanumeric gen/boolean]))
 
 (def gen-nested-map
-  "Maps nested on a few levels, whose leaves are not nil."
+  "Maps nested on a few levels, some of whose leaves are nil."
   (gen/recursive-gen (fn [inner] (gen/map gen-key inner {:max-elements 4}))
-                     (gen/map gen-key gen-leaf {:max-elements 4})))
+                     (gen/map gen-key (gen/one-of [(gen/return nil) gen-leaf]) {:max-elements 4})))
 
 (def gen-data
   "Data nested in maps, vectors and sets."

@@ -5,15 +5,10 @@
 ;; ********************************************************************************
 
 (defn deep-merge
-  "Deep merge nested maps.
-  When multiple values are found for a key, the value from the last map has higher priority
-
-  This code comes from this [gist](https://gist.github.com/danielpcox/c70a8aa2c36766200a95)"
+  "Deep merge nested maps: when a key has a map in two of them, both are merged recursively; for any other value, `nil`
+  included, the one of the last map is kept. A `nil` given in place of a map counts as an empty map."
   [& maps]
-  (apply merge-with
-         (fn [& args]
-           (if (every? #(or (map? %) (nil? %)) args) (apply deep-merge args) (last args)))
-         maps))
+  (apply merge-with (fn [a b] (if (and (map? a) (map? b)) (deep-merge a b) b)) maps))
 
 (defn add-ids
   "For `mm` a map of map, turns `{:foo {}}` to `{:foo {:id :foo}}` so they key of the outer map is found in the inner one."
