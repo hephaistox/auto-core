@@ -43,3 +43,13 @@
                 (mapv (comp first vals)))))
     (sut/reset-sensitive-keys! #{})
     (is (= [{:password "a"}] (sut/mask-all [{:password "a"}])))))
+
+(deftest sensitive-keys-validated-test
+  (testing "Sensitive keys are a set or a sequence, checked when declared"
+    (try (is (thrown? #?(:clj Exception
+                         :cljs :default)
+                      (sut/declare-sensitive-keys! :password)))
+         (is (thrown? #?(:clj Exception
+                         :cljs :default)
+                      (sut/reset-sensitive-keys! {:password true})))
+         (finally (sut/reset-sensitive-keys! #{})))))

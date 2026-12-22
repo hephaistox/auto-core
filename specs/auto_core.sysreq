@@ -218,6 +218,17 @@ requirements "Validation des données" scoped-to Validation {
      représente entièrement une valeur du type attendu, comme « 42 » en 42, et refuser une chaîne qui n'en
      représente qu'une partie, comme « 42abc »."
     priority must
+
+  REQ-SCH-009 "Paramètres validés à la construction" : unwanted
+    source "Constraint: Socle ; socle:REQ-BIB-005"
+    :: "Application à auto-core de socle:REQ-BIB-005 : une erreur de paramètre se voit là où elle est faite, une seule
+        fois. Sont visés les objets qu'auto-core construit pour l'application : ses règles de journal
+        (declare-project-rules!, reset-project-rules!), ses clés sensibles (declare-sensitive-keys!,
+        reset-sensitive-keys!), le traducteur (make-translator), les langues (make-automaton-core-languages) et la file
+        de priorité (REQ-DON-012). La file de taille fixe en est exclue, copie de celle d'auto-build (REQ-NFR-005)"
+    "Si un paramètre d'un objet qu'auto-core construit pour l'application n'a pas la forme attendue, alors auto-core
+     doit refuser de le construire, en levant une erreur qui dit quel paramètre est invalide et pourquoi."
+    priority should
 }
 
 // -----------------------------------------------------------------------------

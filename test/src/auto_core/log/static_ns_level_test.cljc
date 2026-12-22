@@ -78,3 +78,23 @@
   (sut/declare-project-rules! (drop 1 project-rules))
   (is (= project-rules @sut/project-rules) "Rules are added in their declaration order")
   (sut/reset-project-rules! []))
+
+(deftest project-rules-validated-test
+  (testing "Rules are checked when declared, and refused when malformed"
+    (sut/reset-project-rules! [])
+    (try (is (thrown? #?(:clj Exception
+                         :cljs :default)
+                      (sut/declare-project-rules! [{:re "my-app"
+                                                    :logger ::log-registry/print}]))
+             "A regular expression given as a string")
+         (is (thrown? #?(:clj Exception
+                         :cljs :default)
+                      (sut/declare-project-rules! [{:min-level :verbose
+                                                    :logger ::log-registry/print}]))
+             "An unknown level")
+         (is (thrown? #?(:clj Exception
+                         :cljs :default)
+                      (sut/reset-project-rules! [{:rule-id :default}]))
+             "A rule without logger")
+         (is (= [] @sut/project-rules) "A refused rule is not declared")
+         (finally (sut/reset-project-rules! [])))))
