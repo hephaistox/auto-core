@@ -1,4 +1,4 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "158f702f7b21e84c35261addcec810a2ba21dd4d"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "4a290f1454585e838755d76e48697fb06422543e"}}
  :paths []
  :tasks
  {:requires [[auto-build.os.exit-codes] [auto-build.os.exiting :refer [exit]]]
@@ -50,7 +50,6 @@
   {:doc
    "Publish a version, by the Release workflow: candidate <v>-rc.<n> first, then <v> on its commit"
    :requires [[auto-build.tasks.deploy :as task-deploy] [auto-build.echo :refer [level1-header]]]
-   ;; Run by the Release workflow only; a candidate once every internal consumer pins it on its validated main
    :task (-> (task-deploy/deploy
               level1-header
               "."
@@ -93,10 +92,6 @@
        :task (do (shell "bb clj-test test-clj -v")
                  (shell "bb cljs-node-test all -v")
                  (shell "bb deps-used"))}
-  tidy {:doc "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"
-        :requires [[auto-build.tasks.tidy :as build-tidy] [auto-build.echo :refer [level1-header]]]
-        :task (-> (build-tidy/tidy level1-header "." "main" ["gh-pages"])
-                  exit)}
   heph-info {:doc "Hephaistox project info"
              :requires [[auto-build.tasks.heph-info :as heph-info]
                         [auto-build.echo :refer [level1-header]]]
@@ -117,6 +112,12 @@
    :requires [[auto-build.tasks.socle-registry :as socle-registry]
               [auto-build.echo :refer [level1-header]]]
    :task (-> (socle-registry/pending level1-header "." (current-task))
+             exit)}
+  tidy
+  {:doc
+   "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"
+   :requires [[auto-build.tasks.tidy :as build-tidy] [auto-build.echo :refer [level1-header]]]
+   :task (-> (build-tidy/tidy level1-header "." "main" ["gh-pages"])
              exit)}
   vulns {:doc "Fail when a dependency has a published vulnerability of critical or high severity"
          :requires [[auto-build.tasks.vulns :as build-vulns]
