@@ -60,8 +60,9 @@ once published since 7 days, at once for a security fix; every month, « Benchma
 the priority map.
 
 A version is published by the « Release » workflow only (=gh workflow run release.yml -f tag=… -f message=…=): a
-candidate =<version>-rc.<n>= first, once auto-opti, auto-web and auto-sim pin its commit on their validated =main=,
-then =<version>= on the commit of a candidate.
+candidate =<version>-rc.<n>= first, once the repository is clean on GitHub (no stray branch, issue nor pull request, the
+workflows green), then =<version>= on the commit of a candidate, once auto-opti, auto-web and auto-sim pin it on their
+validated =main=.
 
 auto-core imposes no logging backend on the JVM: the application declares its own (log4j2, logback…), found by
 =clojure.tools.logging=.

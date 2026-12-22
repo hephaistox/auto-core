@@ -918,7 +918,7 @@ requirements "Adoption du socle" scoped-to AutoCore {
         par son exigence : REQ-NFR-001, REQ-NFR-003 et REQ-NFR-004 (socle:REQ-BIB-001, socle:REQ-BIB-002), REQ-NFR-007
         (socle:REQ-DPT-001, socle:REQ-CHD-011, socle:REQ-CHD-012), REQ-NFR-010 (socle:REQ-MAJ-004, socle:REQ-SEC-014),
         REQ-NFR-008 (socle:REQ-DPT-002), REQ-NFR-005 (socle:REQ-COD-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
-        publication (socle:REQ-BIB-008), sont auto-opti, auto-web et auto-sim. Les workflows et tâches d'auto-build
+        version finale (socle:REQ-BIB-009), sont auto-opti, auto-web et auto-sim. Les workflows et tâches d'auto-build
         réalisent le reste : publication par la chaîne (release.yml), contrôle des vulnérabilités et des dépendances
         livrées (bb vulns, bb deps-used), mises à jour (bb deps, Dependabot). Le registre est contrôlé par bb deps-check
         et ses exigences à classer listées par bb socle. Vérifiée hors test : par ces exigences, par le contrôle du registre et à la

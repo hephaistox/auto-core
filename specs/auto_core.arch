@@ -420,7 +420,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       component ControleDesVulnerabilites :: "vulnerabilities.yml, copié d'auto-build : bb vulns à chaque push et chaque matin ; un échec sur main lance « Dependencies » en correctif de sécurité"
           satisfies [REQ-NFR-010] {
       }
-      component PublicationDUneVersion :: "release.yml, copié d'auto-build : seule voie de publication ; version candidate une fois épinglée par auto-opti, auto-web et auto-sim sur leur main validé, puis version sur son commit, après bb vulns et bb deps-used"
+      component PublicationDUneVersion :: "release.yml, copié d'auto-build : seule voie de publication ; version candidate une fois le dépôt propre sur GitHub, puis version finale sur son commit une fois épinglé par auto-opti, auto-web et auto-sim sur leur main validé, après bb vulns et bb deps-used"
           satisfies [REQ-SOC-001] {
       }
     }
