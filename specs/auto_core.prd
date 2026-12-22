@@ -207,7 +207,7 @@ product "auto-core" {
       indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
       target "100 %"
       baseline "13 sur 22 au 2026-12-08 (après retrait des ns numbers, http/url et keyword)"
-      measurement "Comparaison des .cljc de src et de test/src ; bb clj-test et bb cljs-node-test"
+      measurement "Comparaison des .cljc de src et de test/unit ; bb clj-test et bb cljs-node-test"
     }
   }
 

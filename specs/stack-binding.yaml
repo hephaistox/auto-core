@@ -7,7 +7,7 @@ conventions:
   build: deps-edn
   sources:
     bibliotheque: src             # une seule racine : .clj (OutilsSysteme, adaptateurs JVM), .cljc (NoyauPortable) et .cljs côte à côte, rangés par espace de noms
-    tests: test/src               # tests clj, cljc et cljs côte à côte ; ressources de test dans test/resources
+    tests: test/unit               # tests clj, cljc et cljs côte à côte ; ressources de test dans test/resources
   namespaces:                     # composant de l'architecture → espaces de noms
     Journal: auto-core.log, auto-core.log.strategy, auto-core.log.static-ns-level, auto-core.log.registry, auto-core.log.log-levels, auto-core.log.mask
     JournalServeur: auto-core.log.be-log, auto-core.log.be-registry, auto-core.log.tools-logging, auto-core.log.terminal
