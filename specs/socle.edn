@@ -17,9 +17,9 @@
    {:titre "Sans état propre"
     :statut :derogation
     :par "REQ-SOC-002"
-    :le "2026-12-21"
+    :le "2026-12-22"
     :raison
-    "Les macros de journal choisissent les destinations à la compilation : les règles du projet ne peuvent pas leur être passées en argument, elles sont lues là où la macro s'étend. Les clés sensibles sont masquées par chaque destination au moment d'écrire, quel que soit l'espace de noms appelant. Ces deux réglages, déclarés une fois par l'application, restent donc dans deux atomes d'auto-core ; aucun autre état n'y est gardé"
+    "Les macros de journal choisissent les destinations à la compilation : les règles du projet ne peuvent pas leur être passées en argument, elles sont lues là où la macro s'étend. Les clés sensibles sont masquées par chaque destination au moment d'écrire, quel que soit l'espace de noms appelant. Ces deux réglages, déclarés une fois par l'application, restent donc dans deux atomes d'auto-core. Un troisième (echo-param), copie de celui d'auto-build, garde le niveau du dernier titre affiché pour décaler le texte : il n'agit que sur l'affichage d'un traitement, le temps de son processus. Aucun autre état n'est gardé"
     :lu "a3fe9197038d"}
    "REQ-BIB-005" {:titre "Validation à la construction"
                   :statut :tenue
@@ -64,7 +64,7 @@
                   :lu "ddb1bac47a56"}
    "REQ-CHD-011" {:titre "Téléchargements qui résistent aux refus passagers"
                   :statut :tenue
-                  :le "2026-12-21"
+                  :le "2026-12-22"
                   :lu "36779601f262"}
    "REQ-CHD-012" {:titre "Outils de la chaîne à version fixée"
                   :statut :tenue

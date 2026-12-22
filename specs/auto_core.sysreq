@@ -866,7 +866,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority must
 
   REQ-NFR-007 "Validation de chaque push" : event-driven
-    source "Release R1 ; Constraint: Socle ; socle:REQ-DPT-001 ; code : .github/workflows/commit_validation.yml"
+    source "Release R1 ; Constraint: Socle ; socle:REQ-DPT-001 ; code : .github/workflows/commit_validation.yml, deps.edn:mvn/repos"
     :: "Application à auto-core de socle:REQ-DPT-001. Toute branche poussée est vérifiée avec des versions d'outils
         fixées dans .github/tool-versions.env, hors des workflows, que seul bb deps met à jour (socle:REQ-CHD-012,
         socle:REQ-MAJ-008) ; un refus passager de Maven Central ou de GitHub ne fait pas échouer la validation
@@ -874,7 +874,8 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit lancer le lint, vérifier le format
      et lancer les tests Clojure et ClojureScript sous Node.js, sur Ubuntu 24.04, avec Java et chaque outil à la
      version fixée dans .github/tool-versions.env, chaque action appelée à un commit donné, en reprenant deux fois,
-     après 30 puis 60 secondes, un téléchargement refusé."
+     après 30 puis 60 secondes, un téléchargement refusé, et en passant par un miroir de Maven Central, Maven Central
+     restant en secours."
     priority must
 
   REQ-NFR-008 "Licence EPL-2.0" : ubiquitous
@@ -891,9 +892,10 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
         vulnérabilités à tous les projets. OSV.dev rassemble les alertes de GitHub, du NVD et des écosystèmes ; une
         alerte écartée après examen est déclarée dans vulns-ignore.edn avec sa raison, signalée sans faire échouer.
         Chaque matin aussi, sur main : un échec y lance « Dependencies » en correctif de sécurité (socle:REQ-MAJ-003)"
-    "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit chercher dans OSV.dev chaque
-     dépendance Maven qu'auto-core livre, transitives comprises, et échouer si l'une présente une vulnérabilité publiée
-     de gravité critique ou haute qui n'est pas déclarée dans vulns-ignore.edn."
+    "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit chercher les vulnérabilités publiées de
+     chacune de ses dépendances, Maven dans OSV.dev et npm avec npm audit, transitives et outils compris, échouer si
+     une dépendance qu'auto-core livre en présente une de gravité critique ou haute qui n'est pas déclarée dans
+     vulns-ignore.edn, et signaler les autres sans échouer."
     priority must
 }
 
@@ -921,16 +923,18 @@ requirements "Adoption du socle" scoped-to AutoCore {
      à une version fixée dans .github/tool-versions.env, et la licence EPL-2.0."
     priority must
 
-  REQ-SOC-002 "Réglages du journal tenus par auto-core" : ubiquitous
-    depends-on REQ-LOG-012, REQ-LOG-014, REQ-LOG-017
+  REQ-SOC-002 "Réglages du journal et niveau de titre tenus par auto-core" : ubiquitous
+    depends-on REQ-LOG-012, REQ-LOG-014, REQ-LOG-017, REQ-CON-003, REQ-NFR-005
     source "Constraint: Socle ; dérogation à socle:REQ-BIB-004"
     :: "Les macros de journal choisissent les destinations à la compilation (REQ-LOG-012) : les règles du projet
         (REQ-LOG-014) ne peuvent pas leur être passées en argument, elles sont lues là où la macro s'étend. Les clés
         sensibles (REQ-LOG-017) sont masquées par chaque destination, au moment d'écrire, quel que soit l'espace de
         noms appelant. Ces deux réglages sont donc gardés par auto-core, chacun dans un atome déclaré une fois par
         l'application (declare-project-rules!, declare-sensitive-keys!) et remplaçable par les tests
-        (reset-project-rules!, reset-sensitive-keys!) ; auto-core ne garde aucun autre état"
+        (reset-project-rules!, reset-sensitive-keys!). Le niveau du dernier titre affiché (REQ-CON-003) est gardé dans
+        l'atome echo-param, copie de celui d'auto-build (REQ-NFR-005) qui y déroge de même : il n'agit que sur
+        l'affichage d'un traitement, le temps de son processus ; auto-core ne garde aucun autre état"
     "auto-core doit garder, pour l'application qui l'utilise, ses règles de journal et ses clés sensibles, déclarées par
-     elle, et aucun autre état."
+     elle, ainsi que le niveau du dernier titre affiché par un traitement, et aucun autre état."
     priority must
 }

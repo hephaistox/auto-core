@@ -62,12 +62,12 @@ libraries:
   uuidChronologique: { lib: com.yetanalytics/colossal-squuid, version: "0.1.5", exclusions: "org.clojure/clojurescript" }
   traduction:       { lib: com.taoensso/tempura, version: "1.5.4" }                              # Traducteur
   lignesDeCommande: { lib: org.clojure/tools.cli, version: "1.4.256" }                           # LigneDeCommande
-  fichiers:         { lib: babashka/fs, version: "0.5.34" }                                      # Fichiers
-  processus:        { lib: babashka/process, version: "0.6.26" }                                 # Commandes
+  fichiers:         { lib: babashka/fs, version: "0.5.35" }                                      # Fichiers
+  processus:        { lib: babashka/process, version: "0.6.27" }                                 # Commandes
 
 # Bibliothèques des alias (développement, tests, CI)
 outillage:
-  clojurescript:    { lib: thheller/shadow-cljs, version: "3.6.0", portee: "alias :cljs-deps ; npm shadow-cljs ^3.6.0" }
+  clojurescript:    { lib: thheller/shadow-cljs, version: "3.7.1", portee: "alias :cljs-deps ; npm shadow-cljs ^3.7.1" }
   sourceMaps:       { lib: source-map-support, version: "^0.5.21", portee: "npm, tests sous Node.js" }
   testsGeneratifs:  { lib: org.clojure/test.check, version: "1.1.3", portee: "alias :test-clj, :cljs-deps" }
   lanceurDeTests:   { lib: com.cognitect/test-runner, version: "git, commit fixé dans deps.edn", portee: "alias :clj-test-runner" }
@@ -86,7 +86,8 @@ outils:
   cljKondo:   { version: "2026.12.07" }
   fd:         { version: "10.5.2", installe: "binaire publié, contrôlé par son SHA-256, téléchargement repris après 30 puis 60 s" }
   zprint:     { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet" }
-  nodejs:     { version: "celle du runner Ubuntu" }
+  nodejs:     { version: "celle du runner Ubuntu pour les tests ; 26.15.0 pour publier la documentation" }
+  mavenCentral: { miroir: "https://maven-central.storage-download.googleapis.com/maven2/", secours: "https://repo1.maven.org/maven2/", exigences: "REQ-NFR-007" }
   osvDev:     { version: "API publique https://api.osv.dev/v1, sans jeton" }
 
 # Chaîne de validation (« Commit validation », à chaque push), dans l'ordre
@@ -115,7 +116,8 @@ periodiques:
 actionsGitHub:                  # chacune appelée à un commit donné (socle:REQ-CHD-012)
   checkout:   { action: actions/checkout, version: "v7.0.1" }
   java:       { action: actions/setup-java, version: "v6.3.0", java: "21.0.13" }
-  clojure:    { action: DeLaGuardo/setup-clojure, version: "v13.7.0" }
+  clojure:    { action: DeLaGuardo/setup-clojure, version: "v13.8.0" }
+  node:       { action: actions/setup-node, version: "v7.2.0", node: "26.15.0" }
   cache:      { action: actions/cache, version: "v6.1.0" }
   statutGit:  { action: CatChen/check-git-status-action, version: "v1.4.4" }
   pullRequest: { action: peter-evans/create-pull-request, version: "v8.1.4" }
