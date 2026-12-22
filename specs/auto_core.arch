@@ -414,7 +414,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
           satisfies [REQ-DON-013] {
         requires StructuresDeDonnees
       }
-      component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, versions externes publiées depuis 7 jours, dépendances Hephaistox à jour vers main, registre du socle contrôlé, fusion des mises à jour validées (exigences d'auto-build:REQ-MNT) ; docs.yml, copié de même, publie la documentation et le wiki de chaque version (auto-build:REQ-DOC-010)"
+      component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, versions externes publiées depuis 7 jours, dépendances Hephaistox à jour vers main, registre du socle contrôlé, fusion des mises à jour validées (exigences d'auto-build:REQ-MNT) ; docs.yml, copié de même, publie la documentation de chaque version (auto-build:REQ-DOC-010)"
           satisfies [REQ-SOC-001] {
       }
       component ControleDesVulnerabilites :: "vulnerabilities.yml, copié d'auto-build : bb vulns à chaque push et chaque matin ; un échec sur main lance « Dependencies » en correctif de sécurité"
