@@ -257,7 +257,7 @@ requirements "Structures de données" scoped-to Donnees {
     source "AC-007-01"
     :: "Superposer des réglages par couches, chaque couche ne précisant que ce qu'elle change"
     "Quand des maps imbriquées sont fusionnées, auto-core doit fusionner récursivement les valeurs qui sont des maps
-     et garder, pour toute autre valeur, celle de la dernière map."
+     et garder, pour toute autre valeur, nil compris, celle de la dernière map."
     priority must
 
   REQ-DON-002 "Valeurs nil retirées" : event-driven
