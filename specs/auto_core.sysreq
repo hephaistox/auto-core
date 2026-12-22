@@ -848,8 +848,12 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     priority must
 
   REQ-NFR-005 "Copies identiques à auto-build" : ubiquitous
-    source "Constraint: Copies identiques à auto-build ; Goal: Copies partagées identiques à auto-build"
-    :: "Une correction faite d'un seul côté rouvre l'écart. La file de taille fixe sert aussi aux structures de
+    source "Constraint: Copies identiques à auto-build ; Goal: Copies partagées identiques à auto-build ; socle:REQ-COD-002"
+    :: "auto-build n'est pas du code d'application (auto-build:REQ-SOC-003) : c'est l'outillage de la chaîne d'intégration, qui construit, vérifie et
+        publie les projets. Il ne propose donc aucune fonction qu'auto-core pourrait réutiliser au sens de
+        socle:REQ-COD-002. Les deux codes se ressemblent parce que les deux sont en Clojure ; les factoriser lierait les
+        applications à leur outillage, et l'outillage à une bibliothèque qu'il construit. Les garder identiques sert à
+        reporter les corrections : une correction faite d'un seul côté rouvre l'écart. La file de taille fixe sert aussi aux structures de
         données portables d'auto-core, d'où sa variante cljs, dont auto-build, outillage babashka, n'a pas besoin.
         Vérifiée hors test : copies comparées à la main avec auto-build à chaque modification d'un espace de noms
         partagé"
@@ -913,7 +917,7 @@ requirements "Adoption du socle" scoped-to AutoCore {
         specs/socle.edn classe chacune. Ici, ses seuls paramètres ; sa seule dérogation est REQ-SOC-002. Chaque paramètre est tenu
         par son exigence : REQ-NFR-001, REQ-NFR-003 et REQ-NFR-004 (socle:REQ-BIB-001, socle:REQ-BIB-002), REQ-NFR-007
         (socle:REQ-DPT-001, socle:REQ-CHD-011, socle:REQ-CHD-012), REQ-NFR-010 (socle:REQ-MAJ-004, socle:REQ-SEC-014),
-        REQ-NFR-008 (socle:REQ-DPT-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
+        REQ-NFR-008 (socle:REQ-DPT-002), REQ-NFR-005 (socle:REQ-COD-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
         publication (socle:REQ-BIB-008), sont auto-opti, auto-web et auto-sim. Les workflows et tâches d'auto-build
         réalisent le reste : publication par la chaîne (release.yml), contrôle des vulnérabilités et des dépendances
         livrées (bb vulns, bb deps-used), mises à jour (bb deps, Dependabot). Le registre est contrôlé par bb deps-check

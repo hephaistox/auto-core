@@ -78,6 +78,14 @@
                   :statut :tenue
                   :le "2026-12-21"
                   :lu "bc96822f00fb"}
+   "REQ-COD-002"
+   {:titre "Bibliothèques de l'organisation d'abord"
+    :statut :tenue
+    :par "REQ-NFR-005"
+    :le "2026-12-22"
+    :raison
+    "auto-core ne dépend d'aucune bibliothèque de l'organisation : ce sont elles qui l'utilisent. auto-build n'en est pas une : c'est l'outillage de la chaîne d'intégration, pas du code d'application, il n'y a donc rien à y réutiliser. Leurs couches système et affichage se ressemblent parce que les deux sont en Clojure ; les factoriser lierait les applications à leur outillage"
+    :lu "a5fd653cfd45"}
    "REQ-DPT-001" {:titre "Chaque changement vérifié"
                   :statut :tenue
                   :le "2026-12-21"
