@@ -4,7 +4,8 @@
 
   It is only a place for language description, not to tell where it is supposed to be used."
   (:require
-   [auto-core.data.map :as utils-map]))
+   [auto-core.data.map :as utils-map]
+   [auto-core.schema   :as core-schema]))
 
 (defprotocol Languages
   (language [this lang-id]
@@ -55,6 +56,9 @@
   The final map consists in the base languages of auto-core and the ones of `selected-languages`
   The language data map are merged, see `merge-languages-map` for details"
   [& selected-languages-seq]
+  (core-schema/validated [:sequential [:map-of :keyword :map]]
+                         (vec selected-languages-seq)
+                         "Languages of the application are invalid")
   (->AutomatonCoreLanguages (apply merge-languages-map core-languages-dict selected-languages-seq)))
 
 (def core-languages

@@ -54,3 +54,14 @@
       (is (= "bar-fr"
              (-> (sut/make-translator [:en] sut/tempura-missing-text dict-stub)
                  (core-translator/translate [:fr] :foo [])))))))
+
+(deftest make-translator-validated-test
+  (testing "Languages and dictionaries are checked when the translator is built"
+    (is (thrown? #?(:clj Exception
+                    :cljs :default)
+                 (sut/make-translator :fr dict-stub))
+        "Languages not in a sequence")
+    (is (thrown? #?(:clj Exception
+                    :cljs :default)
+                 (sut/make-translator [:fr] {"fr" {:foo "bar"}}))
+        "A language of a dictionary which is not a keyword")))

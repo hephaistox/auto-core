@@ -44,6 +44,15 @@
      :schema schema
      :data data}))
 
+(defn validated
+  "`data` when it conforms to `schema`; otherwise throws an `ex-info` with `message` and the refusal of
+  `validate-data-humanize`. For the constructors, which validate their parameters once, when they build, not at each
+  use (REQ-SCH-009)."
+  [schema data message]
+  (if-let [refusal (validate-data-humanize schema data)]
+    (throw (ex-info message refusal))
+    data))
+
 (defn validate
   "Test the schema parameter is valid
 

@@ -10,7 +10,8 @@
   (:require
    [auto-core.log.log-levels :as log-levels]
    [auto-core.log.registry   :as log-registry]
-   [auto-core.log.strategy   :as log-strategy]))
+   [auto-core.log.strategy   :as log-strategy]
+   [auto-core.schema         :as core-schema]))
 
 (def ns-rules
   "Default rules of auto-core: they cite no namespace of another project, and apply only to the namespaces no rule of
@@ -124,15 +125,40 @@
   project-rules
   (atom []))
 
-(defn declare-project-rules!
-  "Adds `rules` to the rules of the project, after those already declared. Same shape as `ns-rules`."
+(def rules-schema
+  "Rules, as `ns-rules` describes them."
+  (let [level (into [:enum] (keys log-levels/levels-sequence))]
+    [:sequential
+     [:map
+      [:rule-id {:optional true}
+       :keyword]
+      [:re {:optional true}
+       [:fn
+        #?(:clj #(instance? java.util.regex.Pattern %)
+           :cljs regexp?)]]
+      [:env {:optional true}
+       :keyword]
+      [:min-level {:optional true}
+       level]
+      [:max-level {:optional true}
+       level]
+      [:logger :keyword]]]))
+
+(defn- validated-rules
+  "`rules` when they have the shape of `ns-rules`, as a vector; throws otherwise. Validated once, when declared: the
+  strategies built at each log macro expansion read them as they are."
   [rules]
-  (swap! project-rules into rules))
+  (vec (core-schema/validated rules-schema (vec rules) "Log rules of the project are invalid")))
+
+(defn declare-project-rules!
+  "Adds `rules` to the rules of the project, after those already declared. Same shape as `ns-rules`, checked here."
+  [rules]
+  (swap! project-rules into (validated-rules rules)))
 
 (defn reset-project-rules!
-  "Replaces the rules of the project by `rules`."
+  "Replaces the rules of the project by `rules`, checked as by `declare-project-rules!`."
   [rules]
-  (reset! project-rules (vec rules)))
+  (reset! project-rules (validated-rules rules)))
 
 (defn covers?
   "Does a rule of `rules` apply to `ns` in `env`: its regular expression matches `ns`, or it is a `:default` rule?"

@@ -84,3 +84,18 @@
            (sut/coerce [:merge [:map [:a :int]] [:map [:b :int]]]
                        {:a "1"
                         :b "2"})))))
+
+(deftest validated-test
+  (testing "Conforming data is returned as it is"
+    (is (= [:fr] (sut/validated [:sequential :keyword] [:fr] "Invalid"))))
+  (testing "Other data is refused with the message and the explained error"
+    (let [e (try (sut/validated [:sequential :keyword] ["fr"] "Invalid")
+                 (catch #?(:clj Exception
+                           :cljs :default)
+                   e
+                   e))]
+      (is (= "Invalid" (ex-message e)))
+      (is (= {:error [["should be a keyword"]]
+              :schema [:sequential :keyword]
+              :data ["fr"]}
+             (ex-data e))))))

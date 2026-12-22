@@ -49,3 +49,9 @@
                                                    :en {:lvl 1}}
                                                   {:fr {:lvl 2}})]
       (is (map? (sut/language lang :fr))))))
+
+(deftest make-automaton-core-languages-validated-test
+  (testing "Languages of the application are checked when built"
+    (is (thrown? #?(:clj Exception
+                    :cljs :default)
+                 (sut/make-automaton-core-languages {:de "Deutsch"})))))

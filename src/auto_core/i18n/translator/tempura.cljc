@@ -8,6 +8,7 @@
    [auto-core.env             :as core-env]
    [auto-core.i18n.translator :as core-translator]
    [auto-core.log             :as core-log]
+   [auto-core.schema          :as core-schema]
    [taoensso.tempura          :as tempura]))
 
 (def tempura-missing-text
@@ -57,5 +58,11 @@
   * `dicts` ordered list of dictionaries, the last one has the highest priority. A lowest priority dictionary is added with missing keys for tempura in it. You can overide in your own app
   * `main-langs` language defaulted by tempura if not found is a list to accept locales"
   [main-langs & dicts]
+  (core-schema/validated [:sequential :keyword]
+                         main-langs
+                         "Languages of the translator are invalid")
+  (core-schema/validated [:sequential [:map-of :keyword :map]]
+                         (vec dicts)
+                         "Dictionaries of the translator are invalid")
   (-> (apply create-opts dicts)
       (->TempuraTranslator main-langs)))

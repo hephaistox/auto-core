@@ -7,21 +7,28 @@
   sensitive when it is equal to a declared one: `:password` does not cover `:user/password`."
   (:refer-clojure :exclude [mask])
   (:require
-   [clojure.walk :as walk]))
+   [auto-core.schema :as core-schema]
+   [clojure.walk     :as walk]))
 
 (def masked "The value written in place of a sensitive one." "***")
 
 (defonce ^:private sensitive-keys (atom #{}))
 
-(defn declare-sensitive-keys!
-  "Adds the keys of `ks` to the sensitive keys, whose values are masked in the logs."
+(defn- validated-keys
+  "`ks`, a set or a sequence of keys, as a set; throws otherwise."
   [ks]
-  (swap! sensitive-keys into ks))
+  (set
+   (core-schema/validated [:or [:set :any] [:sequential :any]] ks "Sensitive keys are invalid")))
+
+(defn declare-sensitive-keys!
+  "Adds the keys of `ks`, a set or a sequence, to the sensitive keys, whose values are masked in the logs."
+  [ks]
+  (swap! sensitive-keys into (validated-keys ks)))
 
 (defn reset-sensitive-keys!
-  "Replaces the sensitive keys by `ks`."
+  "Replaces the sensitive keys by `ks`, a set or a sequence."
   [ks]
-  (reset! sensitive-keys (set ks)))
+  (reset! sensitive-keys (validated-keys ks)))
 
 (defn mask
   "`data` where the value of each key of `ks` is replaced by `masked`, at any depth, `ex-info` data and causes included.
