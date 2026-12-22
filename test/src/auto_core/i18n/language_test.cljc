@@ -50,8 +50,30 @@
                                                   {:fr {:lvl 2}})]
       (is (map? (sut/language lang :fr))))))
 
+(defn- refusal
+  "Data of the error raised when building `languages`, `nil` when they are accepted."
+  [& languages]
+  (try (apply sut/make-automaton-core-languages languages)
+       nil
+       (catch #?(:clj Exception
+                 :cljs :default)
+         e
+         (ex-data e))))
+
 (deftest make-automaton-core-languages-validated-test
-  (testing "Languages of the application are checked when built"
-    (is (thrown? #?(:clj Exception
-                    :cljs :default)
-                 (sut/make-automaton-core-languages {:de "Deutsch"})))))
+  (testing
+    "REQ-SCH-009: languages of the application are checked when built, the error tells which one and why"
+    (is (= {:error {:de "the description of the language should be a map"}
+            :data {:de "Deutsch"}}
+           (refusal {:de "Deutsch"})))
+    (is (= {:error {"de" "the language id should be a keyword"}
+            :data {"de" {}}}
+           (refusal {"de" {}})))
+    (is (= {:error "should be a map of language ids to their description"
+            :data [:de]}
+           (refusal [:de]))))
+  (testing "REQ-SCH-009: every map of languages is checked, not only the first one"
+    (is (= {:de nil} (:data (refusal {:fr {}} {:de nil})))))
+  (testing "Valid languages are accepted"
+    (is (nil? (refusal)))
+    (is (nil? (refusal {} {:de {:ui-text "DE"}})))))

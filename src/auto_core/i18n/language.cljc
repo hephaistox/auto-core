@@ -4,8 +4,7 @@
 
   It is only a place for language description, not to tell where it is supposed to be used."
   (:require
-   [auto-core.data.map :as utils-map]
-   [auto-core.schema   :as core-schema]))
+   [auto-core.data.map :as utils-map]))
 
 (defprotocol Languages
   (language [this lang-id]
@@ -49,6 +48,23 @@
   (-> (apply utils-map/deep-merge selected-languages-seq)
       utils-map/add-ids))
 
+(defn- languages-refusal
+  "Why `languages` is not a map of a language id (keyword) to its description (map), `nil` when it is.
+
+  Checked without `auto-core.schema`: `core-languages` is built when this namespace loads, so the ClojureScript
+  compiler would keep malli in the browser code of every application that loads it."
+  [languages]
+  (if (map? languages)
+    (not-empty (into {}
+                     (keep (fn [[lang-id description]]
+                             (cond
+                               (not (keyword? lang-id)) [lang-id
+                                                         "the language id should be a keyword"]
+                               (not (map? description))
+                               [lang-id "the description of the language should be a map"])))
+                     languages))
+    "should be a map of language ids to their description"))
+
 (defn make-automaton-core-languages
   "Create a `Languages` instance
   Params:
@@ -56,9 +72,11 @@
   The final map consists in the base languages of auto-core and the ones of `selected-languages`
   The language data map are merged, see `merge-languages-map` for details"
   [& selected-languages-seq]
-  (core-schema/validated [:sequential [:map-of :keyword :map]]
-                         (vec selected-languages-seq)
-                         "Languages of the application are invalid")
+  (doseq [selected-languages selected-languages-seq]
+    (when-let [refusal (languages-refusal selected-languages)]
+      (throw (ex-info "Languages of the application are invalid"
+                      {:error refusal
+                       :data selected-languages}))))
   (->AutomatonCoreLanguages (apply merge-languages-map core-languages-dict selected-languages-seq)))
 
 (def core-languages
