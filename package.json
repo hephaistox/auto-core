@@ -9,7 +9,7 @@
   "author": "Hephaistox <info@hephaistox.com>",
   "workspaces": [],
   "devDependencies": {
-    "shadow-cljs": "^3.6.0",
+    "shadow-cljs": "^3.7.1",
     "source-map-support": "^0.5.21"
   }
 }
