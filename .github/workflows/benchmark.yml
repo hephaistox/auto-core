@@ -1,8 +1,7 @@
 name: Benchmark
 # Once a month, the whole benchmark of the priority map is run, and its results are written in the docstring
 # of auto-core.data.priority-map (`clojure -M:bench update`). They are proposed on the `bench/monthly` branch
-# with a pull request, « Commit validation » is run on that branch, and the pull request is merged on main
-# when it succeeds (REQ-DON-013).
+# with a pull request; once every check has succeeded there, main moves to that very commit (REQ-DON-013).
 on:
   schedule:
     - cron: '0 4 1 * *'
@@ -30,8 +29,8 @@ jobs:
             ~/.m2/repository
             ~/.gitlibs
             ~/.deps.clj
-          key: cljdeps-${{ hashFiles('deps.edn', 'bb.edn') }}
-          restore-keys: cljdeps-
+          key: cljdeps-${{ github.workflow }}-${{ hashFiles('deps.edn', 'bb.edn') }}
+          restore-keys: cljdeps-${{ github.workflow }}-
       - name: Install java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -65,24 +64,20 @@ jobs:
           body: |
             Proposé par le workflow « Benchmark » (`clojure -M:bench update`) : résultats du benchmark complet
             de la file de priorité, reportés dans la docstring de `auto-core.data.priority-map`.
-            « Commit validation » est lancé sur cette branche ; la PR est fusionnée automatiquement s'il réussit.
-  validate:
+            Les contrôles sont lancés sur cette branche ; main avance sur ce même commit s'ils réussissent.
+  integrate:
     needs: measure
     if: needs.measure.outputs.operation == 'created' || needs.measure.outputs.operation == 'updated'
     permissions:
-      contents: read
-    uses: ./.github/workflows/commit_validation.yml
-    with:
-      ref: bench/monthly
-  merge:
-    needs: [measure, validate]
-    permissions:
       contents: write
       pull-requests: write
+      actions: write
     runs-on: ubuntu-24.04
     steps:
-      - name: Merge the validated results on main
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate the results, then move main to them
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ needs.measure.outputs.number }}
-        run: gh pr merge "$PR" --rebase --delete-branch -R "$GITHUB_REPOSITORY"
+        run: .github/scripts/integrate.sh "$PR"

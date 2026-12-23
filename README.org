@@ -44,7 +44,11 @@ com.github.hephaistox/auto-core {:git/sha "..."}
 | =bb clj-test test-clj -v=      | Clojure tests                                                       |
 | =bb cljs-node-test all -v=     | ClojureScript tests, on Node.js                                     |
 | =bb format=, =bb lint=         | Format and lint the code                                            |
-| =bb bp=                        | Everything to check before a push                                   |
+| =bb try=                       | Try by hand: a REPL                                                 |
+| =bb bp=                        | Fast tests before pushing: =bb format=, =bb lint=, =bb test=        |
+| =bb gha=                       | Every test, exactly what « Commit validation » runs                 |
+| =bb claude-ship -m "..."=      | Deliver: one commit, =bb bp=, push, wait for the checks             |
+| =bb claude-release -t <v>=     | Publish a version, candidate or final                               |
 | =bb vulns=                     | Fail on a dependency with a known critical or high vulnerability    |
 | =bb deps-used=                 | Fail on a delivered dependency the code does not use                |
 | =clojure -M:bench=             | Priority map benchmark; =check= is the CI guard, =update= documents |
@@ -52,9 +56,10 @@ com.github.hephaistox/auto-core {:git/sha "..."}
 | =bb deps-check=, =bb socle=    | Dependencies up to date, conformity registry to the socle           |
 | =bb repl=, =bb docs=           | REPL, API documentation                                             |
 
-The CI runs, on each push: lint, format, the Clojure and ClojureScript tests and the check that each delivered
-dependency is used (« Commit validation »), the vulnerability audit (« Vulnerabilities », every morning too), the
-benchmark guard. « Dependencies up to date » checks the pins and the conformity registry to the socle
+« Commit validation » runs =bb gha= on each push, and nothing else: a new test is added to that task. Its two parts run
+side by side: =tests= (format, lint, Clojure and ClojureScript tests, no unused dependency) and =benchmark= (the
+benchmark guard). A change of texts only starts no validation, a new push stops the former one. « Vulnerabilities » runs
+the vulnerability audit, every morning too. « Dependencies up to date » checks the pins and the conformity registry to the socle
 (=specs/socle.edn=). Every week, « Dependencies » upgrades auto-build and the Clojure dependencies, external versions
 once published since 7 days, at once for a security fix; every month, « Benchmark » updates the documented results of
 the priority map.

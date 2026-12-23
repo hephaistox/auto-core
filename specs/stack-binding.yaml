@@ -94,11 +94,10 @@ outils:
 chaineCI:
   - { etape: cache,          outil: "actions/cache, avant le premier appel de bb ou clojure", bloque: non, exigences: "REQ-NFR-007" }
   - { etape: dependancesDeBb, outil: "bb prepare, repris après 30 puis 60 s",   bloque: oui, exigences: "REQ-NFR-007" }
-  - { etape: lint,           outil: "bb lint -v",                             bloque: oui, exigences: "REQ-NFR-007" }
-  - { etape: format,         outil: "bb format -v puis git status propre",    bloque: oui, exigences: "REQ-NFR-007, socle:REQ-DPT-001" }
-  - { etape: tests,          outil: "bb gha (tests clj, puis cljs sous Node.js, dont les tests par propriété ; bb deps-used), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007, socle:REQ-STR-001, socle:REQ-DPT-003" }
-  - { etape: benchmark,      outil: "clojure -M:bench check",                 bloque: oui, exigences: "REQ-DON-013" }
-  - { etape: informations,   outil: "bb heph-info",                           bloque: non }
+  - { etape: lint,           outil: "bb lint, dans bb gha tests",             bloque: oui, exigences: "REQ-NFR-007" }
+  - { etape: format,         outil: "bb format sans changement, dans bb gha", bloque: oui, exigences: "REQ-NFR-007, socle:REQ-DPT-001" }
+  - { etape: tests,          outil: "bb gha tests (tests clj, puis cljs sous Node.js, dont les tests par propriété ; bb deps-used), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007, socle:REQ-STR-001, socle:REQ-DPT-003" }
+  - { etape: benchmark,      outil: "bb gha benchmark (clojure -M:bench check), en parallèle", bloque: oui, exigences: "REQ-DON-013" }
 
 # Dépendances à jour pour main (« Dependencies up to date », sur les pull requests vers main et sur main)
 chaineMain:

@@ -17,9 +17,9 @@
    {:titre "Sans état propre"
     :statut :derogation
     :par "REQ-SOC-002"
-    :le "2026-12-22"
     :raison
     "Les macros de journal choisissent les destinations à la compilation : les règles du projet ne peuvent pas leur être passées en argument, elles sont lues là où la macro s'étend. Les clés sensibles sont masquées par chaque destination au moment d'écrire, quel que soit l'espace de noms appelant. Ces deux réglages, déclarés une fois par l'application, restent donc dans deux atomes d'auto-core. Un troisième (echo-param), copie de celui d'auto-build, garde le niveau du dernier titre affiché pour décaler le texte : il n'agit que sur l'affichage d'un traitement, le temps de son processus. Aucun autre état n'est gardé"
+    :le "2026-12-22"
     :lu "a3fe9197038d"}
    "REQ-BIB-005" {:titre "Validation à la construction"
                   :statut :tenue
@@ -85,9 +85,9 @@
    {:titre "Bibliothèques de l'organisation d'abord"
     :statut :tenue
     :par "REQ-NFR-005"
-    :le "2026-12-22"
     :raison
     "auto-core ne dépend d'aucune bibliothèque de l'organisation : ce sont elles qui l'utilisent. auto-build n'en est pas une : c'est l'outillage de la chaîne d'intégration, pas du code d'application, il n'y a donc rien à y réutiliser. Leurs couches système et affichage se ressemblent parce que les deux sont en Clojure ; les factoriser lierait les applications à leur outillage"
+    :le "2026-12-22"
     :lu "a5fd653cfd45"}
    "REQ-DPT-001" {:titre "Chaque changement vérifié"
                   :statut :tenue
