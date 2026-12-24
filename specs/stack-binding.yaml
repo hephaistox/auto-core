@@ -86,29 +86,31 @@ outils:
   cljKondo:   { version: "2026.12.07" }
   fd:         { version: "10.5.2", installe: "binaire publié, contrôlé par son SHA-256, téléchargement repris après 30 puis 60 s" }
   zprint:     { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet" }
-  nodejs:     { version: "celle du runner Ubuntu pour les tests ; 26.15.0 pour publier la documentation" }
+  nodejs:     { version: "26.15.1, pour les tests et pour publier la documentation" }
   mavenCentral: { miroir: "https://maven-central.storage-download.googleapis.com/maven2/", secours: "https://repo1.maven.org/maven2/", exigences: "REQ-NFR-007" }
   osvDev:     { version: "API publique https://api.osv.dev/v1, sans jeton" }
 
 # Chaîne de validation (« Commit validation », à chaque push), dans l'ordre
 chaineCI:
   - { etape: cache,          outil: "actions/cache, avant le premier appel de bb ou clojure", bloque: non, exigences: "REQ-NFR-007" }
+  - { etape: paquetsNpm,     outil: "npm ci, ceux de package-lock.json, repris après 30 puis 60 s", bloque: oui, exigences: "REQ-NFR-007, socle:REQ-CHD-012" }
   - { etape: dependancesDeBb, outil: "bb prepare, repris après 30 puis 60 s",   bloque: oui, exigences: "REQ-NFR-007" }
   - { etape: lint,           outil: "bb lint, dans bb gha tests",             bloque: oui, exigences: "REQ-NFR-007" }
   - { etape: format,         outil: "bb format sans changement, dans bb gha", bloque: oui, exigences: "REQ-NFR-007, socle:REQ-DPT-001" }
   - { etape: tests,          outil: "bb gha tests (tests clj, puis cljs sous Node.js, dont les tests par propriété ; bb deps-used), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007, socle:REQ-STR-001, socle:REQ-DPT-003" }
+  - { etape: ressources,     outil: "bb resources, dans bb gha tests (images listées dans README.org)", bloque: oui, exigences: "socle:REQ-EXP-015" }
   - { etape: benchmark,      outil: "bb gha benchmark (clojure -M:bench check), en parallèle", bloque: oui, exigences: "REQ-DON-013" }
 
-# Dépendances à jour pour main (« Dependencies up to date », sur les pull requests vers main et sur main)
+# Dépendances à jour pour main (« Dependencies up to date », à chaque push et sur les pull requests)
 chaineMain:
   - { etape: dependances,    outil: "bb deps-check (pins Hephaistox sur leur main, aucun local, shadow-cljs, exigences du socle citées, registre specs/socle.edn)", bloque: "vers main seulement", exigences: "auto-build:REQ-MNT-001, auto-build:REQ-MNT-011, socle:REQ-MAJ-009, socle:REQ-DPT-004" }
   - { etape: socle,          outil: "bb socle --markdown : une issue « Socle : exigences à classer », chaque semaine et sur main", bloque: non, exigences: "socle:REQ-DPT-004" }
 
 # Workflows périodiques
 periodiques:
-  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire, ou à la demande de vulnerabilities.yml pour un correctif de sécurité", outil: "bb deps [--security] (auto-build, antq) : versions externes publiées depuis 7 jours, sauf correctif", fusion: "automatique si la validation et le contrôle des dépendances réussissent", exigences: "socle:REQ-MAJ-002, socle:REQ-MAJ-003, socle:REQ-MAJ-006, socle:REQ-MAJ-007" }
+  dependances: { workflow: dependencies.yml, cadence: "hebdomadaire, ou à la demande de vulnerabilities.yml pour un correctif de sécurité", outil: "bb deps [--security] (auto-build, antq) : versions externes publiées depuis 7 jours, sauf la version qui corrige une faille", fusion: "automatique si la validation et le contrôle des dépendances réussissent", exigences: "socle:REQ-MAJ-002, socle:REQ-MAJ-003, socle:REQ-MAJ-006, socle:REQ-MAJ-007" }
   documentation: { workflow: docs.yml, cadence: "à chaque version publiée", outil: "bb docs (codox pour Clojure et ClojureScript, specy) : gh-pages", exigences: "auto-build:REQ-DOC-010" }
-  vulnerabilites: { workflow: vulnerabilities.yml, cadence: "à chaque push et chaque matin", outil: "bb vulns (auto-build : OSV.dev, npm audit)", exigences: "REQ-NFR-010" }
+  vulnerabilites: { workflow: vulnerabilities.yml, cadence: "à chaque push et chaque matin", outil: "bb vulns (auto-build : OSV.dev, npm audit ; dépendances, outils et étapes tierces)", exigences: "REQ-NFR-010" }
   publication: { workflow: release.yml, cadence: "à la demande", outil: "bb deploy (auto-build) : version candidate puis version", exigences: "REQ-SOC-001" }
   benchmark:   { workflow: benchmark.yml, cadence: "mensuelle", outil: "clojure -M:bench update", fusion: "automatique si la validation réussit", exigences: "REQ-DON-013" }
 
@@ -116,7 +118,7 @@ actionsGitHub:                  # chacune appelée à un commit donné (socle:RE
   checkout:   { action: actions/checkout, version: "v7.0.1" }
   java:       { action: actions/setup-java, version: "v6.3.0", java: "21.0.13" }
   clojure:    { action: DeLaGuardo/setup-clojure, version: "v13.8.0" }
-  node:       { action: actions/setup-node, version: "v7.2.0", node: "26.15.0" }
+  node:       { action: actions/setup-node, version: "v7.2.0", node: "26.15.1" }
   cache:      { action: actions/cache, version: "v6.1.0" }
   statutGit:  { action: CatChen/check-git-status-action, version: "v1.4.4" }
   pullRequest: { action: peter-evans/create-pull-request, version: "v8.1.4" }

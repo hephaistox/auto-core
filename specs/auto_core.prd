@@ -206,7 +206,7 @@ product "auto-core" {
     metric {
       indicator "Part des espaces de noms cljc de src qui ont un test cljc, lancé en clj et en cljs"
       target "100 %"
-      baseline "13 sur 22 au 2026-12-08 (après retrait des ns numbers, http/url et keyword)"
+      baseline "13 sur 22 au 2026-12-08"
       measurement "Comparaison des .cljc de src et de test/unit ; bb clj-test et bb cljs-node-test"
     }
   }
@@ -603,7 +603,7 @@ product "auto-core" {
 
   constraint "Licence EPL-2.0" {
     statement "auto-core est distribué sous licence Eclipse Public License 2.0, avec la licence secondaire GPL 2.0 ou ultérieure (notice du
-               README), qui permet de le combiner aux composants d'optimisation en AGPL-3.0 ; elle remplace la CC BY-NC 4.0, qui ne convient pas à du code"
+               README), qui permet de le combiner aux composants d'optimisation en AGPL-3.0"
     source contractual
     constrains "FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007", "FEAT-008", "FEAT-009"
   }
@@ -654,7 +654,7 @@ product "auto-core" {
 
   release "R0 — Existant" {
     target-date "2026-12-08"
-    theme "Ce que fait le code de main au 2026-12-08, sans le code mort retiré depuis (nombres, HTTP, configuration, mots-clés)"
+    theme "Ce que fait le code de main au 2026-12-08"
     status shipped
     includes {
       "FEAT-001"

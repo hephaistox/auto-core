@@ -2,17 +2,21 @@
   "Tests by property, on generated inputs, of the requirements whose statement holds for any input and of the round
   trips of the code (socle:REQ-STR-001). The priority map has its own, in `auto-core.data.priority-map-test`."
   (:require
-   [auto-core.data.fixed-size-queue :as fsq]
-   [auto-core.data.map              :as core-map]
-   [auto-core.data.sequence         :as core-sequence]
-   [auto-core.log.mask              :as log-mask]
-   [auto-core.schema                :as core-schema]
-   [auto-core.string                :as core-string]
-   [auto-core.uuid                  :as core-uuid]
-   [clojure.string                  :as str]
-   [clojure.test.check.clojure-test :refer [defspec]]
-   [clojure.test.check.generators   :as gen]
-   [clojure.test.check.properties   :as prop]))
+   [auto-core.data.fixed-size-queue           :as fsq]
+   [auto-core.data.map                        :as core-map]
+   [auto-core.data.sequence                   :as core-sequence]
+   [auto-core.i18n.language                   :as core-language]
+   [auto-core.i18n.missing-translation-report :as core-report]
+   [auto-core.log.mask                        :as log-mask]
+   [auto-core.schema                          :as core-schema]
+   [auto-core.string                          :as core-string]
+   [auto-core.string.format                   :as core-format]
+   [auto-core.string.regexp                   :as core-regexp]
+   [auto-core.uuid                            :as core-uuid]
+   [clojure.string                            :as str]
+   [clojure.test.check.clojure-test           :refer [defspec]]
+   [clojure.test.check.generators             :as gen]
+   [clojure.test.check.properties             :as prop]))
 
 ;; ********************************************************************************
 ;; Generators
@@ -111,7 +115,7 @@
                               (= (first (take-last size xs)) (fsq/peek q))))))
 
 ;; ********************************************************************************
-;; Texts (REQ-TXT-002)
+;; Texts (REQ-TXT-001 to REQ-TXT-004)
 ;; ********************************************************************************
 
 (defspec limit-length-test
@@ -134,6 +138,110 @@
                    (= prefix (subs res 0 (count prefix)))
                    (= (str core-string/ellipsis suffix)
                       (subs res (- (count res) (count core-string/ellipsis) (count suffix)))))))))
+
+(def gen-format-piece
+  "A piece of a format, with its argument if it takes one, and the text both platforms should write for it."
+  (gen/one-of
+   [(gen/fmap (fn [s]
+                {:fmt s
+                 :text s})
+              gen/string-alphanumeric)
+    (gen/return {:fmt "%%"
+                 :text "%"})
+    (gen/fmap (fn [n]
+                {:fmt "%d"
+                 :args [n]
+                 :text (str n)})
+              (gen/large-integer* {:min -1000000000
+                                   :max 1000000000}))
+    (gen/fmap (fn [x]
+                {:fmt "%s"
+                 :args [x]
+                 :text (str x)})
+              (gen/one-of [gen/string-ascii gen-data]))]))
+
+(defspec format-is-the-same-on-every-platform-test
+         200
+         (prop/for-all [pieces (gen/vector gen-format-piece)]
+                       (=
+                        (str/join (map :text pieces))
+                        (apply core-format/f (str/join (map :fmt pieces)) (mapcat :args pieces)))))
+
+(def gen-re-piece
+  "A piece of a regular expression, a string or a regular expression, with a text it matches."
+  (gen/let [[fragment matched]
+            (gen/one-of
+             [(gen/fmap (fn [s] [s s]) (gen/not-empty gen/string-alphanumeric))
+              (gen/elements
+               [["[0-9]+" "42"] ["(?:ab|cd)" "cd"] ["\\." "."] ["a/b" "a/b"] ["x?" ""]])])
+            re? gen/boolean]
+    {:piece (if re? (re-pattern fragment) fragment)
+     :fragment fragment
+     :matched matched}))
+
+(defspec assemble-re-test
+         200
+         (prop/for-all [pieces (gen/not-empty (gen/vector gen-re-piece))]
+                       (let [res (apply core-regexp/assemble-re (map :piece pieces))]
+                         (and (= (core-regexp/stringify (re-pattern (str/join (map :fragment
+                                                                                   pieces))))
+                                 (core-regexp/stringify res))
+                              (some? (re-matches res (str/join (map :matched pieces))))))))
+
+(defspec full-sentence-re-test
+         200
+         (prop/for-all [pieces
+                        (gen/not-empty (gen/vector gen-re-piece))
+                        before
+                        gen/string-alphanumeric
+                        after
+                        gen/string-alphanumeric]
+                       (let [matched (str/join (map :matched pieces))
+                             res (core-regexp/full-sentence-re (apply core-regexp/assemble-re
+                                                                      (map :piece pieces)))]
+                         (and (some? (re-find res matched))
+                              (nil? (re-find res (str before "\n" matched)))
+                              (nil? (re-find res (str matched "\n" after)))))))
+
+;; ********************************************************************************
+;; Translation (REQ-TRD-006, REQ-TRD-007)
+;; ********************************************************************************
+
+(def gen-languages
+  "Languages of an application, some of them being base ones."
+  (gen/map (gen/elements [:fr :en :pl :de :es])
+           (gen/map (gen/elements [:ui-text :desc :flag]) gen/string-alphanumeric {:max-elements 3})
+           {:max-elements 4}))
+
+(defspec languages-of-an-application-test
+         200
+         (prop/for-all [declared (gen/vector gen-languages 0 3)]
+                       (let [base (core-language/languages core-language/core-languages)
+                             expected (apply merge-with merge base declared)
+                             res (apply core-language/make-automaton-core-languages declared)]
+                         (=
+                          (into {} (map (fn [[id language]] [id (assoc language :id id)])) expected)
+                          (core-language/languages res)))))
+
+(defspec missing-translations-test
+         200
+         (prop/for-all
+          [dictionary
+           (gen/map (gen/elements [:fr :en :pl])
+                    (gen/map gen-key gen/string-alphanumeric {:max-elements 4})
+                    {:max-elements 3})
+           expected
+           (gen/set (gen/elements [:fr :en :pl]) {:max-elements 3})
+           excluded
+           (gen/set gen-key {:max-elements 3})]
+          (= (into {}
+                   (for [k [:a :b :c :d :e]
+                         :let [translated (set (filter #(contains? (get dictionary %) k) expected))]
+                         :when (and (seq translated)
+                                    (not= translated expected)
+                                    (not (contains? excluded k)))]
+                     [k translated]))
+             (into {} (core-report/key-with-missing-languages dictionary expected excluded)))))
 
 ;; ********************************************************************************
 ;; Sensitive data masked (REQ-LOG-017)

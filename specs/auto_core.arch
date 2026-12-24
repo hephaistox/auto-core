@@ -404,7 +404,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle:REQ-CHD-011, socle:REQ-CHD-012), versions des outils dans .github/tool-versions.env (socle:REQ-MAJ-008) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
         technology "GitHub Actions, Ubuntu 24.04, Java 21, Node.js"
         satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013, REQ-SOC-001] {
-      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, dépendances livrées toutes utilisées, garde-fou du benchmark de la file de priorité, sur chaque push"
+      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, dépendances livrées toutes utilisées, images toutes listées avec leur licence, garde-fou du benchmark de la file de priorité, sur chaque push"
           satisfies [REQ-NFR-003, REQ-NFR-007, REQ-DON-013] {
         requires Journalisation
         requires ExecutionDesEtapes
@@ -417,10 +417,10 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
       component DependancesTenuesAJour :: "dependencies.yml, deps_check.yml et dependabot_merge.yml, copiés d'auto-build par bb copy : mise à jour hebdomadaire, versions externes publiées depuis 7 jours, dépendances Hephaistox à jour vers main, registre du socle contrôlé, fusion des mises à jour validées (exigences d'auto-build:REQ-MNT) ; docs.yml, copié de même, publie la documentation de chaque version (auto-build:REQ-DOC-010)"
           satisfies [REQ-SOC-001] {
       }
-      component ControleDesVulnerabilites :: "vulnerabilities.yml, copié d'auto-build : bb vulns à chaque push et chaque matin ; un échec sur main lance « Dependencies » en correctif de sécurité"
+      component ControleDesVulnerabilites :: "vulnerabilities.yml, copié d'auto-build : bb vulns à chaque push et chaque matin, étapes tierces comprises ; un échec sur main, ou la faille d'un outil corrigeable, lance « Dependencies » en correctif de sécurité"
           satisfies [REQ-NFR-010] {
       }
-      component PublicationDUneVersion :: "release.yml, copié d'auto-build : seule voie de publication ; version candidate une fois que rien ne la bloque sur GitHub, puis version finale sur son commit une fois épinglé par auto-opti, auto-web et auto-sim sur leur main validé, après bb vulns et bb deps-used"
+      component PublicationDUneVersion :: "release.yml, copié d'auto-build : seule voie de publication ; version candidate une fois que rien ne la bloque sur GitHub, puis version finale sur son commit une fois épinglé par chacun de ses consommateurs internes sur sa branche d'intégration validée, après bb vulns et bb deps-used"
           satisfies [REQ-SOC-001] {
       }
     }

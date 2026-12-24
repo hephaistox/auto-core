@@ -1,20 +1,24 @@
-{:deps {com.github.hephaistox/auto-build {:git/sha "d69580fa3a9e33819c3fb27d0f86c60d9866fff1"}}
+{:deps {com.github.hephaistox/auto-build {:git/sha "f7ec54ac2bc17b5f4c211d7e85ef320f95b23676"}}
+ :mvn/repos {"central" {:url "https://maven-central.storage-download.googleapis.com/maven2/"}
+             "maven-central" {:url "https://repo1.maven.org/maven2/"}}
  :paths []
  :tasks
- {:init
-  (do
-    ;; The internal consumers proving a version candidate on their main before the final version, read by
-    ;; deploy, claude-ship and tidy
-    (def release-consumers
-      {:coordinate "com.github.hephaistox/auto-core"
-       :consumers
-       ["hephaistox/auto-opti" "hephaistox/auto-web" "hephaistox/auto-sim" "hephaistox/agora"]})
-    ;; The path of a commit, read by claude-ship
-    (def path
-      {:kind :library
-       :checks ["Commit validation" "Vulnerabilities" "Dependencies up to date"]
-       :texts "\\.(md|org)$|^docs/"
-       :release release-consumers}))
+ {:init (do
+          ;; Every internal consumer, with its integration branch when it is not main: each proves a version candidate
+          ;; there before the final version; read by deploy, claude-ship and tidy
+          (def release-consumers
+            {:coordinate "com.github.hephaistox/auto-core"
+             :consumers ["hephaistox/auto-opti"
+                         "hephaistox/auto-web"
+                         "hephaistox/auto-sim"
+                         "hephaistox/auto-js"
+                         "hephaistox/agora@la"]})
+          ;; The path of a commit, read by claude-ship
+          (def path
+            {:kind :library
+             :checks ["Commit validation" "Vulnerabilities" "Dependencies up to date"]
+             :texts "\\.md$"
+             :release release-consumers}))
   :requires [[auto-build.os.exit-codes] [auto-build.os.exiting :refer [exit]]]
   bp {:doc "Fast tests before pushing, run by claude-ship: the rest is tested on GitHub"
       :task (do (shell "bb format") (shell "bb lint") (shell "bb test"))}
@@ -99,12 +103,15 @@
   {:doc
    "Every test, exactly what the workflow « Commit validation » runs, part by part: a new one is added here"
    :requires [[auto-build.tasks.gha :as gha] [auto-build.echo :refer [level1-header]]]
-   :task (exit (gha/gha
-                level1-header
-                "."
-                [["tests"
-                  ["bb lint" "bb clj-test test-clj -v" "bb cljs-node-test all -v" "bb deps-used"]]
-                 ["benchmark" ["clojure -M:bench check"]]]))}
+   :task (exit (gha/gha level1-header
+                        "."
+                        [["tests"
+                          ["bb lint"
+                           "bb clj-test test-clj -v"
+                           "bb cljs-node-test all -v"
+                           "bb deps-used"
+                           "bb resources"]]
+                         ["benchmark" ["clojure -M:bench check"]]]))}
   heph-info {:doc "Hephaistox project info"
              :requires [[auto-build.tasks.heph-info :as heph-info]
                         [auto-build.echo :refer [level1-header]]]
@@ -119,6 +126,12 @@
         :requires [[auto-build.tasks.repl :as build-repl] [auto-build.echo :refer [level1-header]]]
         :task (-> (build-repl/repl level1-header "." (current-task) [:cljs-deps :test-clj] 7002)
                   exit)}
+  resources {:doc
+             "Fail when an image, a font or a sound is not listed with its licence in README.org"
+             :requires [[auto-build.tasks.resources :as build-resources]
+                        [auto-build.echo :refer [level1-header]]]
+             :task (-> (build-resources/resources level1-header ".")
+                       exit)}
   socle
   {:doc
    "Requirements of the socle to classify in specs/socle.edn, with their text and the entry to write"

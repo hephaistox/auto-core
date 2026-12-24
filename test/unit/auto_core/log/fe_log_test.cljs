@@ -18,15 +18,17 @@
          (macroexpand '(sut/log [:auto-core.log.registry/print] :fatal "foo" "bar")))
       "Macroexpansion is resolving until the key of the chosen method"))
 
-(comment
-  (macroexpand '(sut/log-exception [:auto-core.log.registry/print] :trace (ex-info "foo" {}) "bar"))
-  ;((clojure.core/apply
-  ;  clojure.core/juxt
-  ;  (auto-core.log.fe-log/logger-ids-to-logger-fns
-  ;   [:auto-core.log.registry/print]))
-  ; "auto-core.log.fe-log-test" :trace
-  ; (ex-info "foo" {}))
-)
+(deftest log-exception-test
+  (is (= '((clojure.core/apply
+            clojure.core/juxt
+            (auto-core.log.fe-log/logger-ids-to-logger-fns [:auto-core.log.registry/print]))
+           "auto-core.log.fe-log-test"
+           :trace
+           "bar"
+           (ex-info "foo" {}))
+         (macroexpand
+          '(sut/log-exception [:auto-core.log.registry/print] :trace (ex-info "foo" {}) "bar")))
+      "The exception and the message are given to every logger"))
 
 (deftest trace-test
   (is (= "" (with-out-str (sut/log [:auto-core.log.registry/no-op] :trace "foo" "bar")))
