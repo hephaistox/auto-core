@@ -200,7 +200,7 @@
    {:titre "Chaque changement vérifié"
     :statut :tenue
     :preuve
-    ".github/workflows/commit_validation.yml, à chaque push : bb gha (formatage, lint, 127 tests clj, 98 cljs, réussis le 2026-12-24) ; seuls les changements de fichiers Markdown en sont exclus, aucun contrôle ne les lit"
+    ".github/workflows/commit_validation.yml, à chaque push : bb gha (formatage, lint, 127 tests clj, 98 cljs, réussis le 2026-12-24), quels que soient les fichiers touchés"
     :le "2026-12-24"
     :lu "c420d42bb2b5"}
    "REQ-DPT-002"

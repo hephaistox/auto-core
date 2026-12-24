@@ -877,9 +877,9 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
         fixées dans .github/tool-versions.env, hors des workflows, que seul bb deps met à jour (socle:REQ-CHD-012,
         socle:REQ-MAJ-008) ; un refus passager de Maven Central ou de GitHub ne fait pas échouer la validation
         (socle:REQ-CHD-011), un test qui échoue n'est pas repris. Les paquets npm sont ceux de package-lock.json.
-        Seuls les fichiers Markdown sont des textes : README.org tient la liste des images, que bb resources lit. bb gha donne le même résultat sur le poste
+        Tout commit est validé, quels que soient les fichiers touchés. bb gha donne le même résultat sur le poste
         (auto-build:REQ-QUA-013) ; un nouveau push arrête la validation du précédent"
-    "Quand un commit qui ne change pas que des textes est poussé sur une branche du dépôt d'auto-core, la CI doit
+    "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit
      lancer bb gha, et rien d'autre (format, lint, tests Clojure et ClojureScript sous Node.js, dépendances inutiles,
      images absentes de la liste des ressources et, en parallèle, seuil de performance de REQ-DON-013), sur Ubuntu 24.04, avec Java, Node.js et chaque outil à la
      version fixée dans .github/tool-versions.env, chaque action appelée à un commit donné, en reprenant deux fois,

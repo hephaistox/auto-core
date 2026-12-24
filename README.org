@@ -60,7 +60,7 @@ com.github.hephaistox/auto-core {:git/sha "..."}
 « Commit validation » runs =bb gha= on each push, and nothing else: a new test is added to that task. Its two parts run
 side by side: =tests= (format, lint, Clojure and ClojureScript tests, no unused dependency,
 no image missing from the list below) and =benchmark= (the
-benchmark guard). A change of Markdown texts only starts no validation, a new push stops the former one. « Vulnerabilities » runs
+benchmark guard). Whatever the files changed, every commit is validated; a new push stops the former one. « Vulnerabilities » runs
 the vulnerability audit, every morning too. « Dependencies up to date » checks the pins and the conformity registry to the socle
 (=specs/socle.edn=). Every week, « Dependencies » upgrades auto-build and the Clojure dependencies, external versions
 once published since 7 days, the one that fixes a vulnerability at once; every month, « Benchmark » updates the documented results of
@@ -69,7 +69,7 @@ the priority map.
 A version is published by the « Release » workflow only (=gh workflow run release.yml -f tag=… -f message=…=): a
 candidate =<version>-rc.<n>= first, once nothing blocks it on GitHub (no stray branch, pull request nor issue labelled
 « bloquant », the workflows green), then =<version>= on the commit of a candidate, once every
-internal consumer pins it on its validated integration branch: auto-opti, auto-web, auto-sim, auto-js and agora, declared in
+internal consumer pins it on its validated =main=: auto-opti, auto-web, auto-sim and agora, declared in
 =bb.edn= (=release-consumers=).
 
 auto-core imposes no logging backend on the JVM: the application declares its own (log4j2, logback…), found by
