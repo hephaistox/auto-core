@@ -26,6 +26,10 @@
                                   gen/uuid
                                   (gen/return nil)])))
 
+(def ^:private gen-written
+  "Data `write-edn` prints: a string is written as it is, the text of an edn file already."
+  (gen/such-that (complement string?) gen-edn 100))
+
 (defn- edn-file
   "Path of a file of a temporary directory, not created yet."
   []
@@ -35,7 +39,7 @@
 
 (defspec write-then-read-test
          50
-         (prop/for-all [content gen-edn]
+         (prop/for-all [content gen-written]
                        (let [{:keys [status]} (sut/write-edn @filepath nil content)]
                          (and (= :success status)
                               (= {:status :success
