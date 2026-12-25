@@ -32,18 +32,65 @@ System tools (clj, Unix), the same as auto-build's, only the root prefix differs
 - *Command line treatments* (=auto-core.os.cli-opts=, =auto-core.echo.*=, =auto-core.os.exiting=): options, headers and steps, exit codes.
 - *Files and commands* (=auto-core.os.*=, =auto-core.code.formatter=): external commands and their output, files and paths, edn files.
 
+Web applications (=auto-core.web.*=, formerly the project auto-web, =auto-web.*=):
+- Language: the base languages are extended by the application; the language is in the path of the
+  address (=/fr/…=), an address without one is redirected to the visitor's (=lang= cookie, =Accept-Language=,
+  else the default), the paths of a page's language versions; the =lang= cookie (=Secure=, =SameSite=Lax=)
+  only keeps a choice that is not the visitor's default; in the browser, the page's language and the choice of
+  a language; translation dictionaries.
+- Choice of the language and of the display mode, light, dark or automatic (=auto-core.web.http-request.preferences=): two
+  drop-down lists and what the server does of a choice, without JavaScript; =auto_core/web/js/preferences.js= spares the button.
+- Reserved accesses (=auto-core.web.secret/same?=): a password or a token compared in constant time, refused when no secret is set.
+- Server middlewares: exception handling, by its class and its stack, never its message (=auto-core.web.middleware/exception-trace=),
+  language of the request, rate limits with slowing
+  down and proof of work (=auto-core.web.middleware.rate-limits=, its browser side in =auto_core/web/js/proof.js=, which loads
+  =proof-solver.js= at the first request sent).
+- Operations (=auto-core.web.ops.*=), what a site does to be watched (socle:REQ-JRN, socle:REQ-JRW, socle:REQ-EXP,
+  socle:REQ-TST): security events alerted past a threshold, anonymous counts and their reserved view, JavaScript errors
+  alerted, the vigie's heartbeat, =/health=. Settings from the environment are read by =auto-core.env-var=. The application keeps its values
+  and its services — storage, mail, clock — and hands them in: auto-core holds no database nor mail server.
+  =auto_core/web/js/errors.js= reports the browser's JavaScript errors, =auto-core.web.ops.csp-report= receives the
+  violations of the content security policy, =tools/js-error-e2e.mjs= proves the JavaScript error chain end to
+  end; the scripts and the tool are copied by the application's =ext_src.edn=.
+- Domain (=auto-core.web.domain.*=, cljc): the rules, counts, decisions and texts behind the middlewares and the operations,
+  without any technology.
+- Local storage of the browser (=auto-core.web.local-storage=).
+
 * Usage
 Add auto-core to your =deps.edn=, pinned on a commit of =main=:
 #+begin_src clojure
 com.github.hephaistox/auto-core {:git/sha "..."}
 #+end_src
 
+One dependency serves the server and the browser: Clojure loads its =.clj= and =.cljc= files, ClojureScript compiles its
+=.cljs= and =.cljc= ones.
+
+* Delivered resources
+What a site receives from auto-core and delivers with its own code (socle:REQ-LIV-001, socle:REQ-LIV-002, socle:REQ-EXP-002):
+no font, image nor icon, no journal configuration (the site has its own), no test file. A resource added to
+=resources= is added to this list, one that no longer serves leaves it.
+
+| File                                        | Provenance                                    | Licence |
+|---------------------------------------------+-----------------------------------------------+---------|
+| =resources/auto_core/web/js/proof.js=            | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
+| =resources/auto_core/web/js/proof-solver.js=     | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
+| =resources/auto_core/web/js/preferences.js=      | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
+| =resources/auto_core/web/js/errors.js=           | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
+| =tools/js-error-e2e.mjs=, =tools/audit.mjs= | auto-core, copied into each site, never served | EPL-2.0 |
+
+* Accessibility
+=bb browser-test= checks every page of the catalogue with axe-core, WCAG 2.2 A and AA, light and dark, at 1366 and 320 pixels:
+a defect fails the validation. *No screen reader has been tried* on what auto-core renders, neither NVDA, VoiceOver nor TalkBack: an
+automatic check sees only a part of the defects. A site tries its own pages, and says so in its accessibility statement.
+
 * Development
 | Command                        | What it does                                                        |
 |--------------------------------+---------------------------------------------------------------------|
 | =bb clj-test test-clj -v=      | Clojure tests                                                       |
 | =bb cljs-node-test all -v=     | ClojureScript tests, on Node.js                                     |
-| =bb format=, =bb lint=         | Format and lint the code                                            |
+| =bb browser-test=              | Tests in a real Chrome, then the catalogue and its audit            |
+| =bb catalogue=                 | Web features in each of their states, on http://localhost:9606      |
+| =bb format=, =bb lint=         | Format and lint: Clojure, JavaScript, style sheets, shell scripts   |
 | =bb try=                       | Try by hand: a REPL                                                 |
 | =bb bp=                        | Fast tests before pushing: =bb format=, =bb lint=, =bb test=        |
 | =bb gha=                       | Every test, exactly what « Commit validation » runs                 |
@@ -57,9 +104,9 @@ com.github.hephaistox/auto-core {:git/sha "..."}
 | =bb deps-check=, =bb socle=    | Dependencies up to date, conformity registry to the socle           |
 | =bb repl=, =bb docs=           | REPL, API documentation                                             |
 
-« Commit validation » runs =bb gha= on each push, and nothing else: a new test is added to that task. Its two parts run
+« Commit validation » runs =bb gha= on each push, and nothing else: a new test is added to that task. Its three parts run
 side by side: =tests= (format, lint, Clojure and ClojureScript tests, no unused dependency,
-no image missing from the list below) and =benchmark= (the
+no image missing from the list below), =browser= (=bb browser-test=) and =benchmark= (the
 benchmark guard). Whatever the files changed, every commit is validated; a new push stops the former one. « Vulnerabilities » runs
 the vulnerability audit, every morning too. « Dependencies up to date » checks the pins and the conformity registry to the socle
 (=specs/socle.edn=). Every week, « Dependencies » upgrades auto-build and the Clojure dependencies, external versions
@@ -69,8 +116,11 @@ the priority map.
 A version is published by the « Release » workflow only (=gh workflow run release.yml -f tag=… -f message=…=): a
 candidate =<version>-rc.<n>= first, once nothing blocks it on GitHub (no stray branch, pull request nor issue labelled
 « bloquant », the workflows green), then =<version>= on the commit of a candidate, once every
-internal consumer pins it on its validated =main=: auto-opti, auto-web, auto-sim and agora, declared in
+internal consumer pins it on its validated =main=: auto-opti, auto-sim, landing and agora, declared in
 =bb.edn= (=release-consumers=).
+
+=bb format= and =bb lint= need the npm packages (=npm ci=) and shellcheck (=brew install shellcheck=). A site gets the same
+checks on its scripts by copying =tools/scripts.mjs= and =tools/biome-base.json=, with its own =biome.json=.
 
 auto-core imposes no logging backend on the JVM: the application declares its own (log4j2, logback…), found by
 =clojure.tools.logging=.

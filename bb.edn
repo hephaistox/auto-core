@@ -9,7 +9,7 @@
           (def release-consumers
             {:coordinate "com.github.hephaistox/auto-core"
              :consumers
-             ["hephaistox/auto-opti" "hephaistox/auto-web" "hephaistox/auto-sim" "hephaistox/agora"]
+             ["hephaistox/auto-opti" "hephaistox/auto-sim" "hephaistox/landing" "hephaistox/agora"]
              :not-awaited {"hephaistox/auto-js" "set aside, see the README of the monorepo"}})
           ;; The path of a commit, read by claude-ship
           (def path
@@ -19,6 +19,12 @@
   :requires [[auto-build.os.exit-codes] [auto-build.os.exiting :refer [exit]]]
   bp {:doc "Fast tests before pushing, run by claude-ship: the rest is tested on GitHub"
       :task (do (shell "bb format") (shell "bb lint") (shell "bb test"))}
+  browser-test
+  {:doc "Tests in a real Chrome: the cljs ones, then the features of the catalogue, then its audit"
+   :task (do (shell "npx shadow-cljs release catalogue cljs-browser-test")
+             (shell "node test/javascript/browser-tests.mjs --audit"))}
+  catalogue {:doc "Demonstration catalogue of the web features, on http://localhost:9606"
+             :task (do (shell "npx shadow-cljs release catalogue") (shell "clojure -M:catalogue"))}
   claude-release
   {:doc "Publish a version, candidate 1.2.3-rc.1 or final 1.2.3, by the Release workflow"
    :requires [[auto-build.tasks.ship :as ship] [auto-build.echo :refer [level1-header]]]
@@ -91,11 +97,12 @@
         :requires [[auto-build.tasks.docs :as build-docs] [auto-build.echo :refer [level1-header]]]
         :task (-> (build-docs/docs level1-header "." (current-task) "gh-pages" "codox")
                   exit)}
-  format {:doc "Format source code"
+  format {:doc "Format source code: Clojure, JavaScript, style sheets and shell scripts"
           :requires [[auto-build.tasks.formatting :as task-format]
                      [auto-build.echo :refer [level1-header]]]
-          :task (-> (task-format/format level1-header "." (current-task))
-                    exit)}
+          :task (let [code (task-format/format level1-header "." (current-task))]
+                  (when-not (zero? code) (exit code))
+                  (shell "node tools/scripts.mjs format"))}
   gha
   {:doc
    "Every test, exactly what the workflow « Commit validation » runs, part by part: a new one is added here"
@@ -108,16 +115,20 @@
                            "bb cljs-node-test all -v"
                            "bb deps-used"
                            "bb resources"]]
+                         ["browser" ["bb browser-test"]]
                          ["benchmark" ["clojure -M:bench check"]]]))}
   heph-info {:doc "Hephaistox project info"
              :requires [[auto-build.tasks.heph-info :as heph-info]
                         [auto-build.echo :refer [level1-header]]]
              :task (-> (heph-info/heph-info level1-header (current-task) ".")
                        exit)}
-  lint {:doc "Lint source code"
+  lint {:doc "Lint source code: Clojure, JavaScript, style sheets and shell scripts"
         :requires [[auto-build.tasks.lint :as task-lint] [auto-build.echo :refer [level1-header]]]
-        :task (-> (task-lint/lint level1-header ["src" "test"] "." (current-task))
-                  exit)}
+        :task
+        (let [code
+              (task-lint/lint level1-header ["src" "test" "env/catalogue/src"] "." (current-task))]
+          (when-not (zero? code) (exit code))
+          (shell "node tools/scripts.mjs lint"))}
   repl {:doc "Clojure repl based on cider"
         :override-builtin true
         :requires [[auto-build.tasks.repl :as build-repl] [auto-build.echo :refer [level1-header]]]

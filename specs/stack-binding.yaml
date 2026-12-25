@@ -1,4 +1,4 @@
-# Liaison technique de auto_core.arch : bibliothèques et outils effectivement utilisés, avec les versions du dépôt
+# Liaison technique de auto_core.arch et auto_core_web.arch : bibliothèques et outils effectivement utilisés, avec les versions du dépôt
 # (deps.edn, package.json, bb.edn, .github/workflows).
 stack: clojure
 
@@ -8,6 +8,10 @@ conventions:
   sources:
     bibliotheque: src             # une seule racine : .clj (OutilsSysteme, adaptateurs JVM), .cljc (NoyauPortable) et .cljs côte à côte, rangés par espace de noms
     tests: test/unit               # tests clj, cljc et cljs côte à côte ; ressources de test dans test/resources
+    ressources: resources          # scripts copiés par les sites, livrés avec src
+    navigateur: test/browser, test/javascript   # dans Chrome seulement (bb browser-test)
+    catalogue: env/catalogue       # catalogue de démonstration, non livré (REQ-NFR-119)
+    outils: tools                  # copiés par les sites, et par la chaîne
   namespaces:                     # composant de l'architecture → espaces de noms
     Journal: auto-core.log, auto-core.log.strategy, auto-core.log.static-ns-level, auto-core.log.registry, auto-core.log.log-levels, auto-core.log.mask
     JournalServeur: auto-core.log.be-log, auto-core.log.be-registry, auto-core.log.tools-logging, auto-core.log.terminal
@@ -26,8 +30,29 @@ conventions:
     Edn: auto-core.os.edn-utils, auto-core.os.edn-utils.impl.reader
     Formateur: auto-core.code.formatter
     Sortie: auto-core.os.exit-codes, auto-core.os.exiting
+    # auto_core_web.arch
+    Domaine: auto-core.web.domain.*
+    Limites: auto-core.web.middleware.rate-limits
+    EvenementsDeSecurite: auto-core.web.ops.security-events, auto-core.web.ops.csp-report
+    Frequentation: auto-core.web.ops.stats, auto-core.web.ops.stats-view
+    ErreursJs: auto-core.web.ops.js-errors
+    SurveillanceDeLaVigie: auto-core.web.ops.vigie
+    Sante: auto-core.web.ops.health
+    Secrets: auto-core.web.secret
+    Erreurs: auto-core.web.middleware
+    LangueServeur: auto-core.web.http-request.lang, auto-core.web.middleware
+    PreferencesDAffichage: auto-core.web.http-request.preferences, resources/auto_core/web/js/preferences.js
+    Langues: auto-core.web.lang
+    LangueNavigateur: auto-core.web.lang-fe
+    Stockage: auto-core.web.local-storage
+    PreuveNavigateur: resources/auto_core/web/js/proof.js, resources/auto_core/web/js/proof-solver.js
+    Audit: tools/audit.mjs
+    OutilsDeLaChaine: tools/ci-tools.sh, tools/scripts.mjs, tools/biome-base.json
+    RemonteeDesErreurs: resources/auto_core/web/js/errors.js
+    PreuveDeBoutEnBout: tools/js-error-e2e.mjs
   distribution:
     consommation: "git :git/sha dans le deps.edn de chaque projet (com.github.hephaistox/auto-core), épinglé sur main"
+    copie: "fichiers des OutilsCopies copiés par bb copy d'après le ext_src.edn du site"
     licence: "EPL-2.0 (LICENSE.md, package.json)"
 
 types:
@@ -41,6 +66,10 @@ types:
   struct: map                     # décrite par un schéma malli quand elle est validée
   enum: keyword
   NomDEnvironnement: keyword
+  Requete: "requête ring (map)"
+  Reponse: "réponse ring (map)"
+  Traitement: "fonction ring requête → réponse"
+  IdDeLangue: keyword
   interface: fonctions publiques ou macros d'un espace de noms
 
 protocols:
@@ -52,12 +81,14 @@ protocols:
   "Appel JavaScript":                    { client: clojurescript, endpoint: "console du navigateur ou de Node.js", codec: aucun }
   "Ligne de commande":                   { client: terminal, endpoint: "fonction -main", codec: arguments-de-ligne-de-commande }
   "Processus":                           { client: babashka.process, endpoint: outil-en-ligne-de-commande, codec: lignes-de-texte }
+  "HTTP":              { client: "navigateur, Node.js 22 ou vigie", endpoint: "traitement ring du site", codec: "JSON ou formulaire" }
 
 # Composant → bibliothèque (deps.edn, :deps)
 libraries:
   langage:          { lib: org.clojure/clojure, version: "fournie par la CLI 1.12.8.1686" }
   journalJvm:       { lib: org.clojure/tools.logging, version: "1.3.2" }                         # JournalServeur
   schemas:          { lib: metosin/malli, version: "0.20.4" }                                    # Validation
+  json:             { lib: metosin/jsonista, version: "1.1.1" }                                  # Frequentation, ErreursJs
   uuid:             { lib: danlentz/clj-uuid, version: "0.2.5" }                                 # Identifiants, clj
   uuidChronologique: { lib: com.yetanalytics/colossal-squuid, version: "0.1.5", exclusions: "org.clojure/clojurescript" }
   traduction:       { lib: com.taoensso/tempura, version: "1.5.4" }                              # Traducteur
@@ -74,6 +105,8 @@ outillage:
   benchmark:        { lib: criterium/criterium, version: "0.4.6", portee: "alias :bench" }
   documentation:    { lib: codox/codox, version: "0.10.8", portee: "alias :codox, :codox-cljs pour l'API ClojureScript" }
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
+  audit:            { lib: "axe-core ^4.14.1 (npm), Chrome sans interface", portee: "tools/audit.mjs, test/javascript/browser-tests.mjs" }
+  scripts:          { lib: "@biomejs/biome 2.6.11, @wasm-fmt/shfmt 0.3.0 (npm), shellcheck", portee: "tools/scripts.mjs : bb format, bb lint" }
   outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
 
 # Outils (versions fixées dans .github/tool-versions.env, lu par les workflows et seul tenu à jour par bb deps,
@@ -87,6 +120,7 @@ outils:
   fd:         { version: "10.5.2", installe: "binaire publié, contrôlé par son SHA-256, téléchargement repris après 30 puis 60 s" }
   zprint:     { version: "1.3.0", configuration: "~/.zprintrc avec :search-config? true, puis .zprintrc du projet" }
   nodejs:     { version: "26.15.1, pour les tests et pour publier la documentation" }
+  copies:     { fichier: tools/ci-tools.sh, outils: "Chrome, shellcheck, contrôlés par leur SHA-256 ; ImageMagick et Inter, installés par les sites seulement" }
   mavenCentral: { miroir: "https://maven-central.storage-download.googleapis.com/maven2/", secours: "https://repo1.maven.org/maven2/", exigences: "REQ-NFR-007" }
   osvDev:     { version: "API publique https://api.osv.dev/v1, sans jeton" }
 
@@ -99,6 +133,7 @@ chaineCI:
   - { etape: format,         outil: "bb format sans changement, dans bb gha", bloque: oui, exigences: "REQ-NFR-007, socle:REQ-DPT-001" }
   - { etape: tests,          outil: "bb gha tests (tests clj, puis cljs sous Node.js, dont les tests par propriété ; bb deps-used), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007, socle:REQ-STR-001, socle:REQ-DPT-003" }
   - { etape: ressources,     outil: "bb resources, dans bb gha tests (images listées dans README.org)", bloque: oui, exigences: "socle:REQ-EXP-015" }
+  - { etape: navigateur,     outil: "bb gha browser (bb browser-test : tests cljs dans Chrome, essai et audit du catalogue), en parallèle", bloque: oui, exigences: "REQ-NFR-107, REQ-NFR-119" }
   - { etape: benchmark,      outil: "bb gha benchmark (clojure -M:bench check), en parallèle", bloque: oui, exigences: "REQ-DON-013" }
 
 # Dépendances à jour pour main (« Dependencies up to date », à chaque push et sur les pull requests)

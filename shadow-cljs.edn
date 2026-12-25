@@ -2,8 +2,15 @@
                          :runner-ns shadow.test.browser
                          :target :browser-test
                          :test-dir "tmp/browser-test"}
+          :catalogue {:modules {:main {:init-fn auto-core.web.catalogue-ui/init}}
+                      :output-dir "target/catalogue/ui"
+                      :target :browser}
+          :cljs-browser-test {:ns-regexp "-test$"
+                              :runner-ns auto-core.web.runner
+                              :target :browser-test
+                              :test-dir "target/catalogue/tests"}
           :ltest {:autorun true
-                  :ns-regexp "-test$"
+                  :ns-regexp "^(?!auto-core\\.web\\.(lang-fe|local-storage)-test$).*-test$"
                   :output-to "tmp/ltest.js"
                   :target :node-test}}
  :deps {:aliases [:cljs-deps]}

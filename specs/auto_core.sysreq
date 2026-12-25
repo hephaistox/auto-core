@@ -10,10 +10,11 @@
 // Fichiers (FIC), exigences non fonctionnelles (NFR), Adoption du socle (SOC).
 // Identifiants RETIRÉS, à ne pas réutiliser, car leur préfixe est celui d'un autre projet : REQ-JRN-001 à 017, devenues
 // REQ-LOG-001 à 017, et REQ-AFF-001 à 005, devenues REQ-CON-001 à 005 (préfixes du socle) ; REQ-ERR-001, devenue
-// REQ-EXC-001 (préfixe d'auto-web). Retirées car le socle les porte (socle_depot.sysreq) : REQ-NFR-009 et REQ-NFR-011,
+// REQ-EXC-001 (préfixe de auto_core_web.sysreq). Retirées car le socle les porte (socle_depot.sysreq) : REQ-NFR-009 et REQ-NFR-011,
 // devenues socle:REQ-COD-001 et socle:REQ-DPT-003.
 // Une exigence d'un autre projet est citée avec son nom : socle:REQ-CHD-012 (dépôt hephaistox/auto-socle),
 // auto-build:REQ-MNT-001.
+// Les exigences des espaces de noms auto-core.web.* sont dans auto_core_web.sysreq ; aucun identifiant n'est dans les deux.
 
 // -----------------------------------------------------------------------------
 // Journal
@@ -881,7 +882,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
         (auto-build:REQ-QUA-013) ; un nouveau push arrête la validation du précédent"
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit
      lancer bb gha, et rien d'autre (format, lint, tests Clojure et ClojureScript sous Node.js, dépendances inutiles,
-     images absentes de la liste des ressources et, en parallèle, seuil de performance de REQ-DON-013), sur Ubuntu 24.04, avec Java, Node.js et chaque outil à la
+     images absentes de la liste des ressources et, en parallèle, tests dans un navigateur (REQ-NFR-107) et seuil de performance de REQ-DON-013), sur Ubuntu 24.04, avec Java, Node.js et chaque outil à la
      version fixée dans .github/tool-versions.env, chaque action appelée à un commit donné, en reprenant deux fois,
      après 30 puis 60 secondes, un téléchargement refusé, et en passant par un miroir de Maven Central, Maven Central
      restant en secours."
@@ -912,7 +913,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
 }
 
 // -----------------------------------------------------------------------------
-// Adoption du socle — auto-core est une bibliothèque sans interface
+// Adoption du socle — auto-core est une bibliothèque qui livre du code web
 // -----------------------------------------------------------------------------
 
 requirements "Adoption du socle" scoped-to AutoCore {
@@ -920,13 +921,13 @@ requirements "Adoption du socle" scoped-to AutoCore {
 
   REQ-SOC-001 "Paramètres du socle" : ubiquitous
     source "Constraint: Socle ; socle:REQ-DPT-004"
-    :: "auto-core est un dépôt et une bibliothèque sans interface : il adopte socle_bibliotheque.sysreq, qui inclut
-        socle_depot.sysreq ; chaque exigence de ces fichiers s'applique à lui sans qu'il la cite, et son registre
-        specs/socle.edn classe chacune. Ici, ses seuls paramètres ; ses dérogations sont posées par REQ-SOC-002, REQ-SCH-009 et REQ-IDT-002. Chaque paramètre est tenu
+    :: "auto-core est un dépôt et une bibliothèque qui livre du code web : il adopte socle_bibliotheque_web.sysreq, qui inclut
+        ceux de tout dépôt, bibliothèque, interface et code web (REQ-SOC-101) ; chaque exigence de ces fichiers s'applique à lui sans qu'il la cite, et son registre
+        specs/socle.edn classe chacune. Ici, ses seuls paramètres ; ses dérogations sont posées par REQ-SOC-002, REQ-SCH-009, REQ-IDT-002 et REQ-SOC-103. Chaque paramètre est tenu
         par son exigence : REQ-NFR-001, REQ-NFR-003 et REQ-NFR-004 (socle:REQ-BIB-001, socle:REQ-BIB-002), REQ-NFR-007
         (socle:REQ-DPT-001, socle:REQ-CHD-011, socle:REQ-CHD-012), REQ-NFR-010 (socle:REQ-MAJ-004, socle:REQ-SEC-014),
         REQ-NFR-008 (socle:REQ-DPT-002), REQ-NFR-005 (socle:REQ-COD-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
-        version finale (socle:REQ-BIB-009), sont auto-opti, auto-web, auto-sim et agora, attendus sur leur main et déclarés
+        version finale (socle:REQ-BIB-009), sont auto-opti, auto-sim, landing et agora, attendus sur leur main et déclarés
         dans bb.edn (release-consumers, socle:REQ-BIB-016) ; auto-js, projet mis de côté, n'est pas attendu. Les workflows et tâches d'auto-build
         réalisent le reste : publication par la chaîne (release.yml), contrôle des vulnérabilités et des dépendances
         livrées (bb vulns, bb deps-used), mises à jour (bb deps, Dependabot). Le registre est contrôlé par bb deps-check

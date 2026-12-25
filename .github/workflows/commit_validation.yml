@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         # The parts of `bb gha`, side by side
-        part: [tests, benchmark]
+        part: [tests, browser, benchmark]
     runs-on: ubuntu-24.04
     steps:
       - name: Commit already validated
@@ -75,15 +75,15 @@ jobs:
           clj-kondo: ${{ env.CLJ_KONDO_VERSION }}
           zprint: ${{ env.ZPRINT_VERSION }}
       - name: Install node
-        # Runs shadow-cljs and the ClojureScript tests, in the part « tests » only (socle:REQ-CHD-012)
-        if: steps.commit.outputs.accepted != 'true' && (matrix.part == 'tests')
+        # Runs shadow-cljs and the ClojureScript tests, in the parts « tests » and « browser » (socle:REQ-CHD-012)
+        if: steps.commit.outputs.accepted != 'true' && (matrix.part != 'benchmark')
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install the npm packages
         # Those of package-lock.json, so npx runs the shadow-cljs fixed there (socle:REQ-CHD-012); a refused download is
         # tried again 30 then 60 s later (socle:REQ-CHD-011)
-        if: steps.commit.outputs.accepted != 'true' && (matrix.part == 'tests')
+        if: steps.commit.outputs.accepted != 'true' && (matrix.part != 'benchmark')
         run: |
           for attempt in 1 2 3; do
             npm ci --no-audit --no-fund && exit 0
@@ -122,6 +122,13 @@ jobs:
           mkdir -p ~/.local/bin
           cp "$RUNNER_TEMP/fd-v$FD_VERSION-x86_64-unknown-linux-musl/fd" ~/.local/bin/fd
           echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Install shellcheck
+        # For `bb lint`; the version of the runner is not fixed (socle:REQ-CHD-012)
+        if: steps.commit.outputs.accepted != 'true' && (matrix.part == 'tests')
+        run: bash tools/ci-tools.sh shellcheck
+      - name: Install Chrome
+        if: steps.commit.outputs.accepted != 'true' && (matrix.part == 'browser')
+        run: bash tools/ci-tools.sh chrome
       - name: bb gha ${{ matrix.part }}
         if: steps.commit.outputs.accepted != 'true'
         # A dependency source that refuses a download (429), fails (5xx) or does not answer is tried again, 30 then 60 s

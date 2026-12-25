@@ -1,0 +1,272 @@
+// Modèle de domaine de la partie web d'auto-core.
+// auto-core est une bibliothèque, pas un service : ses briques sont des fonctions Clojure appelées dans le serveur du
+// site ou dans le navigateur. Pas de commande, d'événement de domaine ni de dépôt : les comptes vivent en mémoire
+// (atomes) et le stockage durable appartient à l'application, atteinte par des services qu'elle donne.
+// Les règles, comptes et décisions sont dans auto-core.web.domain.* (cljc), que les espaces de noms du serveur appellent.
+// Le nom du code est rappelé entre crochets : [auto-core.web.middleware.rate-limits/limiter].
+
+organization Hephaistox :: "Sites et applications web d'Hephaistox" {
+
+  subdomain ProtectionDesSites core :: "Borner ce qu'une source peut demander, freiner puis faire payer un abus avant de le refuser"
+  subdomain ExploitationSansSuivi core :: "Savoir ce qui arrive au site — sécurité, fréquentation, erreurs, vigie, santé — sans garder de donnée personnelle"
+  subdomain LangueDuVisiteur supporting :: "Servir le site dans la langue du visiteur, parmi celles du site"
+
+  context AutoWeb (web) :: "La partie web d'auto-core : les espaces de noms auto-core.web.*" {
+    models ProtectionDesSites, ExploitationSansSuivi, LangueDuVisiteur
+
+    // #########################################################################
+    // Limites de débit
+    // #########################################################################
+    module Limites :: "Règles, comptes par fenêtre, ralentissement, défis et preuves [auto-core.web.domain.limits, auto-core.web.middleware.rate-limits]" {
+      exposes { Limiter }
+
+      api interface Limiter :: "Ce que le site appelle pour protéger un point d'entrée" {
+        exposes Limiteur.decider
+        exposes ReglageDesLimites.regler
+        exposes ReglageDesLimites.source
+      }
+
+      enum Portee :: "Ce que compte une règle [:scope]" {
+        parSource :: "Une source (adresse hachée, /64 en IPv6) ; par défaut"
+        parEmpreinte :: "Une source, son navigateur et sa langue"
+        globale :: "Toutes les sources ensemble"
+      }
+
+      value Regle :: "Une limite de débit sur une fenêtre [rule]" {
+        fields {
+          nom : string required
+          fenetreMs : long required :: "Durée de la fenêtre glissante"
+          max : int required :: "Requêtes permises dans la fenêtre"
+          portee : Portee default("parSource")
+          ralentirA : decimal default("0.8") :: "Fraction de max au-delà de laquelle les réponses sont retardées"
+          preuveA : decimal default("0.9") :: "Fraction de max au-delà de laquelle une preuve de calcul est exigée"
+        }
+        invariants {
+          maxPositif :: "Une règle permet au moins une requête" {
+            max > 0 and fenetreMs > 0
+            enforcement rejection
+          }
+          seuilsOrdonnes :: "On ralentit avant d'exiger une preuve ; au-delà de 1, aucune preuve n'est jamais exigée" {
+            ralentirA <= preuveA
+            enforcement rejection
+          }
+        }
+      }
+
+      value Source :: "Ce qu'une limite compte : jamais l'adresse en clair" {
+        fields {
+          empreinte : string required :: "Hachage salé de la dernière adresse publique vue par le relais"
+        }
+      }
+
+      value Defi :: "Défi de preuve de calcul donné à un client qui sait calculer (428)" {
+        fields {
+          graine : string required
+          difficulte : int required :: "Nombre de bits nuls exigés en tête du hachage"
+          expireA : long required
+        }
+      }
+
+      value Verdict :: "Ce que décide le limiteur pour une requête" {
+        fields {
+          decision : string required :: "laisser, retarder, exigerUnePreuve ou refuser"
+          regle : string optional
+          delaiMs : long optional :: "Au plus 2 000"
+          reessayerApresS : long optional :: "Avec un refus 429"
+        }
+      }
+
+      entity Limiteur :: "Comptes d'un ensemble de règles, créés une fois et partagés par les traitements reconstruits [limiter]" {
+        identity nom : string
+        fields {
+          regles : list<Regle> ordered
+          preuvesVues : set<string> :: "Preuves déjà acceptées : une preuve ne vaut qu'une fois"
+        }
+        operations {
+          decider(source: Source, maintenant: long, preuveFournie: string) : Verdict :: "Compte la requête puis décide, de la règle la plus contraignante" {
+            unsafe
+            precondition preuveNeuve :: "Une preuve fournie n'a pas encore servi" {
+              if preuveFournie is defined { not (preuvesVues contains preuveFournie) }
+            } rejects "Preuve déjà utilisée : nouveau défi"
+          }
+        }
+      }
+
+      domain service ReglageDesLimites :: "Réglage des règles par l'environnement et calcul de la source [scale-rules, source]" {
+        operations {
+          regler(regles: list<Regle>, facteur: decimal) : list<Regle> :: "Multiplie les maximums par un facteur, puis applique les valeurs propres à une règle" {
+            safe
+          }
+          source(adresses: list<string>) : Source :: "Dernière adresse publique de la chaîne du relais, hachée" {
+            safe
+          }
+        }
+      }
+    }
+
+    // #########################################################################
+    // Exploitation
+    // #########################################################################
+    module Exploitation :: "Sécurité, fréquentation, erreurs JavaScript, vigie et santé [auto-core.web.domain.*, auto-core.web.ops.*]" {
+      exposes { Surveiller }
+      requires { ServicesDuSite }
+
+      api interface Surveiller :: "Ce que le site appelle pour être surveillé" {
+        exposes SuiviDeSecurite.enregistrer
+        exposes SuiviDeSecurite.recevoirUnSignalement
+        exposes ComptesDuJour.compter
+        exposes SuiviDesErreursJs.recevoir
+        exposes Vigie.recevoirPouls
+        exposes Vigie.controler
+        exposes Sante.verifier
+      }
+
+      spi interface ServicesDuSite :: "Ce que l'application donne à auto-core" {
+        describes ServicesDeLApplication
+        alerter(sujet: string, corps: string) : boolean
+        enregistrerLesComptes(jour: string, comptes: map<string, long>) : boolean
+        verifierUnService(nom: string) : EtatDUnService
+        quandUnEvenement(sorte: SorteDEvenement, requete: string) : boolean :: "Ce que fait en plus un événement : le compter par page, par exemple [on-event!]"
+        reponseIntrouvable(requete: string) : int :: "Réponse du site à une adresse inconnue [not-found]"
+        dejaCompteAujourdhui(jour: string, erreur: string) : boolean :: "Le stockage compte-t-il déjà cette erreur JavaScript ce jour ? [counted-today?]"
+        estLaSurveillance(requete: string) : boolean :: "La requête vient-elle de la surveillance de l'exploitant, comptée à part ? [monitor?]"
+      }
+
+      enum SorteDEvenement :: "Sortes d'événements de sécurité [kind] : celles qu'auto-core enregistre, et celles que le site choisit" {
+        requeteTropGrande :: "413 et 431 [oversized-request]"
+        requeteRejetee :: "400 qu'aucun traitement n'enregistre [rejected-request]"
+        echecDAuthentification :: "401 [authentication-failure]"
+        accesRefuse :: "403 [access-refused]"
+        violationDeContenu :: "Signalement de violation de la politique de contenu [csp-violation]"
+        entreeInvalide :: "Signalement de violation non conforme [invalid-input]"
+        limiteDepassee :: "Choisie par le site, au refus du limiteur qui connaît la règle"
+        autre :: "Toute autre sorte que le site choisit : comptée, alertée seulement si elle a un seuil"
+      }
+
+      enum EtatDUnService {
+        ok
+        failed
+        notConfigured
+      }
+
+      value EvenementDeSecurite :: "Un événement journalisé sur une ligne, sans adresse en clair ni identifiant d'utilisateur ; chaque champ coupé à 200 caractères" {
+        fields {
+          sorte : SorteDEvenement required
+          source : string required :: "Empreinte, jamais l'adresse"
+          methode : string optional
+          adresse : string optional :: "Adresse demandée"
+          detail : string optional :: "Raison : la règle dépassée, la directive violée…"
+          a : long required
+        }
+      }
+
+      domain service SuiviDeSecurite :: "Journal, comptes et alertes [auto-core.web.ops.security-events, auto-core.web.ops.csp-report]" {
+        operations {
+          enregistrer(evenement: EvenementDeSecurite) : boolean :: "Journalise, compte, et alerte au-delà du seuil au plus une fois par heure" {
+            unsafe
+          }
+          recevoirUnSignalement(corps: string) : boolean :: "Signalement de violation de la politique de contenu, lu selon un schéma fermé sans dépasser 8 Kio : une violation de contenu par directive, sinon une entrée invalide [auto-core.web.ops.csp-report]" {
+            unsafe
+          }
+        }
+      }
+
+      entity ComptesDuJour :: "Comptes anonymes d'un jour UTC, remis au stockage de l'application [auto-core.web.ops.stats]" {
+        identity jour : string
+        fields {
+          requetes : long
+          parCode : map<string, long>
+          consultations : map<string, long>
+          provenances : map<string, long>
+          robots : long
+          vigie : long
+        }
+        operations {
+          compter(chemin: string, statut: int, dureeMs: long, robot: boolean) : ComptesDuJour :: "Ajoute une requête aux comptes" {
+            unsafe
+          }
+          remettre() : boolean :: "Remet les comptes au stockage ; les garde s'il échoue" {
+            unsafe
+          }
+        }
+      }
+
+      domain service SuiviDesErreursJs :: "Alerte d'une erreur nouvelle par jour, d'un afflux par heure [auto-core.web.ops.js-errors]" {
+        operations {
+          recevoir(nom: string, robot: boolean) : boolean :: "Ignore robots et vigie ; alerte si l'erreur est nouvelle du jour" {
+            unsafe
+          }
+        }
+      }
+
+      entity Vigie :: "État de la surveillance par la vigie [auto-core.web.ops.vigie]" {
+        identity site : string
+        fields {
+          dernierPouls : long optional
+          premierControle : long optional :: "Point de départ du silence quand aucun pouls n'est arrivé"
+          enSilence : boolean
+          silencePermisMs : long
+        }
+        operations {
+          recevoirPouls(jeton: string, maintenant: long) : boolean :: "Reconnaît la vigie à son jeton, comparé en temps constant ; au retour, alerte" {
+            unsafe
+          }
+          controler(maintenant: long) : boolean :: "Chaque minute : alerte une fois quand le silence dépasse le silence permis" {
+            unsafe
+          }
+        }
+      }
+
+      domain service Sante :: "Réponse /health [auto-core.web.ops.health]" {
+        operations {
+          verifier(services: list<string>) : map<string, EtatDUnService> :: "État de chaque service ; 503 dès qu'un service échoue" {
+            safe
+          }
+        }
+      }
+
+      infrastructure service ServicesDeLApplication :: "Services du site : stockage, e-mail, horloge" {
+        described-by ServicesDuSite
+        operations {
+          alerter(sujet: string, corps: string) : boolean
+          enregistrerLesComptes(jour: string, comptes: map<string, long>) : boolean
+          verifierUnService(nom: string) : EtatDUnService
+          quandUnEvenement(sorte: SorteDEvenement, requete: string) : boolean
+          reponseIntrouvable(requete: string) : int
+          dejaCompteAujourdhui(jour: string, erreur: string) : boolean
+          estLaSurveillance(requete: string) : boolean
+        }
+      }
+    }
+
+    // #########################################################################
+    // Langue
+    // #########################################################################
+    module Langue :: "Langue d'une requête et de la page [auto-core.web.lang, auto-core.web.http-request.lang, auto-core.web.lang-fe]" {
+      exposes { ChoisirLaLangue }
+
+      api interface ChoisirLaLangue {
+        exposes ChoixDeLaLangue.choisir
+      }
+
+      value DemandeDeLangue :: "Ce que la requête dit de la langue" {
+        fields {
+          chemin : string optional :: "Premier segment du chemin de l'adresse : /fr/…"
+          cookie : string optional :: "Choix fait par le visiteur lors d'une visite précédente"
+          navigateur : string optional :: "En-tête Accept-Language"
+        }
+      }
+
+      domain service ChoixDeLaLangue :: "Langue du chemin ; sans elle, langue du visiteur vers laquelle rediriger" {
+        operations {
+          choisir(demande: DemandeDeLangue, langues: set<string>, parDefaut: string) : string :: "Le chemin, sinon le cookie, sinon le navigateur, sinon la langue par défaut ; une langue que le site n'a pas est ignorée, d'où qu'elle vienne" {
+            safe
+          }
+          choixGarde(langue: string, navigateur: string, langues: set<string>, parDefaut: string) : boolean :: "Un choix n'est gardé dans le cookie que s'il diffère de la langue que le visiteur aurait sans choisir" {
+            safe
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
 // auto-core n'a pas de modèle de domaine (.domain) : bibliothèque technique, sans métier ; l'architecture
 // (auto_core.arch) relie directement les exigences aux composants.
 // Les fonctionnalités décrivent l'existant : leur statut est delivered.
+// La partie web (auto-core.web.*) a sa fiche : auto_core_web.prd.
 // Les histoires encore à construire portent la mention « à construire », avec leur issue.
 
 product "auto-core" {
@@ -12,7 +13,7 @@ product "auto-core" {
           comportent de la même façon en Clojure et en ClojureScript."
 
   problem {
-    situation "Hephaistox développe des bibliothèques (auto-opti, auto-js, auto-web, auto-sim) et des applications
+    situation "Hephaistox développe des bibliothèques (auto-opti, auto-js, auto-sim) et des applications
                (landing, applications clientes) en Clojure et en ClojureScript. Toutes ont besoin de journaliser,
                de valider leurs données, de générer des identifiants, de manipuler des textes et des structures de
                données, et certaines de tourner en ligne de commande ou en traitement par lots."
@@ -30,7 +31,7 @@ product "auto-core" {
     "Partager un socle de code commun avec auto-build — auto-build n'est pas du code d'application mais l'outillage de la chaîne d'intégration : il construit, vérifie et publie les projets, auto-core s'exécute dans les applications. Leurs couches système et affichage se ressemblent parce que les deux sont écrits en Clojure ; les factoriser lierait les applications à leur outillage, et l'outillage à une bibliothèque qu'il construit. Chacun garde donc les siennes, tenues identiques à la main"
     "Fournir les tâches de construction, de test et de publication des projets — cela relève d'auto-build"
     "Dépendre d'un environnement d'exécution particulier — ce qui ne tourne que sur une plateforme est isolé dans un espace de noms clj ou cljs"
-    "Fournir les composants propres à une plateforme de présentation — le routage, le rendu, le middleware ou les sessions côté web (cela relève d'auto-web), tout comme les composants d'interface natifs d'Android ou d'iOS — auto-core reste sous la couche de présentation, indépendant de la plateforme"
+    "Mêler au noyau les composants propres à une plateforme de présentation — le middleware et l'exploitation web sont à part, dans auto-core.web.* (auto_core_web.prd), que le noyau n'appelle jamais ; le routage, le rendu et les composants d'interface natifs d'Android ou d'iOS restent aux applications — le noyau reste sous la couche de présentation, indépendant de la plateforme"
     "Fournir les briques d'optimisation ou de simulation — cela relève d'auto-opti et d'auto-sim"
     "Réimplémenter les bibliothèques externes qu'il utilise — auto-core les enveloppe pour en offrir une interface stable, il ne les remplace pas"
     "S'engager à soutenir les projets extérieurs — ils sont tolérés (persona secondaire), sans garantie de support ni de stabilité d'API ; la licence EPL-2.0 n'interdit pas leur usage"
@@ -41,7 +42,7 @@ product "auto-core" {
   // ---------------------------------------------------------------------------
 
   persona "Développeur d'une bibliothèque Automaton" {
-    role "Développeur d'auto-opti, auto-js, auto-web ou auto-sim, qui écrit du code métier en cljc"
+    role "Développeur d'auto-opti, auto-js ou auto-sim, qui écrit du code métier en cljc"
     goals {
       "Écrire une fois un code qui tourne en Clojure et en ClojureScript"
       "Vérifier les données échangées entre briques sans écrire de contrôles à la main"
@@ -413,7 +414,7 @@ product "auto-core" {
     addresses "Présenter l'application dans la langue de l'utilisateur"
     advances "Comportement identique en Clojure et en ClojureScript"
     non-goals {
-      "Fournir les fonctions de traduction propres au web (requête, entête de langue) — cela relève d'auto-web"
+      "Fournir les fonctions de traduction propres au web (requête, entête de langue) — cela relève d'auto-core.web (auto_core_web.prd)"
     }
     stories {
       US-011 "En tant que développeur d'une application, je veux traduire un texte dans la langue de l'utilisateur,
@@ -609,8 +610,8 @@ product "auto-core" {
   }
 
   constraint "Socle" {
-    statement "auto-core est une bibliothèque Hephaistox sans interface : il adopte socle_bibliotheque.sysreq du socle
-               (dépôt public hephaistox/auto-socle), qui inclut socle_depot.sysreq, et respecte chacune de leurs
+    statement "auto-core est une bibliothèque Hephaistox qui livre du code web : il adopte socle_bibliotheque_web.sysreq du socle
+               (dépôt public hephaistox/auto-socle) et les fichiers qu'il inclut, et respecte chacune de leurs
                exigences, présente ou à venir, sauf ses dérogations ; son registre specs/socle.edn classe chacune. Les
                exigences du socle qui visent les applications ne s'appliquent pas à lui : s'il aide les applications à
                les respecter, ce n'est qu'un effet de bord"

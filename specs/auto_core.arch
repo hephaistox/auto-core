@@ -6,6 +6,7 @@
 // Deux conteneurs : le noyau portable (cljc, avec ses adaptateurs clj et cljs), utilisable sur toutes les plateformes,
 // et les outils système (clj seul, copies d'auto-build), utilisables seulement sur la JVM, sous Linux et macOS.
 // Aucun composant du noyau portable n'appelle les outils système.
+// La partie web (auto-core.web.*), qui appelle le noyau et que le noyau n'appelle jamais, est dans auto_core_web.arch.
 // Convention de données : une chaîne ne sert qu'à l'affichage ; toute autre valeur énumérable (environnement,
 // identifiant de langue, destination, niveau…) est un mot-clé, jamais une chaîne.
 
@@ -17,7 +18,7 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
   // ===========================================================================
   person Developpeur :: "Développeur d'une bibliothèque Automaton ou d'une application Hephaistox ; lance aussi les traitements par lots de son application"
 
-  externalSystem ProjetHephaistox :: "Projet qui dépend d'auto-core : bibliothèques Automaton (auto-opti, auto-js, auto-web, auto-sim) et applications" {
+  externalSystem ProjetHephaistox :: "Projet qui dépend d'auto-core : bibliothèques Automaton (auto-opti, auto-js, auto-sim) et applications" {
     provides TraitementParLots
     consumes Journalisation
     consumes ValidationDesDonnees
