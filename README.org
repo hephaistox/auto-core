@@ -22,15 +22,10 @@ The reference is the specification in [[file:specs/][specs/]]: the product ([[fi
 Portable core (cljc, same API on the JVM, in the browser and on Node.js):
 - *Logs* (=auto-core.log=): six levels, the loggers chosen at compile time by namespace and environment. auto-core's rules are only defaults: a project declares its own with =(auto-core.log/declare-rules! [...])=, and the values of its sensitive keys are masked with =(auto-core.log/declare-sensitive-keys! #{:password})=.
 - *Schemas* (=auto-core.schema=): Malli validation with readable explanations, default values, lossless conversion of received data (=coerce=).
-- *Identifiers* (=auto-core.uuid=): uuids sortable by creation time, or unguessable.
-- *Data structures* (=auto-core.data.*=): maps, sequences, fixed-size queue, immutable priority map.
-- *Portable texts* (=auto-core.string.*=): format, shorten, split, regular expressions, terminal colors.
-- *Translation* (=auto-core.i18n.*=): tempura translator, base languages (fr, en, pl) that an application extends, missing translation report.
+- *Data structures* (=auto-core.data.*=): maps, immutable priority map.
+- *Portable texts* (=auto-core.string=): shorten and trim.
+- *Languages* (=auto-core.i18n.language=): base languages (fr, en, pl) that an application extends.
 - *Environment* (=auto-core.env=, =auto-core.env-var=): execution environment, system properties, and settings read from environment variables with their production default.
-
-System tools (clj, Unix), the same as auto-build's, only the root prefix differs:
-- *Command line treatments* (=auto-core.os.cli-opts=, =auto-core.echo.*=, =auto-core.os.exiting=): options, headers and steps, exit codes.
-- *Files and commands* (=auto-core.os.*=, =auto-core.code.formatter=): external commands and their output, files and paths, edn files.
 
 Web applications (=auto-core.web.*=, formerly the project auto-web, =auto-web.*=):
 - Language: the base languages are extended by the application; the language is in the path of the

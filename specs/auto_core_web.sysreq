@@ -1345,7 +1345,7 @@ requirements "Adoption du socle" scoped-to AutoWeb {
   REQ-SOC-103 "Hasard de sécurité imprévisible" : ubiquitous
     source "Constraint: Socle"
     source "src/auto_core/web/middleware/rate_limits.clj:random-bytes, challenge ; src/auto_core/web/ops/security_events.clj:tracker"
-    :: "Écarte socle:REQ-BIB-015 pour le code web, comme REQ-IDT-002 pour les identifiants : ses seuls tirages sont le sel des empreintes de source, le secret qui signe les défis et
+    :: "Écarte socle:REQ-BIB-015 pour le code web : ses seuls tirages sont le sel des empreintes de source, le secret qui signe les défis et
         l'aléa de chaque défi. Rejoués à partir d'une graine, ils laisseraient retrouver une adresse ou forger une preuve. Une
         application peut donner le secret et le sel du limiteur, pas l'aléa d'un défi. Vérifiée hors test : relecture du code"
     "auto-core doit tirer ses sels, ses secrets et l'aléa de ses défis du générateur cryptographique de la plateforme, sans graine."

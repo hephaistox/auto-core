@@ -6,8 +6,8 @@ conventions:
   rootNamespace: auto-core
   build: deps-edn
   sources:
-    bibliotheque: src             # une seule racine : .clj (OutilsSysteme, adaptateurs JVM), .cljc (NoyauPortable) et .cljs côte à côte, rangés par espace de noms
-    tests: test/unit               # tests clj, cljc et cljs côte à côte ; ressources de test dans test/resources
+    bibliotheque: src             # une seule racine : .clj (adaptateurs JVM, serveur web), .cljc (NoyauPortable) et .cljs côte à côte, rangés par espace de noms
+    tests: test/unit               # tests clj, cljc et cljs côte à côte
     ressources: resources          # scripts copiés par les sites, livrés avec src
     navigateur: test/browser, test/javascript   # dans Chrome seulement (bb browser-test)
     catalogue: env/catalogue       # catalogue de démonstration, non livré (REQ-NFR-119)
@@ -18,18 +18,10 @@ conventions:
     JournalNavigateur: auto-core.log.fe-log, auto-core.log.fe-registry, auto-core.log.print
     LectureDeLEnvironnement: auto-core.env, auto-core.java-properties, auto-core.env-var
     Validation: auto-core.schema
-    Identifiants: auto-core.uuid
-    Donnees: auto-core.data.map, auto-core.data.sequence, auto-core.data.priority-map, auto-core.data.fixed-size-queue
-    TextesPortables: auto-core.string, auto-core.string.format, auto-core.string.regexp
+    Donnees: auto-core.data.map, auto-core.data.priority-map
+    TextesPortables: auto-core.string
     ErreursPortables: auto-core.error
-    Traducteur: auto-core.i18n.language, auto-core.i18n.translator, auto-core.i18n.translator.tempura, auto-core.i18n.missing-translation-report
-    LigneDeCommande: auto-core.os.cli-opts
-    Commandes: auto-core.os.cmd
-    Echo: auto-core.echo, auto-core.echo.base, auto-core.echo.headers, auto-core.os.colorized-text
-    Fichiers: auto-core.os.file, auto-core.os.filename
-    Edn: auto-core.os.edn-utils, auto-core.os.edn-utils.impl.reader
-    Formateur: auto-core.code.formatter
-    Sortie: auto-core.os.exit-codes, auto-core.os.exiting
+    Traducteur: auto-core.i18n.language
     # auto_core_web.arch
     Domaine: auto-core.web.domain.*
     Limites: auto-core.web.middleware.rate-limits
@@ -79,8 +71,6 @@ protocols:
   "Expansion de macro cljs":             { client: "macro exécutée sur la JVM", endpoint: "code cljs généré", codec: aucun }
   "tools.logging":                       { client: org.clojure/tools.logging, endpoint: "moteur choisi par l'application", codec: aucun }
   "Appel JavaScript":                    { client: clojurescript, endpoint: "console du navigateur ou de Node.js", codec: aucun }
-  "Ligne de commande":                   { client: terminal, endpoint: "fonction -main", codec: arguments-de-ligne-de-commande }
-  "Processus":                           { client: babashka.process, endpoint: outil-en-ligne-de-commande, codec: lignes-de-texte }
   "HTTP":              { client: "navigateur, Node.js 22 ou vigie", endpoint: "traitement ring du site", codec: "JSON ou formulaire" }
 
 # Composant → bibliothèque (deps.edn, :deps)
@@ -89,12 +79,6 @@ libraries:
   journalJvm:       { lib: org.clojure/tools.logging, version: "1.3.2" }                         # JournalServeur
   schemas:          { lib: metosin/malli, version: "0.20.4" }                                    # Validation
   json:             { lib: metosin/jsonista, version: "1.1.1" }                                  # Frequentation, ErreursJs
-  uuid:             { lib: danlentz/clj-uuid, version: "0.2.5" }                                 # Identifiants, clj
-  uuidChronologique: { lib: com.yetanalytics/colossal-squuid, version: "0.1.5", exclusions: "org.clojure/clojurescript" }
-  traduction:       { lib: com.taoensso/tempura, version: "1.5.4" }                              # Traducteur
-  lignesDeCommande: { lib: org.clojure/tools.cli, version: "1.4.256" }                           # LigneDeCommande
-  fichiers:         { lib: babashka/fs, version: "0.5.35" }                                      # Fichiers
-  processus:        { lib: babashka/process, version: "0.6.27" }                                 # Commandes
 
 # Bibliothèques des alias (développement, tests, CI)
 outillage:

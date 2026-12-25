@@ -3,15 +3,15 @@
 // auto-core n'a pas de modèle de domaine (.domain) : c'est une bibliothèque technique, sans métier ; les contextes
 // ci-dessous (scoped-to) nomment des familles de fonctions, que specs/auto_core.arch découpe en composants.
 // Le système nommé dans les énoncés est « auto-core » : la bibliothèque clj/cljs/cljc utilisée par les projets
-// Hephaistox. Les traitements, commandes, affichage et fichiers reprennent les énoncés d'auto-build, avec
-// « traitement » pour « tâche ».
-// Contextes : Journal (LOG), Validation (SCH), Identifiants (IDT), Structures de données (DON), Textes (TXT),
-// Traduction (TRD), Environnement (ENV), Erreurs (EXC), Traitements en ligne de commande (TRT, CON), Commandes externes (EXT),
-// Fichiers (FIC), exigences non fonctionnelles (NFR), Adoption du socle (SOC).
+// Hephaistox.
+// Contextes : Journal (LOG), Validation (SCH), Structures de données (DON), Textes (TXT),
+// Langues (TRD), Environnement (ENV), Erreurs (EXC), exigences non fonctionnelles (NFR), Adoption du socle (SOC).
 // Identifiants RETIRÉS, à ne pas réutiliser, car leur préfixe est celui d'un autre projet : REQ-JRN-001 à 017, devenues
 // REQ-LOG-001 à 017, et REQ-AFF-001 à 005, devenues REQ-CON-001 à 005 (préfixes du socle) ; REQ-ERR-001, devenue
 // REQ-EXC-001 (préfixe de auto_core_web.sysreq). Retirées car le socle les porte (socle_depot.sysreq) : REQ-NFR-009 et REQ-NFR-011,
-// devenues socle:REQ-COD-001 et socle:REQ-DPT-003.
+// devenues socle:REQ-COD-001 et socle:REQ-DPT-003. Retirées le 2026-12-25 avec le code qu'aucun projet n'utilisait :
+// REQ-IDT-001 à 003, REQ-DON-006 à 008, REQ-TXT-001 et 003 à 005, REQ-TRD-001 à 003, 005 et 007, REQ-TRT-001 à 012,
+// REQ-CON-001 à 005, REQ-EXT-001 à 011, REQ-FIC-001 à 009, REQ-NFR-005 et 006.
 // Une exigence d'un autre projet est citée avec son nom : socle:REQ-CHD-012 (dépôt hephaistox/auto-socle),
 // auto-build:REQ-MNT-001.
 // Les exigences des espaces de noms auto-core.web.* sont dans auto_core_web.sysreq ; aucun identifiant n'est dans les deux.
@@ -225,39 +225,11 @@ requirements "Validation des données" scoped-to Validation {
     :: "Application à auto-core de socle:REQ-BIB-005 : une erreur de paramètre se voit là où elle est faite, une seule
         fois. Sont visés les objets qu'auto-core construit pour l'application : ses règles de journal
         (declare-project-rules!, reset-project-rules!), ses clés sensibles (declare-sensitive-keys!,
-        reset-sensitive-keys!), le traducteur (make-translator), les langues (make-automaton-core-languages) et la file
-        de priorité (REQ-DON-012). La file de taille fixe en est exclue, copie de celle d'auto-build (REQ-NFR-005)"
+        reset-sensitive-keys!), les langues (make-automaton-core-languages) et la file de priorité
+        (REQ-DON-012)"
     "Si un paramètre d'un objet qu'auto-core construit pour l'application n'a pas la forme attendue, alors auto-core
      doit refuser de le construire, en levant une erreur qui dit quel paramètre est invalide et pourquoi."
     priority should
-}
-
-// -----------------------------------------------------------------------------
-// Identifiants
-// -----------------------------------------------------------------------------
-
-requirements "Identifiants" scoped-to Identifiants {
-  prd-source "auto_core.prd"
-
-  REQ-IDT-001 "Identifiant chronologique" : ubiquitous
-    source "AC-006-01"
-    :: "Trier des enregistrements par identifiant, c'est les trier par création"
-    "auto-core doit générer des identifiants chronologiques dont l'ordre de tri est l'ordre de leur création."
-    priority must
-
-  REQ-IDT-002 "Identifiant impossible à deviner" : ubiquitous
-    source "AC-006-02"
-    :: "Un identifiant exposé (lien, jeton) ne doit pas permettre de trouver les autres. Dérogation à socle:REQ-BIB-015 :
-        un tirage dont l'appelant donne la graine se rejoue, donc se devine ; les identifiants, chronologiques compris
-        (REQ-IDT-003), sont le seul tirage au hasard d'auto-core et n'acceptent aucune graine"
-    "auto-core doit générer des identifiants à ne pas deviner sous forme d'uuid de version 4, tirés au hasard."
-    priority must
-
-  REQ-IDT-003 "Identifiants uniques" : ubiquitous
-    source "AC-006-03"
-    :: "Un identifiant désigne un seul objet"
-    "auto-core doit générer des identifiants tous différents, de l'une comme de l'autre sorte."
-    priority must
 }
 
 // -----------------------------------------------------------------------------
@@ -300,26 +272,6 @@ requirements "Structures de données" scoped-to Donnees {
     "Quand une clé est cherchée par excès dans une map triée, auto-core doit rendre cette clé si elle existe, la plus
      petite clé supérieure sinon, et nil s'il n'y en a pas."
     priority should
-
-  REQ-DON-006 "Position dans une séquence" : event-driven
-    source "AC-007-04"
-    :: "Retrouver un élément sans réécrire la boucle"
-    "Quand un élément est cherché dans une séquence par sa valeur ou par un prédicat, auto-core doit rendre la position
-     du premier élément qui convient, et nil si aucun ne convient."
-    priority should
-
-  REQ-DON-007 "File de taille fixe" : event-driven
-    source "AC-008-01"
-    :: "Garder les dernières lignes d'un flux sans que la mémoire grossisse"
-    "Quand un élément est ajouté à une file de taille fixe pleine, auto-core doit en retirer l'élément le plus
-     ancien, pour que la file ne garde jamais plus d'éléments que sa taille."
-    priority must
-
-  REQ-DON-008 "Contenu de la file dans l'ordre" : ubiquitous
-    source "AC-008-02"
-    :: "Relire les dernières lignes dans l'ordre où elles sont arrivées"
-    "auto-core doit rendre le contenu d'une file de taille fixe du plus ancien au plus récent élément."
-    priority must
 
   REQ-DON-009 "File de priorité en O(log n)" : ubiquitous
     source "AC-009-01"
@@ -369,41 +321,11 @@ requirements "Structures de données" scoped-to Donnees {
 requirements "Textes portables" scoped-to Textes {
   prd-source "auto_core.prd"
 
-  REQ-TXT-001 "Format identique" : ubiquitous
-    source "AC-010-01"
-    :: "Le format de Clojure et celui de goog.string ne partagent que ces directives"
-    "auto-core doit produire le même texte en Clojure et en ClojureScript pour un même format et les mêmes arguments,
-     avec les directives %s, %d et %%."
-    priority should
-
   REQ-TXT-002 "Texte raccourci" : event-driven
     source "AC-010-02"
     :: "Garder un affichage sur une ligne en montrant qu'il manque une partie"
     "Quand un texte, avec son préfixe et son suffixe, dépasse la longueur demandée, auto-core doit le tronquer et
      ajouter « ... » avant le suffixe, pour que le résultat fasse exactement cette longueur."
-    priority should
-
-  REQ-TXT-003 "Expressions régulières assemblées" : event-driven
-    source "AC-010-03"
-    :: "Composer une expression à partir de morceaux réutilisables, chaînes ou expressions ; une chaîne est un
-        fragment d'expression, pas un texte littéral — c'est à l'appelant d'échapper ce qui doit l'être"
-    "Quand des chaînes et des expressions régulières sont assemblées, auto-core doit rendre une expression régulière
-     qui les enchaîne dans l'ordre, en Clojure comme en ClojureScript ; chaque chaîne est reprise telle quelle comme
-     fragment d'expression, sans échappement, ses métacaractères gardant leur sens."
-    priority should
-
-  REQ-TXT-004 "Phrase entière" : event-driven
-    source "AC-010-03"
-    :: "Le début et la fin d'une saisie ne s'écrivent pas pareil en Java et en JavaScript"
-    "Quand une expression régulière est restreinte à la phrase entière, auto-core doit rendre une expression qui ne
-     reconnaît que la saisie complète, du début à la fin, et non une seule de ses lignes."
-    priority should
-
-  REQ-TXT-005 "Texte du terminal mis en forme" : ubiquitous
-    source "AC-010-05"
-    :: "Colorer et placer le texte du terminal sans retenir les séquences ANSI"
-    "auto-core doit fournir les séquences ANSI qui colorent le texte et son fond, le mettent en forme, effacent la
-     ligne et déplacent le curseur."
     priority should
 }
 
@@ -429,40 +351,12 @@ requirements "Erreurs portables" scoped-to ErreursPortables {
 requirements "Traduction" scoped-to Traduction {
   prd-source "auto_core.prd"
 
-  REQ-TRD-001 "Langues essayées dans l'ordre" : event-driven
-    source "AC-011-01"
-    :: "Afficher la langue préférée de l'utilisateur, puis la meilleure solution de repli"
-    "Quand un texte est traduit, auto-core doit essayer les langues demandées dans leur ordre, puis les langues par
-     défaut du traducteur, et rendre la première traduction trouvée."
-    priority should
-
-  REQ-TRD-002 "Paramètres d'un texte" : event-driven
-    source "AC-011-01"
-    :: "Un même texte traduit avec des valeurs différentes"
-    "Quand un texte est traduit avec des paramètres, auto-core doit placer le premier paramètre à la place de %1, le
-     deuxième à la place de %2, et ainsi de suite."
-    priority should
-
-  REQ-TRD-003 "Texte manquant" : unwanted
-    source "AC-011-02"
-    :: "Une traduction manquante ne doit jamais casser l'affichage"
-    "Si un texte n'existe dans aucune des langues essayées, alors auto-core doit afficher un message de texte
-     manquant, en français ou en anglais."
-    priority should
-
   REQ-TRD-004 "Langues de base" : ubiquitous
     source "AC-011-03"
     :: "auto-core fournit un jeu de langues de base, décrites une fois pour toutes, que chaque application peut
         étendre avec les siennes"
     "auto-core doit décrire ses langues de base, le français, l'anglais et le polonais, chacune avec son identifiant,
      son libellé court et son nom."
-    priority should
-
-  REQ-TRD-005 "Message de texte manquant dans chaque langue du dictionnaire" : ubiquitous
-    depends-on REQ-TRD-003
-    source "AC-011-03"
-    :: "Chaque langue du dictionnaire de base doit savoir dire qu'un texte manque"
-    "auto-core doit fournir un message de texte manquant pour chaque langue marquée comme langue de son dictionnaire."
     priority should
 
   REQ-TRD-006 "Langues d'une application" : event-driven
@@ -472,13 +366,6 @@ requirements "Traduction" scoped-to Traduction {
      l'application, en fusionnant les descriptions ; une langue que seule l'application déclare est ajoutée, non
      écartée."
     priority could
-
-  REQ-TRD-007 "Rapport des traductions manquantes" : event-driven
-    source "AC-011-04"
-    :: "Trouver les textes à traduire avant la production"
-    "Quand un dictionnaire est contrôlé pour des langues attendues, auto-core doit lister chaque clé à laquelle il
-     manque une de ces langues, avec les langues où elle est traduite, hors des clés exclues."
-    priority should
 }
 
 // -----------------------------------------------------------------------------
@@ -521,299 +408,6 @@ requirements "Environnement" scoped-to Environnement {
 }
 
 // -----------------------------------------------------------------------------
-// Traitements en ligne de commande — copies d'auto-build
-// -----------------------------------------------------------------------------
-
-requirements "Lancement d'un traitement" scoped-to Traitements {
-  prd-source "auto_core.prd"
-
-  REQ-TRT-001 "Aide d'un traitement" : event-driven
-    source "AC-013-01"
-    :: "Chaque traitement documente lui-même ses options, sans documentation séparée"
-    "Quand un développeur lance un traitement avec l'option -h ou --help, auto-core doit afficher l'usage
-     « Usage: <lanceur> <traitement> [options] » suivi de la liste des options, ne pas exécuter le traitement et
-     terminer avec le code 0 ; le lanceur est celui que le traitement déclare, bb s'il n'en déclare aucun, et il
-     est omis hors de bb."
-    priority must
-
-  REQ-TRT-002 "Option inconnue" : unwanted
-    source "AC-013-02"
-    :: "Une faute de frappe sur une option ne doit pas lancer le traitement avec des réglages inattendus ; comme toute
-        erreur d'usage, elle rend 2"
-    "Si un développeur passe à un traitement une option qu'il ne déclare pas, alors auto-core doit afficher l'erreur
-     d'analyse puis l'usage du traitement, ne pas exécuter le traitement et terminer avec le code 2."
-    priority must
-
-  REQ-TRT-003 "Argument non attendu" : unwanted
-    source "AC-013-02"
-    :: "un argument superflu révèle une erreur d'usage"
-    "Si un développeur passe un argument à un traitement qui n'en accepte aucun, alors auto-core doit afficher
-     « No arguments are required » avec les arguments reçus, ne pas exécuter le traitement et terminer avec le code 2."
-    priority must
-
-  REQ-TRT-004 "Niveau de verbosité" : ubiquitous
-    source "AC-013-03"
-    :: "Un même drapeau répété permet de doser le détail affiché"
-    "auto-core doit augmenter d'un niveau la verbosité d'un traitement à chaque occurrence de l'option -v ou
-     --verbose."
-    priority must
-
-  REQ-TRT-005 "Options affichées en verbosité 2" : state-driven
-    source "AC-013-03"
-    :: "diagnostiquer l'analyse de la ligne de commande"
-    "Tant que la verbosité d'un traitement est au moins de 2, auto-core doit afficher les options analysées avant
-     d'exécuter le traitement."
-    priority could
-
-  REQ-TRT-006 "Arguments retenus d'un traitement à liste" : event-driven
-    source "AC-013-02"
-    :: "Un traitement ne doit lancer que des éléments qu'il connaît et que le projet définit"
-    "Quand un développeur lance un traitement qui accepte une liste d'arguments, auto-core doit retenir uniquement
-     les arguments à la fois demandés, prévus par le traitement et définis dans la configuration du projet."
-    priority must
-
-  REQ-TRT-007 "Tous les arguments par défaut" : event-driven
-    depends-on REQ-TRT-006
-    source "AC-013-02"
-    :: "Sans argument ou avec « all », un traitement à liste s'applique à toute sa liste"
-    "Quand un développeur lance un traitement à liste sans argument ou avec l'argument « all », auto-core doit
-     considérer comme demandés tous les arguments prévus par le traitement."
-    priority must
-
-  REQ-TRT-008 "Arguments ignorés signalés" : unwanted
-    depends-on REQ-TRT-006
-    source "AC-013-02"
-    :: "Ne pas ignorer un argument en silence"
-    "Si un argument demandé n'est pas prévu par le traitement, ou si un argument prévu n'est pas défini dans le projet,
-     alors auto-core doit afficher un avertissement nommant les arguments ignorés et poursuivre avec les autres."
-    priority should
-
-  REQ-TRT-009 "Aucun argument valide" : unwanted
-    depends-on REQ-TRT-006
-    source "AC-013-02"
-    :: "Un traitement sans rien à traiter est une erreur d'usage, pas un succès"
-    "Si aucun argument retenu ne reste pour un traitement à liste, alors auto-core doit afficher
-     « A valid argument is mandatory » et l'usage avec la liste des arguments possibles, puis terminer avec le code 2."
-    priority must
-
-  REQ-TRT-010 "Code de sortie d'un traitement" : ubiquitous
-    source "AC-013-04"
-    :: "Les traitements s'enchaînent dans des scripts : seul le code de sortie fait foi"
-    "auto-core doit terminer un traitement avec le code 0 et le titre « <traitement> is successful » quand toutes ses
-     étapes ont réussi, et avec le code 1 et le titre « <traitement> has failed » sinon."
-    priority must
-
-  REQ-TRT-011 "Codes de sortie normalisés" : ubiquitous
-    source "AC-013-04"
-    :: "Codes cohérents d'un projet à l'autre, alignés sur les conventions de bash"
-    "auto-core doit utiliser pour ses codes de sortie la table 0 (succès), 1 (erreur générale), 2 (mauvais usage),
-     3 (état incohérent), 126 (commande non exécutable), 127 (commande introuvable), 128 (argument invalide),
-     129 (exception inattendue), 130 (interruption), 131 (erreur volontaire), 132 (règle enfreinte), 255 (hors plage)."
-    priority should
-
-  REQ-TRT-012 "Traitements enchaînables" : ubiquitous
-    source "AC-013-04"
-    :: "Enchaîner plusieurs traitements dans un même processus sans en sortir au premier"
-    "auto-core doit permettre à un projet de remplacer la sortie du processus par sa propre fonction, pour enchaîner
-     plusieurs traitements et ne s'arrêter qu'au premier code de sortie non nul."
-    priority should
-}
-
-requirements "Affichage d'un traitement" scoped-to Traitements {
-  prd-source "auto_core.prd"
-
-  REQ-CON-001 "Titres de niveau 1 et 2" : ubiquitous
-    source "AC-014-01"
-    :: "Présenter un traitement comme un arbre : le traitement, puis ses étapes"
-    "auto-core doit afficher le titre d'un traitement au niveau 1 et chacune de ses étapes au niveau 2, chaque niveau
-     étant décalé d'un espace vers la droite et préfixé par « * »."
-    priority must
-
-  REQ-CON-002 "Issue d'un traitement mise en évidence" : ubiquitous
-    source "AC-014-02"
-    :: "Lire d'un coup d'œil si le traitement a réussi"
-    "auto-core doit afficher le titre de fin d'un traitement réussi en vert préfixé par « > », et celui d'un
-     traitement échoué en rouge préfixé par « ! »."
-    priority must
-
-  REQ-CON-003 "Texte indenté sous son titre" : ubiquitous
-    source "AC-014-01"
-    :: "Rattacher visuellement les messages à l'étape en cours"
-    "auto-core doit indenter chaque message de deux espaces de plus que le dernier titre affiché."
-    priority should
-
-  REQ-CON-004 "Erreurs en rouge" : ubiquitous
-    source "AC-014-02"
-    :: "Une erreur doit ressortir et rester rare (une ligne par erreur, pas son détail)"
-    "auto-core doit afficher les messages d'erreur en rouge."
-    priority must
-
-  REQ-CON-005 "Noms et chemins délimités" : ubiquitous
-    source "AC-014-01"
-    :: "Distinguer dans un message ce qui est un nom de fichier, d'alias ou de commande"
-    "auto-core doit afficher les chemins, alias, branches, tags et commandes cités dans un message entre accents
-     graves."
-    priority should
-
-}
-
-// -----------------------------------------------------------------------------
-// Commandes externes — copies d'auto-build
-// -----------------------------------------------------------------------------
-
-requirements "Commandes externes" scoped-to Commandes {
-  prd-source "auto_core.prd"
-
-  REQ-EXT-001 "Arrêt au premier échec" : unwanted
-    source "AC-015-04"
-    :: "Une étape ne doit pas s'exécuter sur le résultat d'une étape ratée"
-    "Si une étape d'un traitement échoue, alors auto-core doit sauter chacune des étapes suivantes en affichant
-     « Skip: <étape> »."
-    priority must
-
-  REQ-EXT-002 "Étape de retour toujours exécutée" : ubiquitous
-    source "AC-015-04"
-    :: "Remettre l'environnement dans son état initial même après un échec"
-    "auto-core doit exécuter une étape déclarée inconditionnelle même lorsqu'une étape précédente a échoué."
-    priority must
-
-  REQ-EXT-003 "Message d'erreur d'une étape" : unwanted
-    source "AC-015-02"
-    :: "Dire quelle étape a échoué, et sur quelle commande"
-    "Si une commande externe se termine avec un code non nul, alors auto-core doit afficher le message d'erreur
-     propre à l'étape et la commande exécutée."
-    priority must
-
-  REQ-EXT-004 "Sortie affichée seulement en cas d'échec" : state-driven
-    source "AC-015-01"
-    :: "Garder un terminal lisible quand tout va bien, sans perdre le diagnostic d'un échec"
-    "Tant qu'un traitement n'est pas en mode verbeux, auto-core doit n'afficher la sortie d'une commande externe que
-     si elle échoue, en se limitant à ses 100 dernières lignes de sortie standard et à ses 100 dernières lignes
-     d'erreur."
-    priority must
-
-  REQ-EXT-005 "Sortie en direct en mode verbeux" : state-driven
-    source "AC-015-01"
-    :: "Suivre une commande longue pendant qu'elle s'exécute"
-    "Tant qu'un traitement est en mode verbeux, auto-core doit afficher chaque commande externe avant de la lancer,
-     puis chaque ligne de sa sortie au fur et à mesure."
-    priority must
-
-  REQ-EXT-006 "Commande impossible à lancer" : unwanted
-    source "AC-015-02"
-    :: "Un outil absent ou un répertoire inexistant doit être signalé et non lever une exception"
-    "Si une commande externe ne peut pas démarrer, alors auto-core doit afficher la commande et le répertoire
-     concernés et considérer l'étape comme échouée."
-    priority must
-
-  REQ-EXT-007 "Commande vide" : unwanted
-    source "AC-015-02"
-    :: "une étape dont la commande n'a pas pu être construite ne lance rien"
-    "Si la commande d'une étape est vide, alors auto-core doit ne lancer aucun processus et ne pas considérer l'étape
-     comme réussie."
-    priority should
-
-  REQ-EXT-008 "Répertoire par défaut" : ubiquitous
-    source "AC-015-02"
-    :: "une commande lancée sans répertoire s'applique au projet courant"
-    "auto-core doit exécuter dans le répertoire courant une commande externe dont le répertoire n'est pas précisé."
-    priority should
-
-  REQ-EXT-009 "Arrêt des commandes lancées" : ubiquitous
-    source "AC-015-03"
-    :: "Ne pas laisser de processus orphelin après un Ctrl-C"
-    "auto-core doit arrêter toute l'arborescence des processus qu'il a lancés quand le traitement se termine."
-    priority should
-
-  REQ-EXT-010 "Mémoire bornée des sorties" : ubiquitous
-    source "AC-015-01"
-    :: "Une commande bavarde ne doit pas saturer la mémoire d'un traitement de plusieurs heures"
-    "auto-core doit conserver au plus 100 lignes de chaque flux d'une étape, et au plus 1000 lignes de chaque flux
-     d'une commande dont il lit le résultat."
-    priority should
-
-  REQ-EXT-011 "Lecture des sorties sans attente active" : ubiquitous
-    source "AC-015-01"
-    :: "Ne pas consommer un cœur pendant qu'une commande longue tourne. Vérifiée hors test : relecture du code
-        (l'attente de 10 ms entre deux lectures d'un flux vide est invisible de l'extérieur)"
-    "auto-core doit attendre au moins 10 millisecondes avant de relire un flux de commande vide."
-    priority could
-}
-
-// -----------------------------------------------------------------------------
-// Fichiers — copies d'auto-build
-// -----------------------------------------------------------------------------
-
-requirements "Fichiers" scoped-to Fichiers {
-  prd-source "auto_core.prd"
-
-  REQ-FIC-001 "Fichiers et répertoires" : ubiquitous
-    source "AC-016-01"
-    :: "Préparer et nettoyer l'espace de travail d'un traitement sans appeler le shell"
-    "auto-core doit créer, copier, supprimer et rendre exécutable un fichier, créer, vider, copier et supprimer un
-     répertoire, et chercher des fichiers par motif dans un répertoire et ses sous-répertoires."
-    priority should
-
-  REQ-FIC-002 "Recherche dans les parents" : event-driven
-    source "AC-016-01"
-    :: "retrouver la racine d'un projet depuis un de ses sous-répertoires"
-    "Quand un fichier est cherché depuis un répertoire, auto-core doit le chercher dans ce répertoire puis dans chacun
-     de ses parents, et rendre le premier répertoire qui le contient."
-    priority could
-
-  REQ-FIC-003 "Fichier illisible" : unwanted
-    source "AC-016-02"
-    :: "Dire quel fichier manque"
-    "Si un fichier lu par auto-core est absent ou illisible, alors auto-core doit afficher « Impossible to load file »
-     suivi du chemin du fichier et du message de l'erreur."
-    priority must
-
-  REQ-FIC-004 "Fichier edn invalide" : unwanted
-    source "AC-016-02"
-    :: "Distinguer un fichier absent d'un fichier mal formé"
-    "Si un fichier edn lu par auto-core n'est pas un edn valide, alors auto-core doit afficher que le fichier, avec
-     son chemin absolu, n'est pas un edn valide, suivi du message de l'erreur."
-    priority must
-
-  REQ-FIC-005 "Fichier impossible à écrire" : unwanted
-    source "AC-016-03"
-    :: "Ne pas laisser croire qu'une mise à jour a eu lieu"
-    "Si auto-core ne peut pas écrire un fichier, alors il doit afficher que le fichier n'a pas pu être écrit, suivi du
-     message de l'erreur."
-    priority must
-
-  REQ-FIC-006 "Fichier edn écrit puis formaté" : event-driven
-    source "AC-016-03"
-    :: "Un fichier réécrit par un outil doit garder le format du projet"
-    "Quand auto-core écrit un fichier edn, il doit le terminer par un saut de ligne, le reformater avec zprint et
-     afficher que le fichier est mis à jour."
-    priority must
-
-  REQ-FIC-007 "Configuration zprint absente" : unwanted
-    depends-on REQ-FIC-006
-    source "AC-016-03"
-    :: "Sans configuration, zprint formaterait avec ses propres règles"
-    "Si le fichier ~/.zprintrc est absent ou illisible, alors auto-core doit afficher
-     « zprint configuration is missing » avec son chemin et ne formater aucun fichier."
-    priority must
-
-  REQ-FIC-008 "Configuration zprint du projet ignorée" : unwanted
-    depends-on REQ-FIC-006
-    source "AC-016-03"
-    :: "Les règles de format sont dans le .zprintrc de chaque projet : zprint doit aller les chercher"
-    "Si le fichier ~/.zprintrc ne contient pas :search-config? true, alors auto-core doit demander de l'y ajouter et
-     ne formater aucun fichier."
-    priority must
-
-  REQ-FIC-009 "Chemins" : ubiquitous
-    source "AC-016-04"
-    :: "Construire des chemins sans concaténer des chaînes à la main"
-    "auto-core doit combiner des éléments en un chemin, rendre un chemin absolu ou relatif à un répertoire, en
-     extraire le répertoire, le parent et le nom de fichier, et changer l'extension d'un nom de fichier."
-    priority should
-}
-
-// -----------------------------------------------------------------------------
 // Exigences non fonctionnelles
 // -----------------------------------------------------------------------------
 
@@ -838,7 +432,7 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     source "Goal: Comportement identique en Clojure et en ClojureScript ; release R1"
     :: "Seul un test lancé des deux côtés prouve le même comportement. Application à auto-core de socle:REQ-BIB-002 :
         ses plateformes sont la JVM et le moteur JavaScript ; Node.js et le navigateur exécutent le même code compilé,
-        auto-core n'ayant aucun code propre au navigateur (crypto.randomUUID est celui de globalThis des deux côtés) :
+        auto-core n'ayant aucun code propre au navigateur :
         les tests sous Node.js valent pour le navigateur"
     "auto-core doit avoir, pour chaque espace de noms cljc, un test lancé en Clojure et sous Node.js."
     priority must
@@ -848,28 +442,6 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
     :: "La seule raison de quitter le cljc est une technologie propre à une plateforme"
     "auto-core doit écrire en cljc tout code qui ne dépend d'aucune technologie, et enfermer chaque technologie dans un
      espace de noms clj ou cljs qui lui est dédié."
-    priority must
-
-  REQ-NFR-005 "Copies identiques à auto-build" : ubiquitous
-    source "Constraint: Copies identiques à auto-build ; Goal: Copies partagées identiques à auto-build ; socle:REQ-COD-002"
-    :: "auto-build n'est pas du code d'application (auto-build:REQ-SOC-003) : c'est l'outillage de la chaîne d'intégration, qui construit, vérifie et
-        publie les projets. Il ne propose donc aucune fonction qu'auto-core pourrait réutiliser au sens de
-        socle:REQ-COD-002. Les deux codes se ressemblent parce que les deux sont en Clojure ; les factoriser lierait les
-        applications à leur outillage, et l'outillage à une bibliothèque qu'il construit. Les garder identiques sert à
-        reporter les corrections : une correction faite d'un seul côté rouvre l'écart. La file de taille fixe sert aussi aux structures de
-        données portables d'auto-core, d'où sa variante cljs, dont auto-build, outillage babashka, n'a pas besoin.
-        Vérifiée hors test : copies comparées à la main avec auto-build à chaque modification d'un espace de noms
-        partagé"
-    "auto-core doit garder ses espaces de noms os, echo, formatter, fixed-size-queue, cli-opts et cmd identiques à
-     ceux d'auto-build, au préfixe près (auto-core au lieu d'auto-build) et à l'alignement près ; par dérogation, la
-     file de taille fixe d'auto-core est en cljc et ne diffère de celle d'auto-build que par sa variante cljs."
-    priority must
-
-  REQ-NFR-006 "Systèmes de type Unix" : ubiquitous
-    source "Constraint: Linux et macOS"
-    :: "Les outils système appellent des commandes Unix ; Windows est hors périmètre. Vérifiée hors test : Linux par
-        la CI (Ubuntu), macOS par le développement quotidien"
-    "auto-core doit fonctionner sous Linux et macOS."
     priority must
 
   REQ-NFR-007 "Validation de chaque push" : event-driven
@@ -923,10 +495,10 @@ requirements "Adoption du socle" scoped-to AutoCore {
     source "Constraint: Socle ; socle:REQ-DPT-004"
     :: "auto-core est un dépôt et une bibliothèque qui livre du code web : il adopte socle_bibliotheque_web.sysreq, qui inclut
         ceux de tout dépôt, bibliothèque, interface et code web (REQ-SOC-101) ; chaque exigence de ces fichiers s'applique à lui sans qu'il la cite, et son registre
-        specs/socle.edn classe chacune. Ici, ses seuls paramètres ; ses dérogations sont posées par REQ-SOC-002, REQ-SCH-009, REQ-IDT-002 et REQ-SOC-103. Chaque paramètre est tenu
+        specs/socle.edn classe chacune. Ici, ses seuls paramètres ; ses dérogations sont posées par REQ-SOC-002 et REQ-SOC-103. Chaque paramètre est tenu
         par son exigence : REQ-NFR-001, REQ-NFR-003 et REQ-NFR-004 (socle:REQ-BIB-001, socle:REQ-BIB-002), REQ-NFR-007
         (socle:REQ-DPT-001, socle:REQ-CHD-011, socle:REQ-CHD-012), REQ-NFR-010 (socle:REQ-MAJ-004, socle:REQ-SEC-014),
-        REQ-NFR-008 (socle:REQ-DPT-002), REQ-NFR-005 (socle:REQ-COD-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
+        REQ-NFR-008 (socle:REQ-DPT-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
         version finale (socle:REQ-BIB-009), sont auto-opti, auto-sim, landing et agora, attendus sur leur main et déclarés
         dans bb.edn (release-consumers, socle:REQ-BIB-016) ; auto-js, projet mis de côté, n'est pas attendu. Les workflows et tâches d'auto-build
         réalisent le reste : publication par la chaîne (release.yml), contrôle des vulnérabilités et des dépendances
@@ -937,18 +509,16 @@ requirements "Adoption du socle" scoped-to AutoCore {
      à une version fixée dans .github/tool-versions.env, et la licence EPL-2.0."
     priority must
 
-  REQ-SOC-002 "Réglages du journal et niveau de titre tenus par auto-core" : ubiquitous
-    depends-on REQ-LOG-012, REQ-LOG-014, REQ-LOG-017, REQ-CON-003, REQ-NFR-005
+  REQ-SOC-002 "Réglages du journal tenus par auto-core" : ubiquitous
+    depends-on REQ-LOG-012, REQ-LOG-014, REQ-LOG-017
     source "Constraint: Socle ; dérogation à socle:REQ-BIB-004"
     :: "Les macros de journal choisissent les destinations à la compilation (REQ-LOG-012) : les règles du projet
         (REQ-LOG-014) ne peuvent pas leur être passées en argument, elles sont lues là où la macro s'étend. Les clés
         sensibles (REQ-LOG-017) sont masquées par chaque destination, au moment d'écrire, quel que soit l'espace de
         noms appelant. Ces deux réglages sont donc gardés par auto-core, chacun dans un atome déclaré une fois par
         l'application (declare-project-rules!, declare-sensitive-keys!) et remplaçable par les tests
-        (reset-project-rules!, reset-sensitive-keys!). Le niveau du dernier titre affiché (REQ-CON-003) est gardé dans
-        l'atome echo-param, copie de celui d'auto-build (REQ-NFR-005) qui y déroge de même : il n'agit que sur
-        l'affichage d'un traitement, le temps de son processus ; auto-core ne garde aucun autre état"
+        (reset-project-rules!, reset-sensitive-keys!) ; auto-core ne garde aucun autre état"
     "auto-core doit garder, pour l'application qui l'utilise, ses règles de journal et ses clés sensibles, déclarées par
-     elle, ainsi que le niveau du dernier titre affiché par un traitement, et aucun autre état."
+     elle, et aucun autre état."
     priority must
 }
