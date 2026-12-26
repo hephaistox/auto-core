@@ -249,16 +249,20 @@ requirements "Langue" scoped-to Langue {
      dans une de ses langues, alors auto-core doit le refuser sans déposer de cookie ni rediriger."
     priority must
 
-  REQ-LNG-027 "Étiquettes visibles des choix d'affichage" : ubiquitous
+  REQ-LNG-027 "Étiquettes des choix d'affichage" : ubiquitous
     source "FEAT-003"
     depends-on REQ-LNG-024
     source "src/auto_core/web/http_request/preferences.cljc:controls, texts"
     source "test: test/unit/auto_core/web/http_request/preferences_test.cljc:controls-test"
     source "test: test/unit/auto_core/web/http_request/preferences_properties_test.cljc:every-text-of-the-lists-is-escaped-test"
+    source "test: test/javascript/browser-tests.mjs:preferences"
     :: "socle:REQ-ACC-009, socle:REQ-ACC-001 (WCAG 3.2.2, 3.3.2) : preferences.js change la page dès qu'une langue est
-        choisie, et le visiteur doit le savoir avant. Un site qui remplace ce texte par :texts garde cette obligation"
-    "auto-core doit donner à chacune des deux listes une étiquette visible en permanence, celle de la langue disant par défaut que la
-     page change aussitôt."
+        choisie, et le visiteur doit le savoir avant. Un site qui remplace ce texte par :texts garde cette obligation.
+        Dans l'en-tête, une étiquette à côté de chaque liste alourdit chaque page : le site le demande par :in-header?,
+        et le choix affiché dit seul de quoi il s'agit (« Mode sombre », « Français »)"
+    "auto-core doit donner à chacune des deux listes une étiquette, visible en permanence, ou, dans l'en-tête d'une page, lue par les
+     liseurs d'écran sans être affichée ; celle de la langue doit dire par défaut que la page change aussitôt, et chaque choix doit
+     nommer par défaut le mode ou la langue."
     priority must
 }
 

@@ -28,7 +28,7 @@
                             :mode :dark
                             :langs [:fr :en]})]
     (testing "the choices in force are shown (REQ-LNG-024)"
-      (is (str/includes? html "<option value=\"dark\" selected>Sombre</option>"))
+      (is (str/includes? html "<option value=\"dark\" selected>Mode sombre</option>"))
       (is (str/includes? html "<option value=\"fr\" lang=\"fr\" selected>Français</option>"))
       (is (str/includes? html "<option value=\"en\" lang=\"en\">English</option>")))
     (testing "each list is in its visible label (REQ-LNG-027), and a button without JavaScript"
@@ -36,6 +36,18 @@
       (is (str/includes? html "<noscript><button>Appliquer</button></noscript>")))
     (is (not (str/includes? html "<script")) "the path is escaped")
     (is (not (re-find #"style=|\son[a-z]+=" html)) "nothing the content security policy refuses"))
+  (testing
+    "in a header, the labels are read without being shown, and each choice names itself (REQ-LNG-027)"
+    (let [html (sut/controls {:path "/fr/"
+                              :lang :fr
+                              :mode :auto
+                              :langs [:fr :en]
+                              :in-header? true})]
+      (is (not (re-find #"<label|<span" html)))
+      (is (= ["Mode d'affichage" "Langue (la page change aussitôt)"]
+             (map second (re-seq #"<select name=\"[a-z]+\" aria-label=\"([^\"]+)\"" html))))
+      (is (= ["Mode auto" "Mode clair" "Mode sombre" "Français" "English"]
+             (map second (re-seq #"<option [^>]+>([^<]+)<" html))))))
   (testing "a site of one language has no list of languages"
     (is (not (str/includes? (sut/controls {:path "/fr/"
                                            :lang :fr
@@ -47,7 +59,7 @@
                   :lang :pl
                   :mode :auto
                   :langs [:pl :en]}]
-      (is (str/includes? (sut/controls polish) ">Light<"))
+      (is (str/includes? (sut/controls polish) ">Light mode<"))
       (is (str/includes? (sut/controls (assoc polish :texts {:pl {:light "Jasny"}})) ">Jasny<")))))
 
 (deftest handler-test

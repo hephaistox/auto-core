@@ -61,6 +61,7 @@
    ["/stats/absente" "Vue des comptes, sans mot de passe défini (404)"]
    ["/fr/langue" "Choix de la langue"]
    ["/fr/preferences" "Choix de la langue et du mode d'affichage, dans deux listes"]
+   ["/fr/en-tete" "Les deux mêmes listes dans un en-tête : étiquettes lues sans être affichées"]
    ["/stockage" "Stockage local"]
    ["/preuve" "Preuve de calcul près d'une limite, et refus au-delà"]
    ["/erreurs" "Remontée des erreurs JavaScript"]
@@ -98,8 +99,10 @@
                  [k {:value v}]))))
 
 (defn- preferences-page
+  "The lists of the preferences, with their labels shown, or, `in-header?`, only read."
   [{:keys [lang uri]
-    :as req}]
+    :as req}
+   in-header?]
   (let [mode (preferences/visitor-mode (with-cookies req))]
     (update (page (name lang)
                   ({:fr "Langue et mode d'affichage"
@@ -108,7 +111,8 @@
                   (preferences/controls {:path uri
                                          :lang lang
                                          :mode mode
-                                         :langs [:fr :en]})
+                                         :langs [:fr :en]
+                                         :in-header? in-header?})
                   "<p lang=\"fr\"><a href=\"/\">Retour au catalogue</a></p>"
                   "<script src=\"/js/preferences.js\" defer></script>")
             :body str/replace-first
@@ -303,7 +307,8 @@
   (middleware/wrap-lang-in-path (fn [req]
                                   (case (second (re-matches #"/(?:fr|en)/(.*)" (:uri req)))
                                     "langue" (language req)
-                                    "preferences" (preferences-page req)
+                                    "preferences" (preferences-page req false)
+                                    "en-tete" (preferences-page req true)
                                     (not-found req)))
                                 {:langs #{:fr :en}
                                  :not-found not-found}))

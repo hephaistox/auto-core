@@ -60,13 +60,14 @@
 
 (defspec every-text-of-the-lists-is-escaped-test
          200
-         (prop/for-all [path text action text label text lang-name text]
+         (prop/for-all [path text action text label text lang-name text in-header? gen/boolean]
                        (let [tags (fn [path action label lang-name]
                                     (re-seq #"</?[a-z]+|\"|>"
                                             (sut/controls {:path path
                                                            :lang :fr
                                                            :mode :auto
                                                            :langs langs
+                                                           :in-header? in-header?
                                                            :action action
                                                            :lang-names {:fr lang-name}
                                                            :texts {:fr {:mode label

@@ -186,6 +186,20 @@ async function preferences(tab) {
   );
   await tab.send("Emulation.setScriptExecutionDisabled", { value: false });
   await tab.send("Network.clearBrowserCookies");
+  await tab.open("/fr/en-tete");
+  const names = (await tab.send("Accessibility.getFullAXTree")).nodes
+    .filter(n => n.role?.value === "combobox")
+    .map(n => n.name.value)
+    .join(", ");
+  check("in a header, the labels are read", names === "Mode d'affichage, Langue (la page change aussitôt)", names);
+  check(
+    "and not shown",
+    !(await tab.eval("document.querySelector('form.preferences').innerText")).includes("Mode d'affichage"),
+  );
+  await choose("mode", "dark");
+  check("the lists of a header work the same", (await state()) === "/fr/en-tete dark dark", await state());
+  await until(async () => (await cookies()) === "theme=dark", 5000);
+  await tab.send("Network.clearBrowserCookies");
 }
 
 async function storage(tab) {

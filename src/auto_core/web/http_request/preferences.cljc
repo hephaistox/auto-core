@@ -46,18 +46,19 @@
             :max-age 0})))
 
 (def texts
-  "What the lists say, by language; an application adds its own languages by the `:texts` of [[controls]]."
+  "What the lists say, by language: each mode names itself, as nothing else tells it in a header (socle:REQ-ACC-009). An
+  application adds its own languages by the `:texts` of [[controls]]."
   {:en {:mode "Display mode"
         :lang "Language (the page changes at once)"
-        :auto "Auto"
-        :light "Light"
-        :dark "Dark"
+        :auto "Auto mode"
+        :light "Light mode"
+        :dark "Dark mode"
         :apply "Apply"}
    :fr {:mode "Mode d'affichage"
         :lang "Langue (la page change aussitôt)"
-        :auto "Auto"
-        :light "Clair"
-        :dark "Sombre"
+        :auto "Mode auto"
+        :light "Mode clair"
+        :dark "Mode sombre"
         :apply "Appliquer"}})
 
 (defn- escape
@@ -79,17 +80,35 @@
        (escape text)
        "</option>"))
 
+(defn- labelled-list
+  "The list `select-name` of the `options`, html, with its label `text`: shown beside it, or, `in-header?`, only read by
+  the screen readers."
+  [in-header? text select-name options]
+  (let [select (fn [attributes]
+                 (str "<select name=\""
+                      select-name
+                      "\""
+                      attributes
+                      " autocomplete=\"off\">"
+                      options
+                      "</select>"))]
+    (if in-header?
+      (select (str " aria-label=\"" (escape text) "\""))
+      (str "<label><span>" (escape text) "</span> " (select nil) "</label>"))))
+
 (defn controls
   "The HTML of the two lists, for the page at `path` shown in `lang` and `mode`: a form of class `preferences`,
-  the site gives its style. Each list is in its `label`, whose text, in a `span`, stays visible (socle:REQ-ACC-009);
-  the one of the languages says the page changes at once, which must be known before choosing (WCAG 3.2.2,
-  socle:REQ-ACC-001). `langs` are the site's languages, in the order shown; with one only, there is no list of
-  languages. Options:
+  the site gives its style. Each list is in its `label`, whose text, in a `span`, stays visible; in the header of a
+  page, `:in-header?`, it is read by the screen readers without being shown, each choice telling what it is
+  (socle:REQ-ACC-009). The label of the languages says the page changes at once, which must be known before choosing
+  (WCAG 3.2.2, socle:REQ-ACC-001). `langs` are the site's languages, in the order shown; with one only, there is no
+  list of languages. Options:
 
+  - `:in-header?` are the lists in the header of the page? `false` by default;
   - `:action`     the address of [[handler]], `/preferences` by default;
   - `:lang-names` `{lang name}`, each in its own language, auto-core's by default;
   - `:texts`      as [[texts]], added to them."
-  [{:keys [path lang mode langs action lang-names]
+  [{:keys [path lang mode langs action lang-names in-header?]
     :as options}]
   (let [t (get (merge texts (:texts options)) lang (:en texts))
         lang-name
@@ -99,20 +118,20 @@
          (escape (or action "/preferences"))
          "\"><input type=\"hidden\" name=\"path\" value=\""
          (escape path)
-         "\"><label><span>"
-         (escape (:mode t))
-         "</span> <select name=\"mode\" autocomplete=\"off\">"
-         (str/join (for [m modes] (option (name m) (= m mode) nil (get t m))))
-         "</select></label>"
+         "\">"
+         (labelled-list in-header?
+                        (:mode t)
+                        "mode"
+                        (str/join (for [m modes] (option (name m) (= m mode) nil (get t m)))))
          (when (next langs)
-           (str
-            "<label><span>"
-            (escape (:lang t))
-            "</span> <select name=\"lang\" autocomplete=\"off\">"
-            (str/join
-             (for [l langs]
-               (option (name l) (= l lang) (str " lang=\"" (escape (name l)) "\"") (lang-name l))))
-            "</select></label>"))
+           (labelled-list in-header?
+                          (:lang t)
+                          "lang"
+                          (str/join (for [l langs]
+                                      (option (name l)
+                                              (= l lang)
+                                              (str " lang=\"" (escape (name l)) "\"")
+                                              (lang-name l))))))
          "<noscript><button>"
          (escape (:apply t))
          "</button></noscript></form>")))
