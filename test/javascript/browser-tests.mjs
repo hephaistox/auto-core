@@ -1,12 +1,12 @@
-// The tests of auto-core in a real Chrome (socle:REQ-BIB-002, socle:REQ-SWB-021): it starts the catalogue
-// (env/catalogue), whose pages are served under the content security policy of a site, then
+// The tests of auto-core in a real Chrome (socle:REQ-BIB-002, socle:REQ-SWB-021): it starts the portfolio
+// (env/portfolio), whose pages are served under the content security policy of a site, then
 //   - runs the ClojureScript tests in the browser;
 //   - uses each feature as a visitor would, and checks what happens, no violation of the policy being allowed.
 //
 //   node test/javascript/browser-tests.mjs [--audit]
 //
-// Run it by `bb browser-test`, which builds the pages first. With --audit, tools/audit.mjs then measures the pages of
-// env/catalogue/audit.json, and a threshold not met is a failure. Needs Node 22+ and Chrome ($CHROME, or the usual places).
+// Run it by `bb portfolio-check`, which builds the pages first. With --audit, tools/audit.mjs then measures the pages of
+// env/portfolio/audit.json, and a threshold not met is a failure. Needs Node 22+ and Chrome ($CHROME, or the usual places).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,7 +26,7 @@ if (!chromePath) {
   process.exit(2);
 }
 
-const server = spawn("clojure", ["-M:catalogue", "0"], { stdio: ["ignore", "pipe", "inherit"], detached: true });
+const server = spawn("clojure", ["-M:portfolio", "0"], { stdio: ["ignore", "pipe", "inherit"], detached: true });
 const profile = mkdtempSync(join(tmpdir(), "browser-tests-"));
 let chrome;
 let failures = 0;
@@ -43,7 +43,7 @@ async function until(f, ms = 15000) {
   return undefined;
 }
 
-// The address the catalogue says it listens on.
+// The address the portfolio says it listens on.
 const baseUrl = await new Promise((resolve, reject) => {
   let out = "";
   server.stdout.on("data", d => {
@@ -51,7 +51,7 @@ const baseUrl = await new Promise((resolve, reject) => {
     const m = /http:\/\/localhost:\d+/.exec(out);
     if (m) resolve(m[0]);
   });
-  server.on("exit", code => reject(new Error(`the catalogue stopped (${code})`)));
+  server.on("exit", code => reject(new Error(`the portfolio stopped (${code})`)));
 }).catch(e => {
   console.error(e.message);
   process.exit(1);
@@ -248,12 +248,12 @@ async function errors(tab) {
   const received = (await counts()).filter(c => c.kind === "js-error").reduce((n, c) => n + c.count, 0);
   check(
     "an error of the page is reported",
-    names.some(c => /^\/erreurs — .*Erreur du catalogue/.test(c.name)),
+    names.some(c => /^\/erreurs — .*Erreur du portfolio/.test(c.name)),
     JSON.stringify(names),
   );
   check(
     "a promise rejected too",
-    names.some(c => /Rejet du catalogue/.test(c.name)),
+    names.some(c => /Rejet du portfolio/.test(c.name)),
     JSON.stringify(names),
   );
   check("at most 3 by page", received === 3, String(received));
@@ -298,7 +298,7 @@ try {
   );
   chrome.kill();
   if (process.argv.includes("--audit")) {
-    const config = Object.assign(JSON.parse(readFileSync("env/catalogue/audit.json", "utf8")), { baseUrl });
+    const config = Object.assign(JSON.parse(readFileSync("env/portfolio/audit.json", "utf8")), { baseUrl });
     const configFile = join(profile, "audit.json");
     writeFileSync(configFile, JSON.stringify(config));
     const { status } = spawnSync(
@@ -306,7 +306,7 @@ try {
       ["tools/audit.mjs", configFile, "target/audit-report.json", "--fail-on-threshold"],
       { stdio: "inherit" },
     );
-    check("accessibility and sobriety of the catalogue", status === 0);
+    check("accessibility and sobriety of the portfolio", status === 0);
   }
 } catch (e) {
   failures++;

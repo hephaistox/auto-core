@@ -1,8 +1,8 @@
-(ns auto-core.web.catalogue
-  "The demonstration catalogue (socle:REQ-BWB-001): each web feature of auto-core in each of its significant states, on
+(ns auto-core.web.portfolio
+  "The demonstration portfolio (socle:REQ-BWB-001): each web feature of auto-core in each of its significant states, on
   a server of its own, no site needed.
 
-      clojure -M:catalogue [port]
+      clojure -M:portfolio [port]
 
   Its pages are served under the content security policy the socle asks of a site (socle:REQ-SWB-005): what shows here
   works there. `test/javascript/browser-tests.mjs` drives them in a real Chrome. It listens on this machine only, and is not
@@ -44,17 +44,17 @@
               "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"
               title
               " — auto-core</title><script src=\"/js/errors.js\"></script>"
-              "<link rel=\"stylesheet\" href=\"/catalogue.css\">"
+              "<link rel=\"stylesheet\" href=\"/portfolio.css\">"
               "</head><body><main><h1>"
               title
               "</h1>"
               (str/join body)
               "</main></body></html>")})
 
-(def ^:private back "<p><a href=\"/\">Retour au catalogue</a></p>")
+(def ^:private back "<p><a href=\"/\">Retour au portfolio</a></p>")
 
 (def entries
-  "The catalogue: what each address shows."
+  "The portfolio: what each address shows."
   [["/stats/exemple" "Vue des comptes, avec des données"]
    ["/stats/vide" "Vue des comptes, sans donnée"]
    ["/stats/refusee" "Vue des comptes, mot de passe demandé (401)"]
@@ -70,7 +70,7 @@
 (defn- index
   [_req]
   (page "fr"
-        "Catalogue de démonstration"
+        "Portfolio de démonstration"
         "<ul>"
         (str/join (for [[uri label] entries] (str "<li><a href=\"" uri "\">" label "</a></li>")))
         "</ul>"))
@@ -87,7 +87,7 @@
         (when (= :fr lang) "<p>Cette page est en français.</p>")
         "<button type=\"button\" data-lang=\"fr\" lang=\"fr\">Français</button>"
         "<button type=\"button\" data-lang=\"en\" lang=\"en\">English</button>"
-        "<p lang=\"fr\"><a href=\"/\">Retour au catalogue</a></p>" ui))
+        "<p lang=\"fr\"><a href=\"/\">Retour au portfolio</a></p>" ui))
 
 (defn- with-cookies
   "The cookies of the request, as ring's `wrap-cookies` reads them."
@@ -113,7 +113,7 @@
                                          :mode mode
                                          :langs [:fr :en]
                                          :in-header? in-header?})
-                  "<p lang=\"fr\"><a href=\"/\">Retour au catalogue</a></p>"
+                  "<p lang=\"fr\"><a href=\"/\">Retour au portfolio</a></p>"
                   "<script src=\"/js/preferences.js\" defer></script>")
             :body str/replace-first
             "<html" (str "<html" (preferences/theme-attribute mode)))))
@@ -165,7 +165,7 @@
    back
    ui))
 
-;; no style nor script of the catalogue: what the audit measures here is what a site loads from auto-core
+;; no style nor script of the portfolio: what the audit measures here is what a site loads from auto-core
 (def ^:private scripts
   (constantly
    {:status 200
@@ -202,7 +202,7 @@
           [[day kind name] n])))
 
 (def ^:private received
-  "The errors and the violations the pages of the catalogue reported."
+  "The errors and the violations the pages of the portfolio reported."
   (atom {}))
 
 (defn- count! [kind name] (stats/add! received (System/currentTimeMillis) kind name 1))
@@ -238,7 +238,7 @@
   (rate-limits/wrap-rate-limits (constantly {:status 200
                                              :headers {"Content-Type" "text/plain; charset=utf-8"}
                                              :body "servie"})
-                                [(merge {:name :catalogue
+                                [(merge {:name :portfolio
                                          :window-ms 60000}
                                         rule)]
                                 {:difficulty 12}))
@@ -264,7 +264,7 @@
   "The handler of each address. `/ui` and `/tests` are what shadow-cljs built."
   (merge
    {"/" index
-    "/catalogue.css" (file "text/css; charset=utf-8" (io/resource "catalogue/catalogue.css"))
+    "/portfolio.css" (file "text/css; charset=utf-8" (io/resource "portfolio/portfolio.css"))
     "/stockage" storage
     "/preuve" proof
     "/erreurs" errors
@@ -287,14 +287,14 @@
                                           :counts (constantly {})})
     "/stats/absente" (stats-view/handler {:password (constantly nil)
                                           :counts (constantly {})})
-    "/ui/main.js" (file javascript (io/file "target/catalogue/ui/main.js"))
+    "/ui/main.js" (file javascript (io/file "target/portfolio/ui/main.js"))
     "/tests/"
     (constantly
      {:status 200
       :headers {"Content-Type" "text/html; charset=utf-8"}
       :body
       "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Tests</title></head><body><script type=\"module\" src=\"/tests/js/test.js\"></script></body></html>"})
-    "/tests/js/test.js" (file javascript (io/file "target/catalogue/tests/js/test.js"))}
+    "/tests/js/test.js" (file javascript (io/file "target/portfolio/tests/js/test.js"))}
    (into {}
          (for [f ["errors.js" "preferences.js" "proof.js" "proof-solver.js"]]
            [(str "/js/" f) (file javascript (io/resource (str "auto_core/web/js/" f)))]))))
@@ -314,7 +314,7 @@
                                  :not-found not-found}))
 
 (defn app
-  "The catalogue: a request to its response, under the content security policy."
+  "The portfolio: a request to its response, under the content security policy."
   [{:keys [uri]
     :as req}]
   (let [h (or (get routes uri)
@@ -344,7 +344,7 @@
       (when (pos? (alength bytes)) (.write (.getResponseBody exchange) bytes)))))
 
 (defn start!
-  "Serves the catalogue on `port` of this machine, a free one for 0. Returns the server."
+  "Serves the portfolio on `port` of this machine, a free one for 0. Returns the server."
   ^HttpServer [port]
   (doto (HttpServer/create (InetSocketAddress. (InetAddress/getLoopbackAddress) (int port)) 0)
     (.setExecutor (Executors/newCachedThreadPool))
@@ -363,4 +363,4 @@
 (defn -main
   [& [port]]
   (let [server (start! (parse-long (or port "9606")))]
-    (println (str "Catalogue on http://localhost:" (.getPort (.getAddress server))))))
+    (println (str "Portfolio on http://localhost:" (.getPort (.getAddress server))))))

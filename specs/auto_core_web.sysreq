@@ -1289,13 +1289,13 @@ requirements "Exigences non fonctionnelles" scoped-to AutoWeb {
      de la langue et du mode d'affichage."
     priority must
 
-  REQ-NFR-119 "Catalogue de démonstration" : ubiquitous
+  REQ-NFR-119 "Portfolio de démonstration" : ubiquitous
     source "Constraint: Socle"
-    source "env/catalogue ; bb.edn:catalogue, browser-test ; .github/workflows/commit_validation.yml"
+    source "env/portfolio ; bb.edn:portfolio, portfolio-check ; .github/workflows/commit_validation.yml"
     source "test: test/javascript/browser-tests.mjs"
     :: "socle:REQ-BWB-001, socle:REQ-SWB-021 : ses pages sont servies sous la politique de sécurité du contenu d'un site
         (socle:REQ-SWB-005) ; la chaîne les construit, les essaie et les mesure. Il n'est pas livré"
-    "auto-core doit montrer chacune de ses fonctionnalités web, dans chacun de ses états, dans un catalogue qui s'ouvre
+    "auto-core doit montrer chacune de ses fonctionnalités web, dans chacun de ses états, dans un portfolio qui s'ouvre
      sans site, et échouer à la validation si l'une n'y fonctionne pas, viole la politique ou manque un seuil d'audit."
     priority must
 
@@ -1344,7 +1344,7 @@ requirements "Adoption du socle" scoped-to AutoWeb {
         lue par le seul exploitant. Vérifiée hors test : relecture du registre"
     "auto-core doit laisser aux applications qui le montent l'essai de leurs pages avec les liseurs d'écran, dire dans son README avec
      lesquels il a été essayé, ou qu'il ne l'a pas été, et contrôler par axe-core, à chaque changement, l'accessibilité des pages de son
-     catalogue."
+     portfolio."
     priority must
 
   REQ-SOC-103 "Hasard de sécurité imprévisible" : ubiquitous

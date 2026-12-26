@@ -9,8 +9,8 @@ conventions:
     bibliotheque: src             # une seule racine : .clj (adaptateurs JVM, serveur web), .cljc (NoyauPortable) et .cljs côte à côte, rangés par espace de noms
     tests: test/unit               # tests clj, cljc et cljs côte à côte
     ressources: resources          # scripts copiés par les sites, livrés avec src
-    navigateur: test/browser, test/javascript   # dans Chrome seulement (bb browser-test)
-    catalogue: env/catalogue       # catalogue de démonstration, non livré (REQ-NFR-119)
+    navigateur: test/browser, test/javascript   # dans Chrome seulement (bb portfolio-check)
+    portfolio: env/portfolio       # portfolio de démonstration, non livré (REQ-NFR-119)
     outils: tools                  # copiés par les sites, et par la chaîne
   namespaces:                     # composant de l'architecture → espaces de noms
     Journal: auto-core.log, auto-core.log.strategy, auto-core.log.static-ns-level, auto-core.log.registry, auto-core.log.log-levels, auto-core.log.mask
@@ -117,7 +117,7 @@ chaineCI:
   - { etape: format,         outil: "bb format sans changement, dans bb gha", bloque: oui, exigences: "REQ-NFR-007, socle:REQ-DPT-001" }
   - { etape: tests,          outil: "bb gha tests (tests clj, puis cljs sous Node.js, dont les tests par propriété ; bb deps-used), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007, socle:REQ-STR-001, socle:REQ-DPT-003" }
   - { etape: ressources,     outil: "bb resources, dans bb gha tests (images listées dans README.org)", bloque: oui, exigences: "socle:REQ-EXP-015" }
-  - { etape: navigateur,     outil: "bb gha browser (bb browser-test : tests cljs dans Chrome, essai et audit du catalogue), en parallèle", bloque: oui, exigences: "REQ-NFR-107, REQ-NFR-119" }
+  - { etape: navigateur,     outil: "bb gha browser (bb portfolio-check : tests cljs dans Chrome, essai et audit du portfolio), en parallèle", bloque: oui, exigences: "REQ-NFR-107, REQ-NFR-119" }
   - { etape: benchmark,      outil: "bb gha benchmark (clojure -M:bench check), en parallèle", bloque: oui, exigences: "REQ-DON-013" }
 
 # Dépendances à jour pour main (« Dependencies up to date », à chaque push et sur les pull requests)
