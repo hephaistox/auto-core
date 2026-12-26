@@ -86,11 +86,11 @@ automatic check sees only a part of the defects. A site tries its own pages, and
 | =bb browser-test=              | Tests in a real Chrome, then the catalogue and its audit            |
 | =bb catalogue=                 | Web features in each of their states, on http://localhost:9606      |
 | =bb format=, =bb lint=         | Format and lint: Clojure, JavaScript, style sheets, shell scripts   |
-| =bb try=                       | Try by hand: a REPL                                                 |
+| =bb local=                     | Try by hand: a REPL                                                 |
 | =bb bp=                        | Fast tests before pushing: =bb format=, =bb lint=, =bb test=        |
 | =bb gha=                       | Every test, exactly what « Commit validation » runs                 |
-| =bb claude-ship -m "..."=      | Deliver: one commit, =bb bp=, push, wait for the checks             |
-| =bb claude-release -t <v>=     | Publish a version, candidate or final                               |
+| =bb la -m "..."=               | Deliver: =bb bp=, one commit validated on a branch, then on =main=  |
+| =bb prod <v>=                  | Publish a version, on the current commit of =main=                  |
 | =bb vulns=                     | Fail on a dependency with a known critical or high vulnerability    |
 | =bb deps-used=                 | Fail on a delivered dependency the code does not use                |
 | =bb resources=                 | Fail on an image not listed with its licence in this README         |
@@ -108,14 +108,15 @@ the vulnerability audit, every morning too. « Dependencies up to date » checks
 once published since 7 days, the one that fixes a vulnerability at once; every month, « Benchmark » updates the documented results of
 the priority map.
 
-A version is published by the « Release » workflow only (=gh workflow run release.yml -f tag=… -f message=…=): a
-candidate =<version>-rc.<n>= first, once nothing blocks it on GitHub (no stray branch, pull request nor issue labelled
-« bloquant », the workflows green), then =<version>= on the commit of a candidate, once every
-internal consumer pins it on its validated =main=: auto-opti, auto-sim, landing and agora, declared in
-=bb.edn= (=release-consumers=).
+Every commit of =main= is a release candidate, and its documentation is published by « Documentation », apart: nothing
+waits for it. A version is published by the « Release » workflow only, started by =bb prod <version>=: it tags a commit of
+=main=, validated, once nothing blocks it on GitHub (no stray branch, pull request nor issue labelled « bloquant », the
+workflows green), and once every internal consumer pins it on its validated =main=: auto-opti, auto-sim, landing and agora,
+declared in =bb.edn= (=release-consumers=). Nothing is tested again.
 
-=bb format= and =bb lint= need the npm packages (=npm ci=) and shellcheck (=brew install shellcheck=). A site gets the same
-checks on its scripts by copying =tools/scripts.mjs= and =tools/biome-base.json=, with its own =biome.json=.
+=bb format= and =bb lint= read the JavaScript, the style sheets and the shell scripts with the tools auto-build brings, and
+shellcheck (=brew install shellcheck=). =tools/scripts.mjs= and =tools/biome-base.json=, that did it before, no longer serve
+here: they stay until agora, landing and auto-sim no longer copy them.
 
 auto-core imposes no logging backend on the JVM: the application declares its own (log4j2, logback…), found by
 =clojure.tools.logging=.

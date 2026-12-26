@@ -498,10 +498,10 @@ requirements "Adoption du socle" scoped-to AutoCore {
         specs/socle.edn classe chacune. Ici, ses seuls paramètres ; ses dérogations sont posées par REQ-SOC-002 et REQ-SOC-103. Chaque paramètre est tenu
         par son exigence : REQ-NFR-001, REQ-NFR-003 et REQ-NFR-004 (socle:REQ-BIB-001, socle:REQ-BIB-002), REQ-NFR-007
         (socle:REQ-DPT-001, socle:REQ-CHD-011, socle:REQ-CHD-012), REQ-NFR-010 (socle:REQ-MAJ-004, socle:REQ-SEC-014),
-        REQ-NFR-008 (socle:REQ-DPT-002). Ses consommateurs internes, qui éprouvent une version candidate avant sa
-        version finale (socle:REQ-BIB-009), sont auto-opti, auto-sim, landing et agora, attendus sur leur main et déclarés
+        REQ-NFR-008 (socle:REQ-DPT-002). Ses consommateurs internes, qui éprouvent chaque commit de main, version
+        candidate, avant qu'il devienne une version (socle:REQ-BIB-009), sont auto-opti, auto-sim, landing et agora, attendus sur leur main et déclarés
         dans bb.edn (release-consumers, socle:REQ-BIB-016) ; auto-js, projet mis de côté, n'est pas attendu. Les workflows et tâches d'auto-build
-        réalisent le reste : publication par la chaîne (release.yml), contrôle des vulnérabilités et des dépendances
+        réalisent le reste : publication par la chaîne (release.yml, lancé par bb prod), documentation de chaque commit de main (docs.yml, socle:REQ-BIB-012), contrôle des vulnérabilités et des dépendances
         livrées (bb vulns, bb deps-used), mises à jour (bb deps, Dependabot). Le registre est contrôlé par bb deps-check
         et ses exigences à classer listées par bb socle. Vérifiée hors test : par ces exigences, par le contrôle du registre et à la
         relecture"

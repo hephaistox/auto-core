@@ -1098,10 +1098,11 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
 
   REQ-OUT-008 "Scripts formatés et contrôlés" : event-driven
     source "FEAT-012"
-    source "tools/scripts.mjs ; tools/biome-base.json ; bb.edn:format, lint ; .github/workflows/commit_validation.yml"
+    source "tools/scripts.mjs ; tools/biome-base.json"
     :: "socle:REQ-DPT-001 : clj-kondo et zprint ne lisent que le Clojure. Biome pour le JavaScript et les feuilles de style,
         shfmt et shellcheck pour les scripts shell. Chaque site nomme ses fichiers dans son biome.json, qui étend les règles
-        communes. Vérifiée hors test : bb gha tests, à chaque push"
+        communes. Ne sert plus ici, où bb format et bb lint viennent d'auto-build (auto-build:REQ-QUA-015, auto-build:REQ-QUA-016) :
+        gardé tant qu'agora, landing et auto-sim le copient, supprimé ensuite. Vérifiée hors test : par bb gha de ces projets"
     "Quand un projet lance le formatage ou le lint, le contrôle des scripts doit formater, ou contrôler, son JavaScript, ses feuilles de style et
      ses scripts shell, et échouer au premier défaut."
     priority must
@@ -1327,8 +1328,8 @@ requirements "Adoption du socle" scoped-to AutoWeb {
         de noms cljs. Une exigence qui vise ce qu'il n'a pas (image, police, vidéo, champ de saisie, animation) est tenue
         tant qu'il ne l'ajoute pas. Son code cljs est livré en sources : la part utile du
         code chargé (socle:REQ-SOB-004) se mesure sur les scripts et la page qu'il livre, celle du cljs dans
-        l'application qui le compile. Ses consommateurs internes, qui éprouvent une version candidate avant sa
-        version finale (socle:REQ-BIB-009), sont déclarés dans bb.edn (REQ-SOC-001) ; parmi eux, landing et agora emploient ce code
+        l'application qui le compile. Ses consommateurs internes, qui éprouvent chaque commit de main avant qu'il
+        devienne une version (socle:REQ-BIB-009), sont déclarés dans bb.edn (REQ-SOC-001) ; parmi eux, landing et agora emploient ce code
         web, et leur main est la production. Le reste est réalisé par les
         workflows et tâches d'auto-build. Vérifiée hors test : contrôle du registre par bb deps-check"
     "auto-core doit appliquer le socle avec pour plateformes la JVM, pour son code serveur, et le navigateur, pour son code

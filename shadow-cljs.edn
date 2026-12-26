@@ -1,8 +1,4 @@
-{:builds {:browser-test {:ns-regexp "-test$"
-                         :runner-ns shadow.test.browser
-                         :target :browser-test
-                         :test-dir "tmp/browser-test"}
-          :catalogue {:modules {:main {:init-fn auto-core.web.catalogue-ui/init}}
+{:builds {:catalogue {:modules {:main {:init-fn auto-core.web.catalogue-ui/init}}
                       :output-dir "target/catalogue/ui"
                       :target :browser}
           :cljs-browser-test {:ns-regexp "-test$"
@@ -14,6 +10,5 @@
                   :output-to "tmp/ltest.js"
                   :target :node-test}}
  :deps {:aliases [:cljs-deps]}
- :dev-http {9602 ["tmp/browser-test"]}
  :http {:port 9502}
  :nrepl {:port 7102}}

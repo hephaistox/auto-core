@@ -90,7 +90,7 @@ outillage:
   documentation:    { lib: codox/codox, version: "0.10.8", portee: "alias :codox, :codox-cljs pour l'API ClojureScript" }
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
   audit:            { lib: "axe-core ^4.14.1 (npm), Chrome sans interface", portee: "tools/audit.mjs, test/javascript/browser-tests.mjs" }
-  scripts:          { lib: "@biomejs/biome 2.6.11, @wasm-fmt/shfmt 0.3.0 (npm), shellcheck", portee: "tools/scripts.mjs : bb format, bb lint" }
+  scripts:          { lib: "Biome, shfmt, fixés par auto-build ; shellcheck", portee: "bb format, bb lint (auto-build) ; tools/scripts.mjs ne sert qu'aux sites qui le copient" }
   outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
 
 # Outils (versions fixées dans .github/tool-versions.env, lu par les workflows et seul tenu à jour par bb deps,
@@ -128,9 +128,9 @@ chaineMain:
 # Workflows périodiques
 periodiques:
   dependances: { workflow: dependencies.yml, cadence: "hebdomadaire, ou à la demande de vulnerabilities.yml pour un correctif de sécurité", outil: "bb deps [--security] (auto-build, antq) : versions externes publiées depuis 7 jours, sauf la version qui corrige une faille", fusion: "automatique si la validation et le contrôle des dépendances réussissent", exigences: "socle:REQ-MAJ-002, socle:REQ-MAJ-003, socle:REQ-MAJ-006, socle:REQ-MAJ-007" }
-  documentation: { workflow: docs.yml, cadence: "à chaque version publiée", outil: "bb docs (codox pour Clojure et ClojureScript, specy) : gh-pages", exigences: "auto-build:REQ-DOC-010" }
+  documentation: { workflow: docs.yml, cadence: "à chaque commit validé arrivé sur main, sans que rien ne l'attende", outil: "bb docs (codox pour Clojure et ClojureScript, specy) : gh-pages", exigences: "auto-build:REQ-DOC-010" }
   vulnerabilites: { workflow: vulnerabilities.yml, cadence: "à chaque push et chaque matin", outil: "bb vulns (auto-build : OSV.dev, npm audit ; dépendances, outils et étapes tierces)", exigences: "REQ-NFR-010" }
-  publication: { workflow: release.yml, cadence: "à la demande", outil: "bb deploy (auto-build) : version candidate puis version", exigences: "REQ-SOC-001" }
+  publication: { workflow: release.yml, cadence: "à la demande", outil: "bb prod, qui lance bb deploy (auto-build) : version sur un commit validé de main", exigences: "REQ-SOC-001" }
   benchmark:   { workflow: benchmark.yml, cadence: "mensuelle", outil: "clojure -M:bench update", fusion: "automatique si la validation réussit", exigences: "REQ-DON-013" }
 
 actionsGitHub:                  # chacune appelée à un commit donné (socle:REQ-CHD-012)
