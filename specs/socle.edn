@@ -235,7 +235,7 @@
     "Avant d'arriver sur main, chaque commit passe « Commit validation », dont bb deps-used, et « Vulnerabilities », dont bb vulns : bb la et .github/scripts/integrate.sh attendent les deux ; test auto-core.web.delivery-test/delivered-resources-test pour les fichiers livrés"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "8d095db45102"}
     :raison
     "Avant d'arriver sur la branche d'intégration, chaque commit passe bb deps-used, qui refuse une dépendance livrée inutile, et, s'il touche aux dépendances, bb vulns, qui cherche les failles"
@@ -247,7 +247,7 @@
     "deps.edn et bb.edn, :mvn/repos : miroir de Maven Central, Maven Central en secours ; .github/workflows/ : cache des dépendances, et trois essais, après 30 puis 60 s, de bb prepare, npm ci, fd, bb gha et du benchmark ; code web : tools/ci-tools.sh, fetch : quatre reprises, après 10, 20, 40 puis 80 s ; commit_validation.yml : trois essais, après 30 puis 60 s, de bb prepare, fd, npm ci et bb gha, et cache des dépendances ; deps.edn et bb.edn, :mvn/repos : miroir de Maven Central, Maven Central en secours"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "2a5a2f60d550"}
     :raison
     "Les téléchargements de la chaîne sont réessayés après un délai croissant, et les dépendances gardées en cache d'un passage à l'autre ; bb.edn déclare un miroir de Maven Central, l'original en secours"
@@ -329,7 +329,7 @@
     "auto-core ne dépend que d'auto-build, placé avant lui dans l'ordre des dépendances, par bb.edn : c'est l'outillage, qui ne compte pas dans cet ordre et ne propose aucune fonction à reprendre dans src/ ; deps.edn ne déclare aucun projet de l'organisation. Le code web prend au noyau les langues, le journal et la validation de schéma"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "4a3fb5e726cf"}
     :raison
     "Une fonction qui relève d'une bibliothèque de l'organisation est prise dans cette bibliothèque, au besoin complétée pour le projet ; le projet ne dépend que de projets placés avant lui"
@@ -352,8 +352,8 @@
     ".github/workflows/commit_validation.yml, à chaque push, quels que soient les fichiers touchés, ne lance que bb gha, la même tâche que sur le poste (test gha-test/gha-test d'auto-build) : formatage et lint par auto-build, du Clojure (zprint, clj-kondo), du JavaScript, des feuilles de style et des scripts shell (Biome, shfmt, shellcheck), et tous les tests, clj, cljs sous Node.js et dans Chrome ; long_tests.yml : bb test-long, le garde-fou du benchmark (REQ-DON-013), à chaque arrivée sur main et chaque lundi"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "6bcd9bbadfea"}
+           :le "2026-12-27"
+           :lu "657bdff9c628"}
     :raison
     "À chaque envoi sur une branche de travail, quels que soient les fichiers touchés, commit_validation.yml ne lance que bb gha, la même tâche que sur le poste : formatage, lint et tests automatisés. Le test long, une mesure de performance, y est nommé, et lancé à part par long_tests.yml, à chaque arrivée sur main et une fois par semaine, sans que la livraison ne l'attende (REQ-DON-013)"
     :lu "80a36ea588d6"}
@@ -1033,9 +1033,12 @@
     :preuve
     "Recherche du 2026-12-23 dans src/ et resources/ : aucune animation ni transition, quel que soit le réglage de l'appareil"
     :le "2026-12-23"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "28039ec7f285"}
+    :avis
+    {:commentaire
+     "Pour himalaya, on aurait pu remplacer la vidéo par une image. Donc sans javascript, que l'image et on est conform."
+     :verdict :accord
+     :le "2026-12-27"
+     :lu "28039ec7f285"}
     :raison "Quand l'appareil demande moins d'animations, rien ne bouge sans nécessité"
     :lu "48269238f22a"}
    "REQ-ACC-019"
