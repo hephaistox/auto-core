@@ -181,7 +181,7 @@
    {:titre "Chaque fonctionnalité visible dans un catalogue"
     :statut :tenue
     :preuve
-    "env/portfolio/src/auto_core/web/portfolio.clj, entries : dix pages, avec les états vide, rempli, refusé et absent ; construit et essayé par bb browser-test à chaque push ; bb portfolio l'ouvre sans site"
+    "env/portfolio/src/auto_core/web/portfolio.clj, entries : onze pages, avec les états vide, rempli, refusé et absent ; construit et essayé par bb browser-test à chaque push ; bb portfolio l'ouvre sans site"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -314,8 +314,8 @@
    {:titre "Code sans historique des modifications"
     :statut :tenue
     :preuve
-    "Relecture du 2026-12-24 de src/, test/, bench/ et specs/ : ni code mis en commentaire, ni journal, ni « avant, on… » ; code web : Relecture du 2026-12-23 de src/, resources/, env/, tools/ et test/, et recherche des tournures d'historique dans specs/ : aucune trouvée"
-    :le "2026-12-25"
+    "Relecture du 2026-12-24 de src/, test/, bench/ et specs/ : ni code mis en commentaire, ni journal, ni « avant, on… » ; code web : Relecture du 2026-12-23 de src/, resources/, env/, tools/ et test/ ; specs/ : recherche des tournures d'historique et relecture des en-têtes et des décisions le 2026-12-27, aucune ne reste"
+    :le "2026-12-27"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "11788b90b753"}
@@ -842,7 +842,7 @@
    {:titre "Niveau d'accessibilité"
     :statut :tenue
     :preuve
-    "axe-core dans bb portfolio-check : 11 pages du portfolio, en clair et en sombre, à 1366 et 320 pixels, aucun défaut A ou AA le 2026-12-24 ; étiquettes visibles, celle de la langue prévenant du changement de page (test preferences_test.cljc/controls-test) ; relecture du 2026-12-24 des critères qu'axe-core ne voit pas sur la vue des comptes et les deux listes"
+    "axe-core dans bb portfolio-check : les 13 pages du portfolio que liste env/portfolio/audit.json, en clair et en sombre, à 1366 et 320 pixels, aucun défaut A ou AA le 2026-12-27 ; étiquettes visibles, celle de la langue prévenant du changement de page (test preferences_test.cljc/controls-test) ; relecture du 2026-12-24 des critères qu'axe-core ne voit pas sur la vue des comptes et les deux listes"
     :le "2026-12-24"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -887,7 +887,7 @@
    {:titre "Nom, rôle et état des éléments"
     :statut :tenue
     :preuve
-    "Liens, listes et bouton natifs ; test preferences_test.cljc/controls-test : chaque liste est dans son étiquette et montre le choix en vigueur ; audit axe-core de bb portfolio-check sur 11 pages"
+    "Liens, listes et bouton natifs ; test preferences_test.cljc/controls-test : chaque liste est dans son étiquette et montre le choix en vigueur ; audit axe-core de bb portfolio-check sur 13 pages"
     :le "2026-12-24"
     :avis {:verdict :accord
            :le "2026-12-26"

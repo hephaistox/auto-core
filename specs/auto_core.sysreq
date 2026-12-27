@@ -6,12 +6,9 @@
 // Hephaistox.
 // Contextes : Journal (LOG), Validation (SCH), Structures de données (DON), Textes (TXT),
 // Langues (TRD), Environnement (ENV), Erreurs (EXC), exigences non fonctionnelles (NFR), Adoption du socle (SOC).
-// Identifiants RETIRÉS, à ne pas réutiliser, car leur préfixe est celui d'un autre projet : REQ-JRN-001 à 017, devenues
-// REQ-LOG-001 à 017, et REQ-AFF-001 à 005, devenues REQ-CON-001 à 005 (préfixes du socle) ; REQ-ERR-001, devenue
-// REQ-EXC-001 (préfixe de auto_core_web.sysreq). Retirées car le socle les porte (socle_depot.sysreq) : REQ-NFR-009 et REQ-NFR-011,
-// devenues socle:REQ-COD-001 et socle:REQ-DPT-003. Retirées le 2026-12-25 avec le code qu'aucun projet n'utilisait :
-// REQ-IDT-001 à 003, REQ-DON-006 à 008, REQ-TXT-001 et 003 à 005, REQ-TRD-001 à 003, 005 et 007, REQ-TRT-001 à 012,
-// REQ-CON-001 à 005, REQ-EXT-001 à 011, REQ-FIC-001 à 009, REQ-NFR-005 et 006.
+// Identifiants à ne pas réutiliser : REQ-JRN-001 à 017, REQ-AFF-001 à 005 et REQ-ERR-001, dont le préfixe est celui du
+// socle ou d'auto_core_web.sysreq ; REQ-IDT-001 à 003, REQ-DON-006 à 008, REQ-TXT-001 et 003 à 005, REQ-TRD-001 à 003, 005 et
+// 007, REQ-TRT-001 à 012, REQ-CON-001 à 005, REQ-EXT-001 à 011, REQ-FIC-001 à 009, REQ-NFR-005, 006, 009 et 011.
 // Une exigence d'un autre projet est citée avec son nom : socle:REQ-CHD-012 (dépôt hephaistox/auto-socle),
 // auto-build:REQ-MNT-001.
 // Les exigences des espaces de noms auto-core.web.* sont dans auto_core_web.sysreq ; aucun identifiant n'est dans les deux.

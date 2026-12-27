@@ -1,5 +1,5 @@
 // auto-core, partie web — Fiche produit
-// Les espaces de noms auto-core.web.*, un projet à part (auto-web) jusqu'au 2026-12-25. Le noyau est dans auto_core.prd.
+// Les espaces de noms auto-core.web.*. Le noyau est dans auto_core.prd.
 // La landing et Agora l'utilisent ; auto-sim n'utilise que le noyau.
 
 product "auto-core web" {

@@ -466,12 +466,12 @@ product "auto-core" {
   // avis : accord 2026-12-27 52e749f1428f
   open-question "Fonctions que personne n'utilise" {
     question "Faut-il garder les fonctions qu'aucun projet n'utilise ?"
-    context "Aucun projet ne les appelle, ni au 2026-12-08 ni au 2026-12-25."
+    context "Une fonction qu'aucun projet n'appelle se lit, se teste et se met à jour sans servir à personne."
     owner "Anthony Caumond"
     deadline 2027-01-31
     status resolved
     blocks "FEAT-006", "FEAT-007"
-    resolution "Le 2026-12-25, tout ce qu'aucun projet n'utilise est retiré, traduction, os et echo compris, gardés jusque-là : git en garde le code. Avant, déjà : nombres, requête HTTP, configuration (run_config) et mots-clés."
+    resolution "Non : auto-core n'a que des fonctions qu'un projet utilise."
   }
 
   // ---------------------------------------------------------------------------
