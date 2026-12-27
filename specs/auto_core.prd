@@ -387,6 +387,7 @@ product "auto-core" {
     underpins "FEAT-001", "FEAT-005"
   }
 
+  // avis : accord 2026-12-27 5b181c40aaf7
   constraint "Code de domaine en cljc" {
     statement "Tout code qui ne dépend pas d'une technologie est écrit en cljc ; chaque technologie est enveloppée dans
                un espace de noms dédié, clj ou cljs"
@@ -394,6 +395,7 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-002", "FEAT-004", "FEAT-005", "FEAT-006"
   }
 
+  // avis : accord 2026-12-27 4fcf05d7fbab
   constraint "Réglages par environnement" {
     statement "Le détail des journaux varie selon l'environnement : production, recette,
                développement, test, REPL, et application seule ou monorepo. L'environnement est choisi au lancement,
@@ -402,6 +404,7 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-007"
   }
 
+  // avis : accord 2026-12-27 0b69a82f7cfd
   constraint "Utilisable dans le monorepo" {
     statement "auto-core fonctionne quand plusieurs projets sont chargés ensemble, comme dans le monorepo : il ne
                choisit pas un réglage d'après un fichier trouvé dans le classpath, qui rassemble alors les fichiers de
@@ -410,6 +413,7 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-007"
   }
 
+  // avis : accord 2026-12-27 dd8b10328a10
   constraint "Journal en cljc" {
     statement "L'API du journal est en cljc, point d'entrée unique des implémentations clj et cljs : décider de mettre
                du code en cljc ne doit pas empêcher de journaliser, et le choix d'héberger un code côté serveur ou
@@ -418,6 +422,7 @@ product "auto-core" {
     constrains "FEAT-001"
   }
 
+  // avis : accord 2026-12-27 9cbf2237ddfd
   constraint "Licence EPL-2.0" {
     statement "auto-core est distribué sous licence Eclipse Public License 2.0, avec la licence secondaire GPL 2.0 ou ultérieure (notice du
                README), qui permet de le combiner aux composants d'optimisation en AGPL-3.0"
@@ -425,6 +430,7 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-002", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007"
   }
 
+  // avis : accord 2026-12-27 ca6d7dd317a2
   constraint "Socle" {
     statement "auto-core est une bibliothèque Hephaistox qui livre du code web : il adopte socle_bibliotheque_web.sysreq du socle
                (dépôt public hephaistox/auto-socle) et les fichiers qu'il inclut, et respecte chacune de leurs
@@ -435,6 +441,7 @@ product "auto-core" {
     constrains "FEAT-001", "FEAT-002", "FEAT-004", "FEAT-005", "FEAT-006", "FEAT-007"
   }
 
+  // avis : accord 2026-12-27 485fe6072f54
   open-question "Règles de journalisation propres aux projets" {
     question "Les règles de journalisation doivent-elles rester dans auto-core, ou chaque application doit-elle déclarer les siennes ?"
     context "Les règles citent auto-web et monorepo-app, et deux destinations (suivi d'erreurs) sont déclarées sans implémentation."
@@ -445,6 +452,7 @@ product "auto-core" {
     resolution "auto-core ne référence aucun autre projet Automaton — retirer de la liste par défaut les trois règles qui citent auto-web/monorepo-app, et exposer l'injection des règles par projet (l'arité à deux arguments de make-static-ns-level-strategy existe mais n'est pas exposée par auto-core.log). Chaque projet déclare alors les siennes. Les deux destinations de suivi d'erreurs sont retirées."
   }
 
+  // avis : accord 2026-12-27 6a21a30e340c
   open-question "Ce qu'auto-core offre pour le socle" {
     question "auto-core doit-il fournir les briques qui aident les applications à respecter le socle : masquage des données sensibles dans les journaux (socle:REQ-JRN-004), conversion sans perte (socle:REQ-SEC-004), horloge réglable (socle:REQ-TST-005) ?"
     context "Le socle impose ces règles aux applications ; sans brique commune, chaque application les réécrit."
@@ -455,6 +463,7 @@ product "auto-core" {
     resolution "Aider le socle n'est pas l'objectif d'auto-core — son objectif est d'être le point commun, indépendant de la techno, à toutes les applications. Ces briques (masquage, conversion sans perte, horloge) n'entrent dans auto-core que si elles sont communes et indépendantes de la techno ; aider le socle n'en est qu'un effet de bord."
   }
 
+  // avis : accord 2026-12-27 52e749f1428f
   open-question "Fonctions que personne n'utilise" {
     question "Faut-il garder les fonctions qu'aucun projet n'utilise ?"
     context "Aucun projet ne les appelle, ni au 2026-12-08 ni au 2026-12-25."

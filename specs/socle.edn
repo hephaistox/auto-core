@@ -176,9 +176,8 @@
            :lu "101db17ad16c"}
     :raison
     "bb.edn liste les projets qui utilisent la bibliothèque, et dit pourquoi l'un d'eux n'est pas attendu ; un oubli est signalé"
-    :lu "34c241dc31b4"}}
-  "socle_bibliotheque_web.sysreq"
-  {"REQ-BWB-001"
+    :lu "34c241dc31b4"}
+   "REQ-BWB-001"
    {:titre "Chaque fonctionnalité visible dans un catalogue"
     :statut :tenue
     :preuve
@@ -189,8 +188,9 @@
            :lu "5bf56a993eb7"}
     :raison
     "bb portfolio ouvre le catalogue, rangé dans env/portfolio, sans application cliente ; bb portfolio-check, que bb gha lance à chaque envoi, le construit et ouvre chacune de ses pages dans un navigateur : une erreur ou un défaut d'accessibilité le fait échouer"
-    :lu "2732cb04d742"}
-   "REQ-SWB-021"
+    :lu "2732cb04d742"}}
+  "socle_bibliotheque_web.sysreq"
+  {"REQ-SWB-021"
    {:titre "Composant livré à d'autres projets"
     :statut :ecart
     :issue 88
