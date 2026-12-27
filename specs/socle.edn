@@ -349,13 +349,13 @@
    {:titre "Chaque changement vérifié"
     :statut :tenue
     :preuve
-    ".github/workflows/commit_validation.yml, à chaque push, quels que soient les fichiers touchés, ne lance que bb gha, la même tâche que sur le poste (test gha-test/gha-test d'auto-build) : formatage et lint par auto-build, du Clojure (zprint, clj-kondo), du JavaScript, des feuilles de style et des scripts shell (Biome, shfmt, shellcheck), et tous les tests, clj, cljs sous Node.js et dans Chrome ; aucun test long n'en est sorti"
+    ".github/workflows/commit_validation.yml, à chaque push, quels que soient les fichiers touchés, ne lance que bb gha, la même tâche que sur le poste (test gha-test/gha-test d'auto-build) : formatage et lint par auto-build, du Clojure (zprint, clj-kondo), du JavaScript, des feuilles de style et des scripts shell (Biome, shfmt, shellcheck), et tous les tests, clj, cljs sous Node.js et dans Chrome ; long_tests.yml : bb test-long, le garde-fou du benchmark (REQ-DON-013), à chaque arrivée sur main et chaque lundi"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "6bcd9bbadfea"}
     :raison
-    "À chaque envoi sur une branche de travail, quels que soient les fichiers touchés, commit_validation.yml ne lance que bb gha, la même tâche que sur le poste : formatage, lint et tests automatisés ; aucun test long n'en est sorti"
+    "À chaque envoi sur une branche de travail, quels que soient les fichiers touchés, commit_validation.yml ne lance que bb gha, la même tâche que sur le poste : formatage, lint et tests automatisés. Le test long, une mesure de performance, y est nommé, et lancé à part par long_tests.yml, à chaque arrivée sur main et une fois par semaine, sans que la livraison ne l'attende (REQ-DON-013)"
     :lu "80a36ea588d6"}
    "REQ-DPT-002"
    {:titre "Licence déclarée"
@@ -431,7 +431,7 @@
    {:titre "Badges en tête du README"
     :statut :tenue
     :preuve
-    "README.org, en tête : un badge pour chacun des workflows Commit validation, Dependencies up to date, Vulnerabilities, Dependencies, Release et Benchmark, puis wiki, discussions et documentation ; docs.yml est une étape de Release, dependabot_merge.yml fusionne les propositions des robots"
+    "README.org, en tête : un badge pour chacun des workflows Commit validation, Dependencies up to date, Vulnerabilities, Dependencies, Release, Long tests et Benchmark, puis wiki, discussions et documentation ; docs.yml publie la documentation, que son badge ouvre, dependabot_merge.yml fusionne les propositions des robots"
     :le "2026-12-24"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -443,7 +443,7 @@
    {:titre "Branche d'intégration protégée"
     :statut :tenue
     :preuve
-    "Règle « Main » du dépôt GitHub, active, sans exception, administrateurs compris : ni suppression, ni réécriture, ni commit que les trois parties de « Commit validation » n'ont pas accepté, relue le 2026-12-26"
+    "Règle « Main » du dépôt GitHub, active, sans exception, administrateurs compris : ni suppression, ni réécriture, ni commit que les deux parties de « Commit validation », tests et browser, n'ont pas accepté, relue le 2026-12-27"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-26"

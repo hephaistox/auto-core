@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         # The parts of `bb gha`, side by side
-        part: [tests, browser, benchmark]
+        part: [tests, browser]
     runs-on: ubuntu-24.04
     steps:
       - name: Commit already validated
@@ -76,14 +76,14 @@ jobs:
           zprint: ${{ env.ZPRINT_VERSION }}
       - name: Install node
         # Runs shadow-cljs and the ClojureScript tests, in the parts « tests » and « browser » (socle:REQ-CHD-012)
-        if: steps.commit.outputs.accepted != 'true' && (matrix.part != 'benchmark')
+        if: steps.commit.outputs.accepted != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install the npm packages
         # Those of package-lock.json, so npx runs the shadow-cljs fixed there (socle:REQ-CHD-012); a refused download is
         # tried again 30 then 60 s later (socle:REQ-CHD-011)
-        if: steps.commit.outputs.accepted != 'true' && (matrix.part != 'benchmark')
+        if: steps.commit.outputs.accepted != 'true'
         run: |
           for attempt in 1 2 3; do
             npm ci --no-audit --no-fund && exit 0

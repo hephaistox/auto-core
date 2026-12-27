@@ -214,9 +214,13 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     container ChaineCI :: "Workflows GitHub Actions du dépôt d'auto-core : actions à un commit, outils à version fixée, dépendances en cache, téléchargement refusé repris après 30 puis 60 s (socle:REQ-CHD-011, socle:REQ-CHD-012), versions des outils dans .github/tool-versions.env (socle:REQ-MAJ-008) ; chaque mois, le benchmark complet de la file de priorité met à jour ses résultats documentés"
         technology "GitHub Actions, Ubuntu 24.04, Java 21, Node.js"
         satisfies [REQ-NFR-003, REQ-NFR-007, REQ-NFR-010, REQ-DON-013, REQ-SOC-001] {
-      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, dépendances livrées toutes utilisées, images toutes listées avec leur licence, garde-fou du benchmark de la file de priorité, sur chaque push"
-          satisfies [REQ-NFR-003, REQ-NFR-007, REQ-DON-013] {
+      component ValidationDesCommits :: "Lint, format vérifié, tests Clojure et ClojureScript sous Node.js, dépendances livrées toutes utilisées, images toutes listées avec leur licence, sur chaque push"
+          satisfies [REQ-NFR-003, REQ-NFR-007] {
         requires Journalisation
+        requires StructuresDeDonnees
+      }
+      component TestsLongs :: "long_tests.yml, copié d'auto-build : bb test-long, garde-fou du benchmark de la file de priorité, à chaque arrivée sur main et chaque semaine, sans que la livraison ne l'attende (auto-build:REQ-QUA-014)"
+          satisfies [REQ-DON-013] {
         requires StructuresDeDonnees
       }
       component BenchmarkMensuel :: "benchmark.yml : benchmark complet chaque mois, résultats proposés dans une pull request validée puis fusionnée"
@@ -256,7 +260,8 @@ architecture AutoCoreArchitecture :: "Fonctions de base communes aux projets Hep
     connect Commandes.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Appel de fonction" sync :: "File de taille fixe des flux"
 
     connect ValidationDesCommits.Journalisation -> Journal.Journalisation over "Tests Clojure et ClojureScript" sync
-    connect ValidationDesCommits.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Tests et benchmark court" sync
+    connect ValidationDesCommits.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Tests" sync
+    connect TestsLongs.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Benchmark court" sync
     connect BenchmarkMensuel.StructuresDeDonnees -> Donnees.StructuresDeDonnees over "Benchmark complet" sync
 
     connect JournalServeur    -> MoteurDeJournalJvm.JournalJvm over "tools.logging" sync

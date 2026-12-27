@@ -13,6 +13,8 @@
              :not-awaited {"hephaistox/auto-js" "set aside, see the README of the monorepo"}})
           ;; What is formatted and linted besides the Clojure code
           (def web {:paths [".github" "env" "resources" "test" "tools"]})
+          ;; Out of the validation of a commit, whose bb gha names them: run on main and once a week (REQ-DON-013)
+          (def long-checks [["benchmark" ["clojure -M:bench check"]]])
           ;; The path of a commit, read by la and prod
           (def path
             {:kind :library
@@ -87,7 +89,7 @@
                     exit)}
   gha
   {:doc
-   "Every test, exactly what the workflow « Commit validation » runs, part by part: a new one is added here"
+   "Every test of a commit, exactly what the workflow « Commit validation » runs, part by part: a new one is added here; the long ones are named, see test-long"
    :requires [[auto-build.tasks.gha :as gha] [auto-build.echo :refer [level1-header]]]
    :task (exit (gha/gha level1-header
                         "."
@@ -97,8 +99,8 @@
                            "bb cljs-node-test all -v"
                            "bb deps-used"
                            "bb resources"]]
-                         ["browser" ["bb portfolio-check"]]
-                         ["benchmark" ["clojure -M:bench check"]]]))}
+                         ["browser" ["bb portfolio-check"]]]
+                        {:long long-checks}))}
   la {:doc "Deliver the work: tested, validated on a branch, then on main, a release candidate"
       :requires [[auto-build.tasks.ship :as ship] [auto-build.echo :refer [level1-header]]]
       :task (exit (ship/ship level1-header "." path))}
@@ -148,6 +150,11 @@
              exit)}
   test {:doc "Fast tests: the Clojure ones"
         :task (shell "bb clj-test all")}
+  test-long
+  {:doc
+   "Run the long tests, the benchmark guard: on main and once a week, by the workflow « Long tests », holding nothing back"
+   :requires [[auto-build.tasks.gha :as gha] [auto-build.echo :refer [level1-header]]]
+   :task (exit (gha/test-long level1-header "." long-checks))}
   tidy
   {:doc
    "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"

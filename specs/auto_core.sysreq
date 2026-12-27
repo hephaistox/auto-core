@@ -304,12 +304,14 @@ requirements "Structures de données" scoped-to Donnees {
   REQ-DON-013 "Gain mesuré" : ubiquitous
     source "AC-009-04"
     :: "Le choix d'une structure dédiée doit rester justifié par une mesure reproductible, et protégé d'une régression
-        par un garde-fou en intégration continue. Vérifiée hors test : garde-fou en CI (clojure -M:bench check, gain
-        d'au moins x100 à 10^5 clés) et benchmark complet relancé chaque mois par le workflow « Benchmark », qui
+        par un garde-fou. C'est une mesure, longue et sensible à la machine : elle est hors de la validation d'un commit
+        (décision d'Anthony Caumond du 2026-12-27, socle:REQ-DPT-001), et une régression de performance n'est donc
+        apprise qu'une fois le commit sur main, par l'échec de « Long tests » ; rien n'est bloqué. Vérifiée hors test : garde-fou de « Long tests »
+        (bb test-long, qui lance clojure -M:bench check, gain d'au moins x100 à 10^5 clés) et benchmark complet relancé chaque mois par le workflow « Benchmark », qui
         propose ses résultats dans la docstring"
     "auto-core doit fournir un benchmark qui compare la file de priorité à une liste triée de nouveau à chaque
-     opération, et en documenter les résultats dans l'espace de noms de la file ; une version courte, lancée en
-     intégration continue, doit échouer si le rapport file/vecteur tombe sous un seuil, et le benchmark complet doit
+     opération, et en documenter les résultats dans l'espace de noms de la file ; une version courte, lancée à
+     chaque arrivée sur main et une fois par semaine, sans que la livraison ne l'attende, doit échouer si le rapport file/vecteur tombe sous un seuil, et le benchmark complet doit
      être relancé périodiquement (mensuel) pour tenir les résultats documentés à jour."
     priority could
 }
@@ -451,10 +453,12 @@ requirements "Exigences non fonctionnelles" scoped-to AutoCore {
         socle:REQ-MAJ-008) ; un refus passager de Maven Central ou de GitHub ne fait pas échouer la validation
         (socle:REQ-CHD-011), un test qui échoue n'est pas repris. Les paquets npm sont ceux de package-lock.json.
         Tout commit est validé, quels que soient les fichiers touchés. bb gha donne le même résultat sur le poste
-        (auto-build:REQ-QUA-013) ; un nouveau push arrête la validation du précédent"
+        (auto-build:REQ-QUA-013) ; un nouveau push arrête la validation du précédent. Le seuil de performance de
+        REQ-DON-013 est un test long : bb gha le nomme sans le lancer, bb test-long le lance, sur le poste comme dans
+        « Long tests » (auto-build:REQ-QUA-014)"
     "Quand un commit est poussé sur une branche du dépôt d'auto-core, la CI doit
      lancer bb gha, et rien d'autre (format, lint, tests Clojure et ClojureScript sous Node.js, dépendances inutiles,
-     images absentes de la liste des ressources et, en parallèle, tests dans un navigateur (REQ-NFR-107) et seuil de performance de REQ-DON-013), sur Ubuntu 24.04, avec Java, Node.js et chaque outil à la
+     images absentes de la liste des ressources et, en parallèle, tests dans un navigateur (REQ-NFR-107)), sur Ubuntu 24.04, avec Java, Node.js et chaque outil à la
      version fixée dans .github/tool-versions.env, chaque action appelée à un commit donné, en reprenant deux fois,
      après 30 puis 60 secondes, un téléchargement refusé, et en passant par un miroir de Maven Central, Maven Central
      restant en secours."

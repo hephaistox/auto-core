@@ -118,7 +118,6 @@ chaineCI:
   - { etape: tests,          outil: "bb gha tests (tests clj, puis cljs sous Node.js, dont les tests par propriété ; bb deps-used), repris après 30 puis 60 s sur un refus de téléchargement", bloque: oui, exigences: "REQ-NFR-003, REQ-NFR-007, socle:REQ-STR-001, socle:REQ-DPT-003" }
   - { etape: ressources,     outil: "bb resources, dans bb gha tests (images listées dans README.org)", bloque: oui, exigences: "socle:REQ-EXP-015" }
   - { etape: navigateur,     outil: "bb gha browser (bb portfolio-check : tests cljs dans Chrome, essai et audit du portfolio), en parallèle", bloque: oui, exigences: "REQ-NFR-107, REQ-NFR-119" }
-  - { etape: benchmark,      outil: "bb gha benchmark (clojure -M:bench check), en parallèle", bloque: oui, exigences: "REQ-DON-013" }
 
 # Dépendances à jour pour main (« Dependencies up to date », à chaque push et sur les pull requests)
 chaineMain:
@@ -131,6 +130,7 @@ periodiques:
   documentation: { workflow: docs.yml, cadence: "à chaque commit validé arrivé sur main, sans que rien ne l'attende", outil: "bb docs (codox pour Clojure et ClojureScript, specy) : gh-pages", exigences: "auto-build:REQ-DOC-010" }
   vulnerabilites: { workflow: vulnerabilities.yml, cadence: "à chaque push et chaque matin", outil: "bb vulns (auto-build : OSV.dev, npm audit ; dépendances, outils et étapes tierces)", exigences: "REQ-NFR-010" }
   publication: { workflow: release.yml, cadence: "à la demande", outil: "bb prod, qui lance bb deploy (auto-build) : version sur un commit validé de main", exigences: "REQ-SOC-001" }
+  testsLongs:  { workflow: long_tests.yml, cadence: "à chaque arrivée sur main et chaque semaine, sans que rien ne l'attende", outil: "bb test-long (clojure -M:bench check)", exigences: "REQ-DON-013, socle:REQ-DPT-001" }
   benchmark:   { workflow: benchmark.yml, cadence: "mensuelle", outil: "clojure -M:bench update", fusion: "automatique si la validation réussit", exigences: "REQ-DON-013" }
 
 actionsGitHub:                  # chacune appelée à un commit donné (socle:REQ-CHD-012)
