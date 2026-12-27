@@ -463,7 +463,7 @@ product "auto-core" {
     resolution "Aider le socle n'est pas l'objectif d'auto-core — son objectif est d'être le point commun, indépendant de la techno, à toutes les applications. Ces briques (masquage, conversion sans perte, horloge) n'entrent dans auto-core que si elles sont communes et indépendantes de la techno ; aider le socle n'en est qu'un effet de bord."
   }
 
-  // avis : accord 2026-12-27 52e749f1428f
+  // avis : accord 2026-12-27 ea434ba40b4b
   open-question "Fonctions que personne n'utilise" {
     question "Faut-il garder les fonctions qu'aucun projet n'utilise ?"
     context "Une fonction qu'aucun projet n'appelle se lit, se teste et se met à jour sans servir à personne."

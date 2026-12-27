@@ -298,6 +298,7 @@ requirements "Structures de données" scoped-to Donnees {
      erreur qui cite les valeurs reçues."
     priority should
 
+  // avis : accord 2026-12-27 4113219c6d89
   REQ-DON-013 "Gain mesuré" : ubiquitous
     source "AC-009-04"
     :: "Le choix d'une structure dédiée doit rester justifié par une mesure reproductible, et protégé d'une régression
