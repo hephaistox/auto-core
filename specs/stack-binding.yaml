@@ -39,7 +39,7 @@ conventions:
     Stockage: auto-core.web.local-storage
     PreuveNavigateur: resources/auto_core/web/js/proof.js, resources/auto_core/web/js/proof-solver.js
     Audit: tools/audit.mjs
-    OutilsDeLaChaine: tools/ci-tools.sh, tools/scripts.mjs, tools/biome-base.json
+    OutilsDeLaChaine: tools/ci-tools.sh
     RemonteeDesErreurs: resources/auto_core/web/js/errors.js
     PreuveDeBoutEnBout: tools/js-error-e2e.mjs
   distribution:
@@ -90,7 +90,7 @@ outillage:
   documentation:    { lib: codox/codox, version: "0.10.8", portee: "alias :codox, :codox-cljs pour l'API ClojureScript" }
   miseAJourDesDeps: { lib: com.github.liquidz/antq, version: "2.11.1276", portee: "alias :antq" }
   audit:            { lib: "axe-core ^4.14.1 (npm), Chrome sans interface", portee: "tools/audit.mjs, test/javascript/browser-tests.mjs" }
-  scripts:          { lib: "Biome, shfmt, fixés par auto-build ; shellcheck", portee: "bb format, bb lint (auto-build) ; tools/scripts.mjs ne sert qu'aux sites qui le copient" }
+  scripts:          { lib: "Biome, shfmt, fixés par auto-build ; shellcheck", portee: "bb format, bb lint (auto-build)" }
   outilsBb:         { lib: com.github.hephaistox/auto-build, version: "git, épinglé sur main dans bb.edn (auto-build:REQ-MNT-001)" }
 
 # Outils (versions fixées dans .github/tool-versions.env, lu par les workflows et seul tenu à jour par bb deps,

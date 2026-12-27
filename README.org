@@ -117,8 +117,7 @@ workflows green), and once every internal consumer pins it on its validated =mai
 declared in =bb.edn= (=release-consumers=). Nothing is tested again.
 
 =bb format= and =bb lint= read the JavaScript, the style sheets and the shell scripts with the tools auto-build brings, and
-shellcheck (=brew install shellcheck=). =tools/scripts.mjs= and =tools/biome-base.json=, that did it before, no longer serve
-here: they stay until agora, landing and auto-sim no longer copy them.
+shellcheck (=brew install shellcheck=).
 
 auto-core imposes no logging backend on the JVM: the application declares its own (log4j2, logback…), found by
 =clojure.tools.logging=.

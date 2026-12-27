@@ -275,8 +275,8 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
           satisfies [REQ-OUT-001, REQ-OUT-002, REQ-OUT-003] {
         requires MesureDeFrequentation
       }
-      component OutilsDeLaChaine :: "tools/ci-tools.sh, tools/scripts.mjs et tools/biome-base.json : outils installés, scripts formatés et contrôlés"
-          satisfies [REQ-OUT-008, REQ-OUT-009]
+      component OutilsDeLaChaine :: "tools/ci-tools.sh : outils installés"
+          satisfies [REQ-OUT-009]
       component RemonteeDesErreurs :: "errors.js : erreurs des scripts de la page envoyées au site"
           satisfies [REQ-OUT-006] {
         requires SuiviDesErreursJs

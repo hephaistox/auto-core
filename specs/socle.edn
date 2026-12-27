@@ -192,17 +192,16 @@
   "socle_bibliotheque_web.sysreq"
   {"REQ-SWB-021"
    {:titre "Composant livré à d'autres projets"
-    :statut :ecart
-    :issue 88
-    :le "2026-12-24"
-    :lu "6e6c462dedd6"
+    :statut :tenue
+    :preuve
+    "resources/auto_core/web/js/ : proof.js, proof-solver.js, errors.js et preferences.js, que les sites copient par bb copy (REQ-OUT-005) ; bb browser-test, dans bb gha : les pages du portfolio qui les chargent, sous la politique de sécurité du contenu d'un site ; test auto-core.web.delivery-test/delivered-resources-test"
+    :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "5236bb57e9e3"}
-    :detail
-    "resources/auto_core/web/js/preferences.js, déjà copié par agora, n'est dans aucune version publiée : 0.1.0 n'a que errors.js, proof.js et proof-solver.js ; il le sera par la prochaine version"
+           :le "2026-12-27"
+           :lu "e23ac0a55d56"}
     :raison
-    "Chaque composant destiné à un autre projet est livré prêt à servir, dans une version nommée qui se télécharge sans jeton"}}
+    "Chaque composant destiné à un autre projet est livré prêt à servir, et copié tel quel du dépôt par la commande commune"
+    :lu "3c2ecdc824d0"}}
   "socle_depot.sysreq"
   {"REQ-CHD-001"
    {:titre "Livraison par la chaîne seulement"

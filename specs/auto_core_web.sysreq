@@ -1089,21 +1089,10 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
   REQ-OUT-005 "Une seule source pour les fichiers copiés" : ubiquitous
     source "FEAT-012"
     source "resources/auto_core/web/js/proof.js, proof-solver.js, errors.js, preferences.js ; tools/audit.mjs ; tools/js-error-e2e.mjs"
-    source "tools/ci-tools.sh ; tools/scripts.mjs ; tools/biome-base.json"
+    source "tools/ci-tools.sh"
     :: "Les sites copient ces fichiers par bb copy (ext_src.edn) : une correction se fait une fois"
-    "auto-core doit être l'unique source de proof.js, de proof-solver.js, de errors.js, de preferences.js, de l'audit, de la preuve de bout en bout, de
-     l'installation des outils de la chaîne et du contrôle des scripts, que les sites copient sans les modifier."
-    priority must
-
-  REQ-OUT-008 "Scripts formatés et contrôlés" : event-driven
-    source "FEAT-012"
-    source "tools/scripts.mjs ; tools/biome-base.json"
-    :: "socle:REQ-DPT-001 : clj-kondo et zprint ne lisent que le Clojure. Biome pour le JavaScript et les feuilles de style,
-        shfmt et shellcheck pour les scripts shell. Chaque site nomme ses fichiers dans son biome.json, qui étend les règles
-        communes. Pour agora, landing et auto-sim, qui le copient (#91) ; le formatage et le lint d'auto-core sont ceux d'auto-build
-        (auto-build:REQ-QUA-015, auto-build:REQ-QUA-016). Vérifiée hors test : par bb gha de ces projets"
-    "Quand un projet lance le formatage ou le lint, le contrôle des scripts doit formater, ou contrôler, son JavaScript, ses feuilles de style et
-     ses scripts shell, et échouer au premier défaut."
+    "auto-core doit être l'unique source de proof.js, de proof-solver.js, de errors.js, de preferences.js, de l'audit, de la preuve de bout en bout et de
+     l'installation des outils de la chaîne, que les sites copient sans les modifier."
     priority must
 
   REQ-OUT-009 "Outils de la chaîne installés" : event-driven
