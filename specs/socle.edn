@@ -784,8 +784,8 @@
     ".github/workflows/deps_check.yml, à chaque push sur toute branche : bb deps-check échoue vers main, signale ailleurs ; tests ci-test/deps-check-every-branch-test, maintenance-test/lateness-test et git-test/late-pin-test d'auto-build"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "1be733842952"}
+           :le "2026-12-27"
+           :lu "f9f197923c84"}
     :raison
     "bb deps-check échoue vers la branche d'intégration pour une dépendance prise en local, ou à laquelle manque un commit arrivé depuis plus de 7 jours, et signale seulement un retard plus court"
     :lu "67a31933354d"}
@@ -806,9 +806,12 @@
     :statut :tenue
     :preuve
     ".github/workflows/deps_check.yml : bb deps-check, vers main ; tests maintenance-test/lateness-test et git-test/late-pin-test d'auto-build"
+    :le "2026-12-27"
+    :avis {:verdict :accord
+           :le "2026-12-27"
+           :lu "2af5db8b42e4"}
     :raison
     "bb deps-check échoue aussitôt vers la branche d'intégration s'il manque un commit imposé d'auto-build, et affiche ce commit et son titre"
-    :le "2026-12-27"
     :lu "76cbb6a84a03"}
    "REQ-SEC-012"
    {:titre "Aucun secret exposé"
