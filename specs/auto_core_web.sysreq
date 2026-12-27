@@ -1065,6 +1065,22 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
      demandé."
     priority must
 
+  REQ-OUT-010 "Sobriété dans chaque affichage d'une page" : optional
+    depends-on REQ-OUT-001, REQ-OUT-003
+    source "FEAT-012"
+    source "tools/audit.mjs"
+    source "test: test/javascript/audit-tests.mjs"
+    :: "socle:REQ-SOB-002, socle:REQ-SOB-004 : le socle limite le poids au premier chargement, que l'audit mesurait page
+        défilée ; un téléphone peut recevoir d'autres images ; une règle de style pour le téléphone, le mode sombre ou
+        l'impression sert, sans s'appliquer sur un ordinateur en clair. Demandé par himalaya (hephaistox/himalaya#26). Un
+        site qui ne donne pas ces réglages garde les mesures de REQ-OUT-001. Une vidéo lue d'elle-même est pesée entière :
+        vérifié hors test, sur l'accueil d'himalaya"
+    "Là où un site donne les largeurs du premier chargement, les affichages de ses pages ou des seuils propres à une page,
+     auto-core doit mesurer les octets reçus à chaque largeur avant tout défilement, compter comme utilisée une règle de
+     style qui s'applique dans l'un de ces affichages, en clair, en sombre avec animations réduites et à l'impression, et
+     juger chaque page avec ses seuils, un seuil nul n'étant pas jugé."
+    priority should
+
   REQ-OUT-007 "Audit sans attente fixe, en parallèle" : ubiquitous
     depends-on REQ-OUT-001, REQ-OUT-002
     source "FEAT-012"

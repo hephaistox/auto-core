@@ -122,8 +122,9 @@
                (deref server)))}
   portfolio-check
   {:doc
-   "Every page of the portfolio in a real Chrome: the cljs tests, each feature, then its axe audit, light and dark"
-   :task (do (shell "npx shadow-cljs release portfolio cljs-browser-test")
+   "Every page of the portfolio in a real Chrome: the cljs tests, each feature, then its axe audit, light and dark; before, the tests of the audit itself"
+   :task (do (shell "node test/javascript/audit-tests.mjs")
+             (shell "npx shadow-cljs release portfolio cljs-browser-test")
              (shell "node test/javascript/browser-tests.mjs --audit"))}
   prod
   {:doc

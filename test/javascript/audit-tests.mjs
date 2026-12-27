@@ -1,0 +1,114 @@
+// The tests of tools/audit.mjs (REQ-OUT-001, REQ-OUT-003, REQ-OUT-010) on a page made for them: what it measures is known.
+//
+//   node test/javascript/audit-tests.mjs
+//
+// Run by `bb portfolio-check`. Needs Node 22+ and Chrome ($CHROME, or the usual places).
+import { spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Eight rules of the same length: one always used, one never, the others in one display only
+const rule = (name, color) => `.${name}{color:${color}}`.padEnd(100, " ").replace(/\}( +)$/, "$1}");
+const css = [
+  rule("always", "#111111"),
+  rule("never", "#222222"),
+  `@media (max-width: 600px) {${rule("phone", "#333333")}}`,
+  `@media (prefers-color-scheme: dark) {${rule("dark", "#565656")}}`,
+  `@media (prefers-reduced-motion: reduce) {${rule("still", "#444444")}}`,
+  `@media print {${rule("paper", "#000000")}}`,
+  rule("other-address", "#555555"),
+].join("\n");
+const svg = kb =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><!--${"x".repeat(kb * 1024)}--></svg>`;
+// A sheet a script adds, as long as the other one, none of it used
+const script = `const s = document.createElement("style"); s.textContent = ".x{color:red}".padEnd(${css.length}); document.head.append(s)`;
+// A video still being received, for which Chrome shows its spinner; asked once the page is loaded, not to delay it
+const video = `addEventListener("load", () => { document.querySelector("video").src = "/never-answered"; })`;
+const html =
+  query => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Audit</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css"></head><body style="background:${query ? "#ffffff" : "white"}"><main><h1>Audit</h1>
+<p class="always phone dark still paper ${query.includes("other") ? "other-address" : ""}">Text</p>
+<picture><source media="(max-width: 600px)" srcset="/image.svg?kb=300"><img src="/image.svg?kb=100" alt="" width="10" height="10"></picture>${query.includes("video") ? `<video muted controls aria-label="Film" width="300" height="200"></video><script>${video}</script>` : ""}
+${query.includes("script") ? `<script>${script}</script>` : ""}<div style="height:6000px"></div><img loading="lazy" src="/image.svg?kb=200" alt="" width="10" height="10"></main></body></html>`;
+const server = createServer((request, response) => {
+  const url = new URL(request.url, "http://localhost");
+  const send = (type, body) => response.writeHead(200, { "Content-Type": type }).end(body);
+  if (url.pathname === "/style.css") send("text/css", css);
+  else if (url.pathname === "/image.svg") send("image/svg+xml", svg(Number(url.searchParams.get("kb"))));
+  else if (url.pathname !== "/never-answered") send("text/html; charset=utf-8", html(url.search));
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+
+let failures = 0;
+function check(what, ok, detail = "") {
+  if (!ok) failures++;
+  console.log(`${ok ? "ok    " : "FAILED"} ${what}${ok ? "" : ` ${detail}`}`);
+}
+const folder = mkdtempSync(join(tmpdir(), "audit-tests-"));
+
+// The exit code of the audit with this configuration, and the measures of its page in light mode
+async function audit(name, config) {
+  const [configFile, reportFile] = ["config", "report"].map(f => join(folder, `${name}-${f}.json`));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  writeFileSync(configFile, JSON.stringify({ baseUrl, pages: ["/"], tabs: 1, ...config }));
+  const child = spawn("node", ["tools/audit.mjs", configFile, reportFile, "--fail-on-threshold"], { stdio: "inherit" });
+  const status = await new Promise(r => child.on("exit", r));
+  return { status, ...JSON.parse(readFileSync(reportFile, "utf8")).results.find(r => r.mode === "light") };
+}
+
+try {
+  const near = (value, expected, margin) => Math.abs(value - expected) <= margin;
+  const displays = { widths: [1366, 390], queries: ["", "?other"] };
+  const [plain, whole, heavy, unjudged, playing, scripted] = await Promise.all([
+    audit("plain", { thresholds: { usedCodePct: 10 } }),
+    audit("whole", { firstLoadWidths: [1366, 390], displays, thresholds: { firstLoadKb: 310, usedCodePct: 60 } }),
+    audit("heavy", { firstLoadWidths: [390], pageThresholds: { "/": { firstLoadKb: 250, usedCodePct: 10 } } }),
+    audit("unjudged", { thresholds: { pageKb: null, jsKb: null, ecoindex: null, usedCodePct: null } }),
+    audit("video", { pages: ["/?video"] }),
+    audit("scripted", { pages: ["/?script"] }),
+  ]);
+  check("the weight counts what scrolling loads", near(plain.sobriety.kb, 301, 3), plain.sobriety.kb);
+  check(
+    "without its options, the audit adds no measure",
+    !plain.sobriety.firstLoadKb && !("firstLoadKb" in plain.pass),
+  );
+  check(
+    "without displays, the rules of the other displays are unused",
+    near(plain.sobriety.usedCode.css, 12, 4),
+    plain.sobriety.usedCode.css,
+  );
+  const first = whole.sobriety.firstLoadKb;
+  check("the first load leaves out what is far below", near(first[1366], 101, 3), first[1366]);
+  check("the first load on a phone counts its own image", near(first[390], 301, 3), first[390]);
+  check(
+    "with displays, only the rule no display uses is unused",
+    near(whole.sobriety.usedCode.css, 86, 5),
+    whole.sobriety.usedCode.css,
+  );
+  check(
+    "thresholds met: exit code 0",
+    whole.status === 0 && whole.pass.firstLoadKb === true,
+    JSON.stringify(whole.pass),
+  );
+  check(
+    "the threshold of a page is judged for it: exit code 1",
+    heavy.status === 1 && heavy.pass.firstLoadKb === false,
+    JSON.stringify(heavy.pass),
+  );
+  check("a threshold set to null is not judged", unjudged.status === 0, JSON.stringify(unjudged.pass));
+  const { css: withVideo } = playing.sobriety.usedCode;
+  check("the style sheet of Chrome's own video player is not counted", near(withVideo, 12, 4), withVideo);
+  const { css: withScript } = scripted.sobriety.usedCode;
+  check("a style sheet added by a script is counted", near(withScript, 6, 2), withScript);
+} catch (e) {
+  failures++;
+  console.error(`The tests of the audit stopped: ${e.stack}`);
+} finally {
+  server.close();
+  server.closeAllConnections();
+  rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+}
+console.log(failures ? `${failures} failure(s)` : "All the tests of the audit passed");
+process.exit(failures ? 1 : 0);
