@@ -64,6 +64,7 @@
    ["/fr/en-tete" "Les deux mêmes listes dans un en-tête : étiquettes lues sans être affichées"]
    ["/mode" "Choix du mode d'affichage d'un site sans serveur : le navigateur le garde"]
    ["/menu" "Menu replié derrière un bouton"]
+   ["/impression" "Version imprimable : la feuille de l'imprimante, appliquée à l'écran"]
    ["/stockage" "Stockage local"]
    ["/preuve" "Preuve de calcul près d'une limite, et refus au-delà"]
    ["/erreurs" "Remontée des erreurs JavaScript"]
@@ -143,6 +144,19 @@
    :body str/replace-first
    "</head>"
    "<link rel=\"stylesheet\" href=\"/menu.css\"><script src=\"/js/menu.js\" defer></script></head>"))
+
+(defn- printable
+  "The printable version: `printable.js` applies to the screen the style sheet the printer alone reads."
+  [_req]
+  (update
+   (page
+    "fr" "Impression"
+    "<p><button type=\"button\" data-print-exit hidden>Quitter la version imprimable</button></p>"
+    "<p>Le contenu de la page.</p>"
+    "<p><button type=\"button\" data-print hidden>Version imprimable</button></p>" back)
+   :body str/replace-first
+   "</head>" (str "<link rel=\"stylesheet\" href=\"/print.css\" media=\"print\" data-printable>"
+                  "<script src=\"/js/printable.js\" defer></script></head>")))
 
 (def ^:private choose
   "The choices of the page above; the cookies are written as ring's `wrap-cookies` does, one header for both."
@@ -293,6 +307,8 @@
     "/portfolio.css" (file "text/css; charset=utf-8" (io/resource "portfolio/portfolio.css"))
     "/menu.css" (file "text/css; charset=utf-8" (io/resource "portfolio/menu.css"))
     "/menu" folded-menu
+    "/print.css" (file "text/css; charset=utf-8" (io/resource "portfolio/print.css"))
+    "/impression" printable
     "/mode" mode-alone
     "/stockage" storage
     "/preuve" proof
@@ -325,7 +341,13 @@
       "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Tests</title></head><body><script type=\"module\" src=\"/tests/js/test.js\"></script></body></html>"})
     "/tests/js/test.js" (file javascript (io/file "target/portfolio/tests/js/test.js"))}
    (into {}
-         (for [f ["errors.js" "menu.js" "preferences.js" "proof.js" "proof-solver.js" "theme.js"]]
+         (for [f ["errors.js"
+                  "menu.js"
+                  "preferences.js"
+                  "printable.js"
+                  "proof.js"
+                  "proof-solver.js"
+                  "theme.js"]]
            [(str "/js/" f) (file javascript (io/resource (str "auto_core/web/js/" f)))]))))
 
 (def ^:private not-found

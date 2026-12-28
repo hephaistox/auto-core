@@ -17,7 +17,7 @@ body {
   padding: 0 1rem;
 }
 a,
-button,
+button:not([hidden]),
 select {
   display: inline-block;
   font: inherit;

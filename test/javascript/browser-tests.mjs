@@ -286,6 +286,35 @@ async function foldedMenu(tab) {
   check("Escape on a closed menu moves nothing", (await state()) === "false none H1", await state());
 }
 
+async function printable(tab) {
+  const state = () =>
+    tab.eval(`["[data-print]", "[data-print-exit]", "a"].map(s => document.querySelector(s))
+    .map(e => (e.checkVisibility() ? "seen" : "hidden")).join(" ") + " " + (document.activeElement.textContent.split(" ")[0])`);
+  const click = selector => tab.eval(`document.querySelector("${selector}").click()`);
+  await tab.open("/impression");
+  await tab.eval(`document.querySelector("a").focus()`);
+  check("the page offers its printable version", (await state()) === "seen hidden seen Retour", await state());
+  await click("[data-print]");
+  check(
+    "the printable version applies the printer's sheet to the screen, the focus on what leaves it",
+    await until(async () => (await state()) === "hidden seen hidden Quitter", 5000),
+    await state(),
+  );
+  await tab.send("Emulation.setEmulatedMedia", { media: "print" });
+  check("the button to leave is not printed", (await state()).startsWith("hidden hidden hidden"), await state());
+  await tab.send("Emulation.setEmulatedMedia", { media: "" });
+  await click("[data-print-exit]");
+  check("the button brings the page back", (await state()) === "seen hidden seen Version", await state());
+  await click("[data-print]");
+  for (const type of ["keyDown", "keyUp"])
+    await tab.send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape" });
+  check("so does Escape", (await state()) === "seen hidden seen Version", await state());
+  await tab.eval(`document.querySelector("a").focus()`);
+  for (const type of ["keyDown", "keyUp"])
+    await tab.send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape" });
+  check("Escape on the page itself moves nothing", (await state()) === "seen hidden seen Retour", await state());
+}
+
 async function storage(tab) {
   const visits = () => tab.eval("document.getElementById('visites').textContent");
   await tab.open("/stockage");
@@ -371,7 +400,7 @@ try {
   await unitTests(tab);
   tab.violations.length = 0;
   if (!process.env.ONLY_UNIT)
-    for (const test of [language, preferences, modeAlone, foldedMenu, storage, proof, errors, statsView])
+    for (const test of [language, preferences, modeAlone, foldedMenu, printable, storage, proof, errors, statsView])
       await test(tab);
   await tab.open("/");
   await sleep(300);

@@ -1,0 +1,10 @@
+[data-print],
+a {
+  display: none !important;
+}
+
+@media print {
+  [data-print-exit] {
+    display: none !important;
+  }
+}
