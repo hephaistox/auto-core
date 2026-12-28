@@ -160,3 +160,38 @@
   (let [t (sut/tracker {:thresholds {}})]
     ((sut/wrap-security-events (fn [_] {:status 403}) t) {:uri "/"})
     (is (zero? (sut/event-count t :access-refused)) "by default, only the oversized requests")))
+
+(deftest the-journal-of-an-application-test
+  (let [journal (atom {})
+        t (sut/tracker {:clock (constantly 3600000)
+                        :journal journal
+                        :user-fn :user-id
+                        :entry-fn (constantly "(unknown)")})
+        req {:request-method :post
+             :uri "/invented-by-a-scanner"
+             :remote-addr "203.0.113.7"
+             :user-id "u-42"}
+        line {:at 3600000
+              :kind "csrf"
+              :source (sut/source-hash t "203.0.113.7")
+              :method "post"
+              :entry "(unknown)"
+              :user "u-42"
+              :detail "token"}
+        stored (atom {})
+        store! #(swap! stored (partial merge-with +) %)]
+    (dotimes [_ 3] (sut/event! t :csrf req "token"))
+    (sut/flush-journal! journal (fn [_] (throw (ex-info "database down" {}))))
+    (sut/event! t :csrf req "token")
+    (sut/flush-journal! journal store!)
+    (is (= {line 4} @stored) "one line, no address in it, nothing lost while the storage was down")
+    (sut/flush-journal! journal (fn [_] (throw (ex-info "called for nothing" {}))))
+    (sut/event! t :csrf req "token")
+    (sut/flush-journal! journal store!)
+    (is (= {line 5} @stored)))
+  (testing "a failing :entry-fn never loses the event"
+    (let [t (sut/tracker {:journal (atom {})
+                          :entry-fn (fn [_] (throw (ex-info "no name" {})))})]
+      (sut/event! t :csrf {:uri "/"})
+      (is (= 1 (sut/event-count t :csrf)))))
+  (is (thrown? Exception (sut/tracker {:journal {}})) "an atom, or nothing"))

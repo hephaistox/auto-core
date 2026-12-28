@@ -277,7 +277,7 @@ product "auto-core web" {
   }
 
   feature FEAT-007 "Événements de sécurité" {
-    summary "Journal structuré de chaque événement, avec l'identifiant interne de l'utilisateur connecté si l'application le donne, comptes en mémoire, alerte au-delà d'un seuil au plus une fois par heure ; refus enregistrés ; réception des violations de la politique de contenu"
+    summary "Journal structuré de chaque événement, avec l'identifiant interne de l'utilisateur connecté si l'application le donne, comptes en mémoire, alerte au-delà d'un seuil au plus une fois par heure ; journal réuni par heure et borné, remis au stockage de l'application ; refus enregistrés ; réception des violations de la politique de contenu"
     persona "Exploitant d'un site"
     value-proposition "Une alerte par attaque, qui dit la règle visée et la concentration des sources sans les nommer"
     priority must

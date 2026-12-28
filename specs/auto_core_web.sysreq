@@ -711,6 +711,27 @@ requirements "Événements de sécurité" scoped-to EvenementsDeSecurite {
     "Là où l'application donne l'identifiant interne de l'utilisateur connecté, auto-core doit l'écrire dans la ligne de
      l'événement, et ni dans les comptes ni dans les alertes."
     priority must
+
+  REQ-EVS-015 "Journal gardé en base" : optional
+    source "FEAT-007"
+    depends-on REQ-EVS-001, REQ-EVS-014
+    source "src/auto_core/web/ops/security_events.clj:journal!, flush-journal! ; src/auto_core/web/domain/security_journal.cljc:add"
+    source "test: test/unit/auto_core/web/domain/security_journal_test.cljc:events-alike-within-an-hour-make-one-line-test ; test/unit/auto_core/web/ops/security_events_test.clj:the-journal-of-an-application-test"
+    :: "socle:REQ-JRN-005 : 12 mois, quand le journal d'un hébergeur en dure 7 jours. L'application garde les lignes dans sa base et les
+        efface à terme (hephaistox/box63#105, hephaistox/agora#51)"
+    "Là où l'application donne un journal, auto-core doit réunir en une ligne comptée les événements d'une même heure de
+     mêmes sorte, source, méthode, point d'entrée, utilisateur et raison, et remettre ces lignes au stockage de l'application, en les gardant s'il échoue."
+    priority must
+
+  REQ-EVS-016 "Journal borné" : unwanted
+    source "FEAT-007"
+    depends-on REQ-EVS-015
+    source "src/auto_core/web/domain/security_journal.cljc:add"
+    source "test: test/unit/auto_core/web/domain/security_journal_test.cljc:a-day-opens-a-bounded-number-of-lines-test"
+    :: "Une attaque ne remplit pas la base. La borne, 500 lignes par défaut, vaut pour chaque serveur, depuis son démarrage"
+    "Si les événements d'un jour ouvrent plus de lignes que la borne, alors auto-core doit compter les suivants dans une seule
+     ligne par sorte."
+    priority must
 }
 
 // -----------------------------------------------------------------------------

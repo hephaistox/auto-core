@@ -43,7 +43,8 @@ Web applications (=auto-core.web.*=, formerly the project auto-web, =auto-web.*=
   down and proof of work (=auto-core.web.middleware.rate-limits=, its browser side in =auto_core/web/js/proof.js=, which loads
   =proof-solver.js= at the first request sent).
 - Operations (=auto-core.web.ops.*=), what a site does to be watched (socle:REQ-JRN, socle:REQ-JRW, socle:REQ-EXP,
-  socle:REQ-TST): security events alerted past a threshold, anonymous counts and their reserved view, JavaScript errors
+  socle:REQ-TST): security events alerted past a threshold and, for the application that keeps them in its
+  database, gathered by hour within a bound a day, anonymous counts and their reserved view, JavaScript errors
   alerted, the vigie's heartbeat, =/health=. Settings from the environment are read by =auto-core.env-var=. The application keeps its values
   and its services — storage, mail, clock — and hands them in: auto-core holds no database nor mail server.
   =auto_core/web/js/errors.js= reports the browser's JavaScript errors, =auto-core.web.ops.csp-report= receives the

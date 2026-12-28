@@ -125,6 +125,7 @@ organization Hephaistox :: "Sites et applications web d'Hephaistox" {
         describes ServicesDeLApplication
         alerter(sujet: string, corps: string) : boolean
         enregistrerLesComptes(jour: string, comptes: map<string, long>) : boolean
+        garderLeJournalDeSecurite(lignes: map<string, long>) : boolean :: "Ajoute à la base les lignes comptées du journal de sécurité, si le site en tient un [store!]"
         verifierUnService(nom: string) : EtatDUnService
         quandUnEvenement(sorte: SorteDEvenement, requete: string) : boolean :: "Ce que fait en plus un événement : le compter par page, par exemple [on-event!]"
         reponseIntrouvable(requete: string) : int :: "Réponse du site à une adresse inconnue [not-found]"
@@ -164,6 +165,9 @@ organization Hephaistox :: "Sites et applications web d'Hephaistox" {
       domain service SuiviDeSecurite :: "Journal, comptes et alertes [auto-core.web.ops.security-events, auto-core.web.ops.csp-report]" {
         operations {
           enregistrer(evenement: EvenementDeSecurite) : boolean :: "Journalise, compte, et alerte au-delà du seuil au plus une fois par heure" {
+            unsafe
+          }
+          remettreLeJournal() : boolean :: "Remet au stockage les événements réunis par heure, 500 lignes par jour au plus ; les garde s'il échoue [flush-journal!, auto-core.web.domain.security-journal]" {
             unsafe
           }
           recevoirUnSignalement(corps: string) : boolean :: "Signalement de violation de la politique de contenu, lu selon un schéma fermé sans dépasser 8 Kio : une violation de contenu par directive, sinon une entrée invalide [auto-core.web.ops.csp-report]" {

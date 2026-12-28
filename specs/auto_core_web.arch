@@ -94,7 +94,8 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
         :: "Dernière adresse publique vue par le relais ; empreinte avec navigateur et langue"
     }
 
-    interface SuiviDeSecurite satisfies [REQ-EVS-001, REQ-EVS-002, REQ-EVS-003, REQ-EVS-004, REQ-EVS-005, REQ-EVS-006, REQ-EVS-007, REQ-EVS-008, REQ-EVS-009, REQ-EVS-010, REQ-EVS-011, REQ-EVS-012, REQ-EVS-013, REQ-EVS-014] {
+    interface SuiviDeSecurite satisfies [REQ-EVS-001, REQ-EVS-002, REQ-EVS-003, REQ-EVS-004, REQ-EVS-005, REQ-EVS-006, REQ-EVS-007, REQ-EVS-008, REQ-EVS-009, REQ-EVS-010, REQ-EVS-011, REQ-EVS-012, REQ-EVS-013, REQ-EVS-014,
+                     REQ-EVS-015, REQ-EVS-016] {
       oneway evenement(1: required string sorte, 2: required Requete requete, 3: optional string detail) returns void
       envelopper(1: required Traitement traitement, 2: optional map<int, string> refus) returns Traitement
         :: "Enregistre les refus 413 et 431, et 400, 401, 403 si le site le demande"
@@ -183,9 +184,10 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
                      REQ-LIM-022, REQ-LIM-023] {
         provides LimitationDeDebit
       }
-      component EvenementsDeSecurite :: "Journal, comptes et alertes des événements de sécurité ; violations de la politique de contenu (auto-core.web.ops.security-events, auto-core.web.ops.csp-report)"
+      component EvenementsDeSecurite :: "Journal, comptes et alertes des événements de sécurité ; violations de la politique de contenu (auto-core.web.ops.security-events, auto-core.web.domain.security-journal, auto-core.web.ops.csp-report)"
           satisfies [REQ-EVS-001, REQ-EVS-002, REQ-EVS-003, REQ-EVS-004, REQ-EVS-005, REQ-EVS-006, REQ-EVS-007,
-                     REQ-EVS-008, REQ-EVS-009, REQ-EVS-010, REQ-EVS-011, REQ-EVS-012, REQ-EVS-013, REQ-EVS-014] {
+                     REQ-EVS-008, REQ-EVS-009, REQ-EVS-010, REQ-EVS-011, REQ-EVS-012, REQ-EVS-013, REQ-EVS-014,
+                     REQ-EVS-015, REQ-EVS-016] {
         provides SuiviDeSecurite
         requires LimitationDeDebit
         requires MesureDeFrequentation
