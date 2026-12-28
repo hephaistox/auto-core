@@ -275,6 +275,8 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
           satisfies [REQ-OUT-001, REQ-OUT-002, REQ-OUT-003, REQ-OUT-010] {
         requires MesureDeFrequentation
       }
+      component FeuillesParPage :: "tools/page_styles.clj et tools/minify.clj : une feuille de style par page, à la construction du site"
+          satisfies [REQ-OUT-012]
       component OutilsDeLaChaine :: "tools/ci-tools.sh : outils installés"
           satisfies [REQ-OUT-009]
       component RemonteeDesErreurs :: "errors.js : erreurs des scripts de la page envoyées au site"

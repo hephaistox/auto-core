@@ -1116,6 +1116,21 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
     "Si axe-core ne rend aucun résultat pour une page, alors l'audit doit s'arrêter en échec, sans écrire de rapport."
     priority must
 
+  REQ-OUT-012 "Une feuille de style par page" : optional
+    source "FEAT-012"
+    source "tools/page_styles.clj, tools/minify.clj"
+    source "test: test/unit/auto_core/web/page_styles_test.clj, test/unit/auto_core/web/minify_test.clj"
+    :: "socle:REQ-SOB-004 : une feuille de style commune à toutes les pages fait charger à chacune les règles des autres. Le
+        site garde ses feuilles communes, les seules que l'on modifie ; sa construction en tire celle de chaque page, sans
+        commentaire ni mise en forme. Une règle dont le nom figure dans la page, ses scripts ou ce que le serveur y écrit est
+        gardée, même pour rien : en retirer une de trop casserait l'affichage. Ne convient pas à des pages assemblées par
+        le serveur à partir de gabarits. Demandé par landing (hephaistox/landing#276)"
+    "Là où un site livre des pages HTML complètes dans leurs fichiers, auto-core doit fournir à sa construction de quoi
+     donner à chaque page une seule feuille de style, faite dans le même ordre des règles de celles qu'elle cite, sans
+     celles dont une classe, un identifiant ou un élément n'est nommé ni dans la page, ni dans ses scripts, ni dans
+     ce que le serveur y écrit."
+    priority should
+
   REQ-OUT-007 "Audit sans attente fixe, en parallèle" : ubiquitous
     depends-on REQ-OUT-001, REQ-OUT-002
     source "FEAT-012"

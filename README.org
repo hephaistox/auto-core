@@ -73,7 +73,7 @@ no font, image nor icon, no journal configuration (the site has its own), no tes
 | =resources/auto_core/web/js/preferences.js=      | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
 | =resources/auto_core/web/js/theme.js=            | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
 | =resources/auto_core/web/js/errors.js=           | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
-| =tools/js-error-e2e.mjs=, =tools/audit.mjs= | auto-core, copied into each site, never served | EPL-2.0 |
+| =tools/js-error-e2e.mjs=, =tools/audit.mjs=, =tools/page_styles.clj=, =tools/minify.clj= | auto-core, copied into each site, never served | EPL-2.0 |
 
 * Accessibility
 =bb portfolio-check= checks every page of the portfolio with axe-core, WCAG 2.2 A and AA, light and dark, at 1366 and 320 pixels:
