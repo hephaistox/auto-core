@@ -85,6 +85,22 @@
   [v]
   (let [s (str/replace (str v) #"[\r\n\t]+" " ")] (subs s 0 (min 200 (count s)))))
 
+(defn log-line
+  "The log line of an event of `kind`, from the hashed `source`, on the request `req`: `user`, the application's internal
+  identifier of the user signed in, and `detail`, the reason, only when given (socle:REQ-SEC-013)."
+  [kind source {:keys [request-method uri]} user detail]
+  (str "security-event kind="
+       (name kind)
+       " source="
+       source
+       " method="
+       (some-> request-method
+               name)
+       " uri="
+       (one-line uri)
+       (when-not (str/blank? (str user)) (str " user=" (str/replace (one-line user) " " "_")))
+       (when detail (str " detail=" (one-line detail)))))
+
 (def default-refusals
   "The refusals `auto-core.web.ops.security-events/wrap-security-events` records, by status: an oversized request."
   {413 :oversized-request

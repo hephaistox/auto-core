@@ -149,12 +149,13 @@ organization Hephaistox :: "Sites et applications web d'Hephaistox" {
         notConfigured
       }
 
-      value EvenementDeSecurite :: "Un événement journalisé sur une ligne, sans adresse en clair ni identifiant d'utilisateur ; chaque champ coupé à 200 caractères" {
+      value EvenementDeSecurite :: "Un événement journalisé sur une ligne, sans adresse en clair ; chaque champ coupé à 200 caractères" {
         fields {
           sorte : SorteDEvenement required
           source : string required :: "Empreinte, jamais l'adresse"
           methode : string optional
           adresse : string optional :: "Adresse demandée"
+          utilisateur : string optional :: "Identifiant interne du compte connecté, si l'application le donne"
           detail : string optional :: "Raison : la règle dépassée, la directive violée…"
           a : long required
         }

@@ -9,8 +9,9 @@
 
   The application makes one `tracker`, with its thresholds (`{kind {:max n :window-ms m}}`), its clock, what
   an alert does (`:alert!`, given a subject and a text: an e-mail to the operator, say), and what else an
-  event does (`:on-event!`: count it by page and entry point, say). No identifier of a user is logged, signed
-  in or not."
+  event does (`:on-event!`: count it by page and entry point, say). The internal
+  identifier of the user signed in is logged only for an application that gives it (`:user-fn`), and nowhere else:
+  neither the counts nor the alerts carry it."
   (:require
    [auto-core.log                        :as core-log]
    [auto-core.schema                     :as core-schema]
@@ -28,20 +29,22 @@
           [:maybe nat-int?]]]
         (map (fn [k] [k {:optional true}
                       [:maybe ifn?]]))
-        [:alert! :clock :source-fn :on-event!]))
+        [:alert! :clock :source-fn :user-fn :on-event!]))
 
 (defn tracker
   "A tracker of security events. `:thresholds` `{kind {:max n :window-ms m}}`; `:alert!` `(fn [subject text])`,
   called on its own thread; `:clock` the time in ms (`System/currentTimeMillis` by default); `:alert-every-ms`;
-  `:source-fn` the source of a request, `auto-core.web.domain.limits/client-ip` by default; `:on-event!` `(fn [kind req])`,
-  called on each event. Checked here, once: an invalid one throws."
-  [{:keys [thresholds alert! clock alert-every-ms source-fn on-event!]
+  `:source-fn` the source of a request, `auto-core.web.domain.limits/client-ip` by default; `:user-fn` `(fn [req])`,
+  the internal identifier of the user signed in, never a name nor an e-mail address, nil without one: not logged by
+  default; `:on-event!` `(fn [kind req])`, called on each event. Checked here, once: an invalid one throws."
+  [{:keys [thresholds alert! clock alert-every-ms source-fn user-fn on-event!]
     :as opts}]
   (core-schema/validated tracker-schema
                          opts
                          "Options of the tracker of security events are invalid")
   {:thresholds (or thresholds {})
    :source-fn (or source-fn limits/client-ip)
+   :user-fn (or user-fn (fn [_]))
    :on-event! (or on-event! (fn [_ _]))
    :alert! (or alert! (fn [_ _]))
    :clock (or clock #(System/currentTimeMillis))
@@ -68,10 +71,18 @@
   [{:keys [state]} kind]
   (count (get-in @state [:events kind])))
 
+(defn- user-of
+  "The internal identifier of the user of `req`, or nil; a `:user-fn` that fails never loses the event."
+  [{:keys [user-fn]} req]
+  (try (user-fn req)
+       (catch Exception e
+         (core-log/warn (str "security-event: user-fn failed: " (middleware/exception-trace e)))
+         nil)))
+
 (defn event!
   "Log a security event of `kind` caused by `req`, with the date, the hashed source, the entry point, the
-  reason (`detail`, optional, cut to one short line), never who the user is (socle:REQ-SEC-013, without its
-  identifier of the user); count it, and alert if the count passes the threshold of its kind."
+  reason (`detail`, optional, cut to one short line) and the user signed in when the tracker has a `:user-fn`
+  (socle:REQ-SEC-013); count it, and alert if the count passes the threshold of its kind."
   ([tracker kind req] (event! tracker kind req nil))
   ([{:keys [thresholds alert! clock alert-every-ms state source-fn on-event!]
      :as tracker}
@@ -94,16 +105,7 @@
                                                                      name
                                                                      str/upper-case)
                                                              " "))))]
-     (core-log/warn (str "security-event kind="
-                         (name kind)
-                         " source="
-                         source
-                         " method="
-                         (some-> (:request-method req)
-                                 name)
-                         " uri="
-                         (events/one-line (:uri req))
-                         (when detail (str " detail=" (events/one-line detail)))))
+     (core-log/warn (events/log-line kind source req (user-of tracker req) detail))
      (try (on-event! kind req)
           (catch Exception e
             (core-log/warn (str "security-event: on-event! failed: "

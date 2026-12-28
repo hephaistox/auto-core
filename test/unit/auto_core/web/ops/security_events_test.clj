@@ -2,7 +2,7 @@
   (:require
    [auto-core.web.domain.security-events :as events]
    [auto-core.web.ops.security-events    :as sut]
-   [clojure.test                         :refer [deftest is]]))
+   [clojure.test                         :refer [deftest is testing]]))
 
 (defn- eventually
   "`(pred)` once it holds, or after 5 s: an alert goes on its own thread, whose start may be late on a busy
@@ -89,6 +89,51 @@
                         :on-event! (fn [_ _] (throw (ex-info "storage down" {})))})]
     (sut/event! t :honeypot {:uri "/"})
     (is (= 1 (sut/event-count t :honeypot)) "a failing hook never loses the event")))
+
+(defn- logged
+  "The lines written for the log while `f` runs."
+  [f]
+  (let [lines (atom [])
+        log-line events/log-line]
+    (with-redefs [events/log-line (fn [& args]
+                                    (let [line (apply log-line args)]
+                                      (swap! lines conj line)
+                                      line))]
+      (f))
+    @lines))
+
+(deftest the-user-is-logged-only-when-given-test
+  (let [req {:request-method :post
+             :uri "/admin"
+             :remote-addr "10.0.0.1"
+             :user-id "u-42"}
+        line (fn [opts req] (first (logged #(sut/event! (sut/tracker opts) :csrf req "token"))))]
+    (is
+     (re-matches
+      #"security-event kind=csrf source=[0-9a-f]{12} method=post uri=/admin user=u-42 detail=token"
+      (line {:user-fn :user-id} req)))
+    (is (re-matches
+         #"security-event kind=csrf source=[0-9a-f]{12} method=post uri=/admin detail=token"
+         (line {} req))
+        "an application that does not ask for it logs no identifier")
+    (is (= (count (line {} req)) (count (line {:user-fn :user-id} (dissoc req :user-id))))
+        "nobody signed in")
+    (is (re-find #" user=u_uri=/fake detail=token$"
+                 (line {:user-fn (constantly "u\nuri=/fake")} req))
+        "an identifier cannot write another field nor another line"))
+  (testing "never in the alert"
+    (let [alerts (atom [])
+          t (sut/tracker {:thresholds {:csrf {:max 0
+                                              :window-ms 60000}}
+                          :user-fn (constantly "u-42")
+                          :alert! (fn [s text] (swap! alerts conj (str s text)))})]
+      (sut/event! t :csrf {:uri "/admin"})
+      (is (eventually #(seq @alerts)))
+      (is (not (re-find #"u-42" (first @alerts))))))
+  (testing "a failing user-fn never loses the event"
+    (let [t (sut/tracker {:user-fn (fn [_] (throw (ex-info "session unreadable" {})))})]
+      (sut/event! t :csrf {:uri "/admin"})
+      (is (= 1 (sut/event-count t :csrf))))))
 
 (deftest a-kind-without-threshold-is-counted-never-alerted-test
   (let [alerts (atom 0)

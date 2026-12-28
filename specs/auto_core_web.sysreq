@@ -573,11 +573,10 @@ requirements "Événements de sécurité" scoped-to EvenementsDeSecurite {
     source "FEAT-007"
     source "src/auto_core/web/ops/security_events.clj:event!"
     source "test: test/unit/auto_core/web/ops/security_events_test.clj:event-counts-and-alerts-once-test"
-    :: "socle:REQ-SEC-013 : une ligne structurée par événement. Écart décidé au socle : l'identifiant interne de
-        l'utilisateur connecté n'est pas journalisé, aucun identifiant de personne n'est écrit (REQ-NFR-104)"
+    :: "socle:REQ-SEC-013 : une ligne structurée par événement. L'identifiant interne de
+        l'utilisateur connecté n'est écrit que pour une application qui le demande (REQ-EVS-014)"
     "Quand un événement de sécurité se produit, auto-core doit l'écrire au journal sur une seule ligne avec sa
-     sorte, l'empreinte de la source, la méthode, l'adresse demandée et le détail, chacun coupé à 200 caractères,
-     sans identifiant de l'utilisateur."
+     sorte, l'empreinte de la source, la méthode, l'adresse demandée et le détail, chacun coupé à 200 caractères."
     priority must
 
   REQ-EVS-002 "Source hachée" : ubiquitous
@@ -688,6 +687,17 @@ requirements "Événements de sécurité" scoped-to EvenementsDeSecurite {
     "Si un lot Reporting API ne porte que des rapports d'un autre type que csp-violation, d'une enveloppe conforme,
      alors auto-core doit répondre 204 sans enregistrer d'événement."
     priority should
+
+  REQ-EVS-014 "Utilisateur connecté" : optional
+    source "FEAT-007"
+    depends-on REQ-EVS-001
+    source "src/auto_core/web/ops/security_events.clj:tracker ; src/auto_core/web/domain/security_events.cljc:log-line"
+    source "test: test/unit/auto_core/web/ops/security_events_test.clj:the-user-is-logged-only-when-given-test"
+    :: "socle:REQ-SEC-013 : l'application seule sait qui est connecté ; elle donne un identifiant interne, ni nom ni adresse
+        e-mail (hephaistox/box63#96)"
+    "Là où l'application donne l'identifiant interne de l'utilisateur connecté, auto-core doit l'écrire dans la ligne de
+     l'événement, et ni dans les comptes ni dans les alertes."
+    priority must
 }
 
 // -----------------------------------------------------------------------------
@@ -1178,7 +1188,8 @@ requirements "Exigences non fonctionnelles" scoped-to AutoWeb {
   REQ-NFR-104 "Données personnelles absentes" : ubiquitous
     source "Goal: Aucune donnée personnelle dans l'exploitation"
     source "src/auto_core/web/ops/stats.clj ; security_events.clj ; middleware/rate_limits.clj"
-    :: "socle:REQ-SEC-019, socle:REQ-JRN-002 : aucune adresse ni identifiant de visiteur n'est écrit"
+    :: "socle:REQ-SEC-019, socle:REQ-JRN-002 : aucune adresse ni identifiant de visiteur n'est écrit. L'identifiant interne d'un compte,
+        donné par l'application, ne va qu'au journal de sécurité (REQ-EVS-014)"
     "auto-core ne doit écrire aucune adresse ni identifiant de visiteur, ni au journal, ni dans les comptes, ni dans
      les alertes."
     priority must
