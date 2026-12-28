@@ -20,6 +20,12 @@ const css = [
   `@media print {${rule("paper", "#000000")}}`,
   rule("other-address", "#555555"),
 ].join("\n");
+// The rules of two choices of the visitor, one of them on a page that has the class already
+const chosenCss = [
+  css,
+  `:root[data-theme="dark"] ${rule("always", "#eeeeee")}`,
+  `.site.printable ${rule("always", "#000000")}`,
+].join("\n");
 const svg = kb =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><!--${"x".repeat(kb * 1024)}--></svg>`;
 // A sheet a script adds, as long as the other one, none of it used
@@ -29,8 +35,8 @@ const video = `addEventListener("load", () => { document.querySelector("video").
 // A page where axe-core gives no result
 const noAxe = `Object.defineProperty(window, "axe", { value: { run: () => Promise.resolve({ violations: { map: () => undefined } }) } })`;
 const html =
-  query => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Audit</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css"></head><body style="background:${query ? "#ffffff" : "white"}"><main><h1>Audit</h1>
+  query => `<!doctype html><html lang="en"${query.includes("chosen") ? ' class="site"' : ""}><head><meta name="viewport" content="width=device-width"><title>Audit</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/${query.includes("chosen") ? "chosen" : "style"}.css"></head><body style="background:${query ? "#ffffff" : "white"}"><main><h1>Audit</h1>
 <p class="always phone dark still paper ${query.includes("other") ? "other-address" : ""}">Text</p>
 <picture><source media="(max-width: 600px)" srcset="/image.svg?kb=300"><img src="/image.svg?kb=100" alt="" width="10" height="10"></picture>${query.includes("video") ? `<video muted controls aria-label="Film" width="300" height="200"></video><script>${video}</script>` : ""}
 ${query.includes("script") ? `<script>${script}</script>` : ""}${query.includes("no-axe") ? `<script>${noAxe}</script>` : ""}<div style="height:6000px"></div><img loading="lazy" src="/image.svg?kb=200" alt="" width="10" height="10"></main></body></html>`;
@@ -38,6 +44,7 @@ const server = createServer((request, response) => {
   const url = new URL(request.url, "http://localhost");
   const send = (type, body) => response.writeHead(200, { "Content-Type": type }).end(body);
   if (url.pathname === "/style.css") send("text/css", css);
+  else if (url.pathname === "/chosen.css") send("text/css", chosenCss);
   else if (url.pathname === "/image.svg") send("image/svg+xml", svg(Number(url.searchParams.get("kb"))));
   else if (url.pathname !== "/never-answered") send("text/html; charset=utf-8", html(url.search));
 });
@@ -64,7 +71,8 @@ async function audit(name, config) {
 try {
   const near = (value, expected, margin) => Math.abs(value - expected) <= margin;
   const displays = { widths: [1366, 390], queries: ["", "?other"] };
-  const [plain, whole, heavy, unjudged, playing, scripted, unread] = await Promise.all([
+  const choices = [{ "data-theme": "dark" }, { class: "printable" }];
+  const [plain, whole, heavy, unjudged, playing, scripted, unread, unchosen, chosen] = await Promise.all([
     audit("plain", { thresholds: { usedCodePct: 10 } }),
     audit("whole", { firstLoadWidths: [1366, 390], displays, thresholds: { firstLoadKb: 310, usedCodePct: 60 } }),
     audit("heavy", { firstLoadWidths: [390], pageThresholds: { "/": { firstLoadKb: 250, usedCodePct: 10 } } }),
@@ -72,6 +80,8 @@ try {
     audit("video", { pages: ["/?video"] }),
     audit("scripted", { pages: ["/?script"] }),
     audit("unread", { pages: ["/?no-axe"] }),
+    audit("unchosen", { pages: ["/?chosen"], displays: { widths: [1366, 390] } }),
+    audit("chosen", { pages: ["/?chosen"], displays: { widths: [1366, 390], choices } }),
   ]);
   check("the weight counts what scrolling loads", near(plain.sobriety.kb, 301, 3), plain.sobriety.kb);
   check(
@@ -90,6 +100,12 @@ try {
     "with displays, only the rule no display uses is unused",
     near(whole.sobriety.usedCode.css, 86, 5),
     whole.sobriety.usedCode.css,
+  );
+  const [without, withChoices] = [unchosen, chosen].map(r => r.sobriety.usedCode.css);
+  check(
+    "a rule the visitor's choice applies is used once the choice is given",
+    near(withChoices - without, 24, 3),
+    `${without} then ${withChoices}`,
   );
   check(
     "thresholds met: exit code 0",
