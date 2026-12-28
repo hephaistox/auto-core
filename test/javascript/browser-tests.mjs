@@ -242,6 +242,50 @@ async function modeAlone(tab) {
   await tab.send("Network.clearBrowserCookies");
 }
 
+async function foldedMenu(tab) {
+  const state = () =>
+    tab.eval(`document.querySelector("[data-menu]").getAttribute("aria-expanded") + " " +
+    getComputedStyle(document.getElementById("nav")).display + " " + document.activeElement.tagName`);
+  const click = async selector => {
+    const [x, y] = await tab.eval(`(() => { const r = document.querySelector("${selector}").getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+    for (const type of ["mousePressed", "mouseReleased"])
+      await tab.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  };
+  const press = async key => {
+    for (const type of ["keyDown", "keyUp"]) await tab.send("Input.dispatchKeyEvent", { type, key, code: key });
+  };
+  await tab.open("/menu");
+  check("the menu is folded at first", (await state()) === "false none BODY", await state());
+  await click("[data-menu]");
+  check("its button opens it, and says so", (await state()) === "true block BUTTON", await state());
+  await click("[data-menu]");
+  check("and closes it", (await state()) === "false none BUTTON", await state());
+  await click("[data-menu]");
+  await tab.eval(`document.querySelector("#nav a").focus()`);
+  await press("Escape");
+  check("Escape closes it, the focus back on the button", (await state()) === "false none BUTTON", await state());
+  await click("[data-menu]");
+  await click("#nav");
+  check(
+    "a click in the menu, beside its links, leaves it open",
+    (await state()).startsWith("true block"),
+    await state(),
+  );
+  await click("#suite");
+  check("a click outside closes it", (await state()).startsWith("false none"), await state());
+  await click("[data-menu]");
+  await click("#nav a");
+  check(
+    "the choice of a link closes it, and is followed",
+    (await state()).startsWith("false none") && (await tab.eval("location.hash")) === "#suite",
+    await state(),
+  );
+  await tab.eval(`document.querySelector("h1").tabIndex = -1; document.querySelector("h1").focus()`);
+  await press("Escape");
+  check("Escape on a closed menu moves nothing", (await state()) === "false none H1", await state());
+}
+
 async function storage(tab) {
   const visits = () => tab.eval("document.getElementById('visites').textContent");
   await tab.open("/stockage");
@@ -327,7 +371,8 @@ try {
   await unitTests(tab);
   tab.violations.length = 0;
   if (!process.env.ONLY_UNIT)
-    for (const test of [language, preferences, modeAlone, storage, proof, errors, statsView]) await test(tab);
+    for (const test of [language, preferences, modeAlone, foldedMenu, storage, proof, errors, statsView])
+      await test(tab);
   await tab.open("/");
   await sleep(300);
   const reported = (await counts()).filter(c => c.kind === "security");

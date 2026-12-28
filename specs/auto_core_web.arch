@@ -266,7 +266,7 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
 
     container OutilsCopies :: "Fichiers que les sites copient par bb copy (ext_src.edn)"
         technology "JavaScript (navigateur, Node.js 22), Chrome sans interface, axe-core"
-        satisfies [REQ-OUT-005] {
+        satisfies [REQ-OUT-005, REQ-OUT-013] {
       component PreuveNavigateur :: "proof.js, et proof-solver.js qu'il charge au premier envoi : calcul de la preuve et second envoi"
           satisfies [REQ-LIM-024] {
         requires LimitationDeDebit

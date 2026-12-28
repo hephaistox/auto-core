@@ -1,0 +1,3 @@
+[data-menu][aria-expanded="false"] + nav {
+  display: none;
+}
