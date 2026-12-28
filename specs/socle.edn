@@ -183,8 +183,9 @@
     :preuve
     "env/portfolio/src/auto_core/web/portfolio.clj, entries : onze pages, avec les états vide, rempli, refusé et absent ; construit et essayé par bb browser-test à chaque push ; bb portfolio l'ouvre sans site"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
+    :avis {:commentaire "auto-network-design, auto-opti devrait tenir cette règle"
+           :verdict :accord
+           :le "2026-12-28"
            :lu "5bf56a993eb7"}
     :raison
     "bb portfolio ouvre le catalogue, rangé dans env/portfolio, sans application cliente ; bb portfolio-check, que bb gha lance à chaque envoi, le construit et ouvre chacune de ses pages dans un navigateur : une erreur ou un défaut d'accessibilité le fait échouer"
@@ -197,7 +198,7 @@
     "resources/auto_core/web/js/ : proof.js, proof-solver.js, errors.js et preferences.js, que les sites copient par bb copy (REQ-OUT-005) ; bb browser-test, dans bb gha : les pages du portfolio qui les chargent, sous la politique de sécurité du contenu d'un site ; test auto-core.web.delivery-test/delivered-resources-test"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "e23ac0a55d56"}
     :raison
     "Chaque composant destiné à un autre projet est livré prêt à servir, et copié tel quel du dépôt par la commande commune"
@@ -210,7 +211,7 @@
     ".github/workflows/release.yml, seul chemin de publication : bb deploy refuse hors de la chaîne et part d'un commit de main (test deploy-test/version-refusals-test d'auto-build) ; règle « Main » du dépôt GitHub : main n'accepte qu'un commit que « Commit validation » a accepté, administrateurs compris"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "f15f57ec9581"}
     :raison
     "Bibliothèque ou outil : livrer, c'est amener sur main un commit vérifié, dont les autres projets dépendent dès lors, que ce soit écrit dans leur deps.edn ou non. GitHub y refuse un commit que « Commit validation » n'a pas vérifié"
@@ -282,7 +283,7 @@
     "Réglage du dépôt GitHub : jeton de la chaîne en lecture seule par défaut, relu le 2026-12-26 ; chaque tâche de .github/workflows/ déclare ses droits"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "881e2053ec66"}
     :raison
     "Le réglage du dépôt donne au jeton de la chaîne la lecture seule par défaut ; les workflows déclarent les droits de leurs tâches"
@@ -328,7 +329,7 @@
     "auto-core ne dépend que d'auto-build, placé avant lui dans l'ordre des dépendances, par bb.edn : c'est l'outillage, qui ne compte pas dans cet ordre et ne propose aucune fonction à reprendre dans src/ ; deps.edn ne déclare aucun projet de l'organisation. Le code web prend au noyau les langues, le journal et la validation de schéma"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "4a3fb5e726cf"}
     :raison
     "Une fonction qui relève d'une bibliothèque de l'organisation est prise dans cette bibliothèque, au besoin complétée pour le projet ; le projet ne dépend que de projets placés avant lui"
@@ -445,7 +446,7 @@
     "Règle « Main » du dépôt GitHub, active, sans exception, administrateurs compris : ni suppression, ni réécriture, ni commit que les deux parties de « Commit validation », tests et browser, n'ont pas accepté, relue le 2026-12-27"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "f0795abeb1a1"}
     :raison
     "Livré dès l'arrivée sur main : GitHub y refuse la suppression, la réécriture de l'historique et un commit que la chaîne n'a pas vérifié, administrateurs compris"
@@ -493,8 +494,8 @@
     "bb tidy échoue tant qu'une issue, une pull request, une exigence à classer ou un écart reste (tests repo-state-test/findings-test et socle-registry-test/findings-test d'auto-build) ; à lancer en fin de travail"
     :le "2026-12-24"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "830e474eaa96"}
+           :le "2026-12-28"
+           :lu "bdd8438e06cb"}
     :raison
     "bb tidy, lancé en fin de travail, échoue tant qu'il reste une issue, une pull request, une règle à classer ou un écart"
     :lu "eeebf414c9b4"}
@@ -553,7 +554,7 @@
     "README.org, « Images » : provenance et licence de docs/img/automaton_duck.png, seule image, police ou son du dépôt ; domaine public ; code web : README.org, « Delivered resources » : ni police, ni image, ni icône livrée aux sites, scripts listés avec provenance et licence (test delivery-test/delivered-resources-test) ; docs/img/automaton_duck.png, seule image du dépôt, dans le domaine public"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "4b1fb524d8b8"}
     :raison
     "La liste des ressources du projet, tenue dans le dépôt, donne la provenance et la licence de chacune, et cette licence permet l'usage qui en est fait"
@@ -565,7 +566,7 @@
     "bb resources, dans bb gha tests (test resources-test/resources-test d'auto-build) ; README.org et docs/ ne sont pas exclus de commit_validation.yml"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "d7a5a61295a7"}
     :raison
     "Pour chaque image, police ou son livré, on sait d'où il vient et de quel droit on l'utilise : bb resources, dans bb gha, échoue quand un fichier n'est pas dans la liste qui le dit"
@@ -619,7 +620,7 @@
     ".github/workflows/docs.yml, appelé par release.yml : bb docs publie les modèles de specs/ sur gh-pages ; specy convert --strict réussit sur les sept (2026-12-25)"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "1b8f6e7613c2"}
     :raison
     "À chaque livraison, la chaîne publie les spécifications sur GitHub Pages, en pages lisibles sans outil, avec la documentation du projet"
@@ -631,7 +632,7 @@
     ".github/workflows/docs.yml, appelé par release.yml : bb docs lit src/ avec codox, à côté des spécifications ; lien vers chaque source par :source-uri de l'alias :codox de deps.edn"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "1b1ba1f91725"}
     :raison
     "À chaque livraison, la chaîne publie la documentation tirée du code par codox, à côté des spécifications, avec un lien vers chaque source"
@@ -783,7 +784,7 @@
     ".github/workflows/deps_check.yml, à chaque push sur toute branche : bb deps-check échoue vers main, signale ailleurs ; tests ci-test/deps-check-every-branch-test, maintenance-test/lateness-test et git-test/late-pin-test d'auto-build"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "f9f197923c84"}
     :raison
     "bb deps-check échoue vers la branche d'intégration pour une dépendance prise en local, ou à laquelle manque un commit arrivé depuis plus de 7 jours, et signale seulement un retard plus court"
@@ -807,7 +808,7 @@
     ".github/workflows/deps_check.yml : bb deps-check, vers main ; tests maintenance-test/lateness-test et git-test/late-pin-test d'auto-build"
     :le "2026-12-27"
     :avis {:verdict :accord
-           :le "2026-12-27"
+           :le "2026-12-28"
            :lu "2af5db8b42e4"}
     :raison
     "bb deps-check échoue aussitôt vers la branche d'intégration s'il manque un commit imposé d'auto-build, et affiche ce commit et son titre"
@@ -819,7 +820,7 @@
     "Protection des envois de GitHub (push protection) activée sur le dépôt, relue le 2026-12-26 ; bb la cherche aussi les secrets de forme connue avant l'envoi (auto-build, REQ-SHP-009)"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-27"
            :lu "de150fba7159"}
     :raison
     "Aucun secret dans le dépôt ni dans ce qui est livré, et un secret reconnu est refusé avant d'arriver sur GitHub : par bb la, et par GitHub quand le dépôt est public"
@@ -856,7 +857,7 @@
     "axe-core dans bb portfolio-check : les 13 pages du portfolio que liste env/portfolio/audit.json, en clair et en sombre, à 1366 et 320 pixels, aucun défaut A ou AA le 2026-12-27 ; étiquettes visibles, celle de la langue prévenant du changement de page (test preferences_test.cljc/controls-test) ; relecture du 2026-12-24 des critères qu'axe-core ne voit pas sur la vue des comptes et les deux listes"
     :le "2026-12-24"
     :avis {:verdict :accord
-           :le "2026-12-26"
+           :le "2026-12-28"
            :lu "3af4c341d5f8"}
     :raison "L'interface satisfait tous les critères A et AA de WCAG 2.2"
     :lu "ea65bd8161ac"}
@@ -944,9 +945,12 @@
     :preuve
     "preferences.cljc/controls : chaque liste est, par défaut, dans un label au texte visible ; un site peut demander, dans son en-tête seulement, une étiquette lue sans être affichée (REQ-LNG-027) ; test preferences_test.cljc/controls-test"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "caac373d5670"}
+    :avis
+    {:commentaire
+     "Cette regle ajoute regulierement aux champs langues et mode sombre des libellés , c'est too much su le header"
+     :verdict :accord
+     :le "2026-12-26"
+     :lu "caac373d5670"}
     :raison
     "Chaque champ a une étiquette toujours visible ; dans l'en-tête, celles du mode et de la langue sont lues par les liseurs d'écran sans être affichées"
     :lu "3541a774003a"}
@@ -1032,7 +1036,9 @@
    "REQ-ACC-017" {:titre "Médias"
                   :statut :sans-objet
                   :le "2026-12-26"
-                  :avis {:verdict :accord
+                  :avis {:commentaire
+                         "Ce qui est dit pour une vidéo et aussi vraie pour du son, non?"
+                         :verdict :accord
                          :le "2026-12-26"
                          :lu "4c818bb3b5c1"}
                   :detail "auto-core ne diffuse aucune vidéo"
@@ -1179,8 +1185,8 @@
     "bb portfolio-check, audit de env/portfolio/audit.json, qui échoue sous 70 % : /scripts 73 %, /fr/preferences 70 %, /stats/exemple 100 %, /stats/vide 80 % le 2026-12-24 ; le code cljs se mesure dans l'application qui le compile (REQ-SOC-101)"
     :le "2026-12-26"
     :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "819e2824d303"}
+           :le "2026-12-28"
+           :lu "d395bf672174"}
     :raison
     "Chaque page utilise au moins 70 % du code qu'elle charge, mesuré sur la version de production, JavaScript compilé et minifié"
     :lu "16e85663647a"}
