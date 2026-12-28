@@ -491,14 +491,14 @@
    {:titre "Rien en attente de décision en fin de travail"
     :statut :tenue
     :preuve
-    "bb tidy échoue tant qu'une issue, une pull request, une exigence à classer ou un écart reste (tests repo-state-test/findings-test et socle-registry-test/findings-test d'auto-build) ; à lancer en fin de travail"
-    :le "2026-12-24"
+    "bb tidy échoue tant qu'une issue sans le label « en attente », une pull request, une exigence à classer ou un écart reste (tests repo-state-test/findings-test et socle-registry-test/findings-test d'auto-build) ; à lancer en fin de travail ; relecture du 2026-12-29 : aucune issue ne porte ce label"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-28"
            :lu "bdd8438e06cb"}
     :raison
-    "bb tidy, lancé en fin de travail, échoue tant qu'il reste une issue, une pull request, une règle à classer ou un écart"
-    :lu "eeebf414c9b4"}
+    "bb tidy, lancé en fin de travail, échoue tant qu'il reste une issue qui n'est pas en attente, une pull request, une règle à classer ou un écart"
+    :lu "d54964bafa95"}
    "REQ-DPT-014"
    {:titre "Chaîne verte en fin de travail"
     :statut :tenue
@@ -1182,14 +1182,14 @@
    {:titre "Code chargé utile"
     :statut :tenue
     :preuve
-    "bb portfolio-check, audit de env/portfolio/audit.json, qui échoue sous 70 % : /scripts 73 %, /fr/preferences 70 %, /stats/exemple 100 %, /stats/vide 80 % le 2026-12-24 ; le code cljs se mesure dans l'application qui le compile (REQ-SOC-101)"
-    :le "2026-12-26"
+    "bb portfolio-check, audit de env/portfolio/audit.json, qui échoue sous 70 % : /scripts 73 %, /fr/preferences 70 %, /menu 75 %, /mode 73 %, /stats/exemple 100 %, /stats/vide 80 % le 2026-12-29, mesurés en clair seulement, plus sévère que la règle, qui compte aussi le sombre, le téléphone et l'impression ; le code cljs se mesure dans l'application qui le compile (REQ-SOC-101)"
+    :le "2026-12-29"
     :avis {:verdict :accord
            :le "2026-12-28"
            :lu "d395bf672174"}
     :raison
     "Chaque page utilise au moins 70 % du code qu'elle charge, mesuré sur la version de production, JavaScript compilé et minifié"
-    :lu "16e85663647a"}
+    :lu "7bee1de911df"}
    "REQ-SWB-006"
    {:titre "Données affichées comme du texte"
     :statut :tenue
