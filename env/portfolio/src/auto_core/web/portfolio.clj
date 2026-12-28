@@ -62,6 +62,7 @@
    ["/fr/langue" "Choix de la langue"]
    ["/fr/preferences" "Choix de la langue et du mode d'affichage, dans deux listes"]
    ["/fr/en-tete" "Les deux mêmes listes dans un en-tête : étiquettes lues sans être affichées"]
+   ["/mode" "Choix du mode d'affichage d'un site sans serveur : le navigateur le garde"]
    ["/stockage" "Stockage local"]
    ["/preuve" "Preuve de calcul près d'une limite, et refus au-delà"]
    ["/erreurs" "Remontée des erreurs JavaScript"]
@@ -117,6 +118,16 @@
                   "<script src=\"/js/preferences.js\" defer></script>")
             :body str/replace-first
             "<html" (str "<html" (preferences/theme-attribute mode)))))
+
+(defn- mode-alone
+  "The list of the display mode on a page no server changes: `theme.js` applies the choice, and keeps it."
+  [_req]
+  (update (page "fr" "Mode d'affichage, sans serveur"
+                "<p><label>Affichage <select name=\"mode\" autocomplete=\"off\">"
+                "<option value=\"auto\">automatique</option><option value=\"light\">clair</option>"
+                "<option value=\"dark\">sombre</option></select></label></p>" back)
+          :body str/replace-first
+          "</head>" "<script src=\"/js/theme.js\"></script></head>"))
 
 (def ^:private choose
   "The choices of the page above; the cookies are written as ring's `wrap-cookies` does, one header for both."
@@ -265,6 +276,7 @@
   (merge
    {"/" index
     "/portfolio.css" (file "text/css; charset=utf-8" (io/resource "portfolio/portfolio.css"))
+    "/mode" mode-alone
     "/stockage" storage
     "/preuve" proof
     "/erreurs" errors
@@ -296,7 +308,7 @@
       "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Tests</title></head><body><script type=\"module\" src=\"/tests/js/test.js\"></script></body></html>"})
     "/tests/js/test.js" (file javascript (io/file "target/portfolio/tests/js/test.js"))}
    (into {}
-         (for [f ["errors.js" "preferences.js" "proof.js" "proof-solver.js"]]
+         (for [f ["errors.js" "preferences.js" "proof.js" "proof-solver.js" "theme.js"]]
            [(str "/js/" f) (file javascript (io/resource (str "auto_core/web/js/" f)))]))))
 
 (def ^:private not-found

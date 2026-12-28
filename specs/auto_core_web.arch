@@ -229,8 +229,8 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
         provides LangueDeLaRequete
         requires Langue
       }
-      component PreferencesDAffichage :: "Listes de la langue et du mode d'affichage, et leur choix (auto-core.web.http-request.preferences, preferences.js)"
-          satisfies [REQ-LNG-024, REQ-LNG-025, REQ-LNG-026, REQ-LNG-027] {
+      component PreferencesDAffichage :: "Listes de la langue et du mode d'affichage, et leur choix (auto-core.web.http-request.preferences, preferences.js, theme.js)"
+          satisfies [REQ-LNG-024, REQ-LNG-025, REQ-LNG-026, REQ-LNG-027, REQ-LNG-028] {
         provides ChoixDAffichage
         requires Langue
         requires LangueDeLaRequete

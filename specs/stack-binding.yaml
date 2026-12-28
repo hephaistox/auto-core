@@ -33,7 +33,7 @@ conventions:
     Secrets: auto-core.web.secret
     Erreurs: auto-core.web.middleware
     LangueServeur: auto-core.web.http-request.lang, auto-core.web.middleware
-    PreferencesDAffichage: auto-core.web.http-request.preferences, resources/auto_core/web/js/preferences.js
+    PreferencesDAffichage: auto-core.web.http-request.preferences, resources/auto_core/web/js/preferences.js, resources/auto_core/web/js/theme.js
     Langues: auto-core.web.lang
     LangueNavigateur: auto-core.web.lang-fe
     Stockage: auto-core.web.local-storage

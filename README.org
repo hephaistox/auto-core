@@ -35,6 +35,7 @@ Web applications (=auto-core.web.*=, formerly the project auto-web, =auto-web.*=
   a language; translation dictionaries.
 - Choice of the language and of the display mode, light, dark or automatic (=auto-core.web.http-request.preferences=): two
   drop-down lists and what the server does of a choice, without JavaScript; =auto_core/web/js/preferences.js= spares the button.
+  A site without a server copies =auto_core/web/js/theme.js= instead: the browser keeps the display mode, in the same cookie.
 - Reserved accesses (=auto-core.web.secret/same?=): a password or a token compared in constant time, refused when no secret is set.
 - Server middlewares: exception handling, by its class and its stack, never its message (=auto-core.web.middleware/exception-trace=),
   language of the request, rate limits with slowing
@@ -70,6 +71,7 @@ no font, image nor icon, no journal configuration (the site has its own), no tes
 | =resources/auto_core/web/js/proof.js=            | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
 | =resources/auto_core/web/js/proof-solver.js=     | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
 | =resources/auto_core/web/js/preferences.js=      | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
+| =resources/auto_core/web/js/theme.js=            | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
 | =resources/auto_core/web/js/errors.js=           | auto-core, copied into each site by =bb copy=  | EPL-2.0 |
 | =tools/js-error-e2e.mjs=, =tools/audit.mjs= | auto-core, copied into each site, never served | EPL-2.0 |
 

@@ -16,6 +16,7 @@
 
 (deftest delivered-resources-test
   (is (= #{"auto_core/web/js/proof.js" "auto_core/web/js/proof-solver.js"
-           "auto_core/web/js/errors.js" "auto_core/web/js/preferences.js"}
+           "auto_core/web/js/errors.js" "auto_core/web/js/preferences.js"
+           "auto_core/web/js/theme.js"}
          (resource-files))
       "Only the scripts the sites copy: no journal configuration, no test file, no unused asset"))

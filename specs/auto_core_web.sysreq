@@ -237,6 +237,19 @@ requirements "Langue" scoped-to Langue {
      même page dans cette langue."
     priority must
 
+  REQ-LNG-028 "Mode d'affichage d'un site sans serveur" : event-driven
+    source "FEAT-003"
+    depends-on REQ-LNG-025
+    source "resources/auto_core/web/js/theme.js"
+    source "test: test/javascript/browser-tests.mjs:modeAlone"
+    :: "socle:REQ-AFF-001, socle:REQ-TRC-002 à socle:REQ-TRC-004 : un site de fichiers statiques n'a personne pour écrire le
+        cookie ni l'attribut de la page. Même cookie et mêmes valeurs que REQ-LNG-025. Appliqué avant l'affichage : le visiteur
+        ne voit pas l'autre mode un instant. Le site écrit la liste dans sa page et règle ce qu'elle fait sans JavaScript.
+        Demandé par Anthony Caumond le 2026-12-28 pour escaliers-blues (hephaistox/escaliers-blues#42)"
+    "Quand un visiteur choisit un mode d'affichage sur un site sans serveur, auto-core doit l'appliquer aussitôt, le garder un an
+     dans le cookie theme, sauf l'automatique qui le retire, et l'appliquer à chaque page suivante avant qu'elle s'affiche."
+    priority must
+
   REQ-LNG-026 "Choix d'affichage mal formé" : unwanted
     source "FEAT-003"
     depends-on REQ-LNG-025
@@ -1126,10 +1139,10 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
 
   REQ-OUT-005 "Une seule source pour les fichiers copiés" : ubiquitous
     source "FEAT-012"
-    source "resources/auto_core/web/js/proof.js, proof-solver.js, errors.js, preferences.js ; tools/audit.mjs ; tools/js-error-e2e.mjs"
+    source "resources/auto_core/web/js/proof.js, proof-solver.js, errors.js, preferences.js, theme.js ; tools/audit.mjs ; tools/js-error-e2e.mjs"
     source "tools/ci-tools.sh"
     :: "Les sites copient ces fichiers par bb copy (ext_src.edn) : une correction se fait une fois"
-    "auto-core doit être l'unique source de proof.js, de proof-solver.js, de errors.js, de preferences.js, de l'audit, de la preuve de bout en bout et de
+    "auto-core doit être l'unique source de proof.js, de proof-solver.js, de errors.js, de preferences.js, de theme.js, de l'audit, de la preuve de bout en bout et de
      l'installation des outils de la chaîne, que les sites copient sans les modifier."
     priority must
 
@@ -1351,7 +1364,7 @@ requirements "Adoption du socle" scoped-to AutoWeb {
     source "specs/socle.edn ; bb.edn:deploy, socle, deps-check"
     :: "auto-core adopte socle_bibliotheque_web.sysreq et, par lui, les exigences de tout dépôt, de toute bibliothèque, de
         toute interface et de tout code web ; son registre specs/socle.edn classe chacune. Son interface est la vue
-        réservée de la fréquentation, seule page qu'il rend ; son code web, cette page, les listes de la langue et du mode d'affichage, proof.js, proof-solver.js, errors.js, preferences.js et ses espaces
+        réservée de la fréquentation, seule page qu'il rend ; son code web, cette page, les listes de la langue et du mode d'affichage, proof.js, proof-solver.js, errors.js, preferences.js, theme.js et ses espaces
         de noms cljs. Une exigence qui vise ce qu'il n'a pas (image, police, vidéo, champ de saisie, animation) est tenue
         tant qu'il ne l'ajoute pas. Son code cljs est livré en sources : la part utile du
         code chargé (socle:REQ-SOB-004) se mesure sur les scripts et la page qu'il livre, celle du cljs dans

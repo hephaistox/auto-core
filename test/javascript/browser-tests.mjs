@@ -202,6 +202,46 @@ async function preferences(tab) {
   await tab.send("Network.clearBrowserCookies");
 }
 
+async function modeAlone(tab) {
+  const state = () =>
+    tab.eval(`(document.documentElement.dataset.theme || "auto") + " " + document.querySelector("select").value + " " +
+    getComputedStyle(document.documentElement).colorScheme + " " + document.cookie`);
+  const choose = mode =>
+    tab.eval(`(() => { const s = document.querySelector("select");
+    s.value = "${mode}"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await tab.open("/mode");
+  check(
+    "without a server, no choice: the device's mode, no cookie",
+    (await state()) === "auto auto light dark ",
+    await state(),
+  );
+  await choose("dark");
+  check("without a server, a mode is applied and kept", (await state()) === "dark dark dark theme=dark", await state());
+  await tab.open("/mode");
+  check(
+    "and found again on the next page, its list showing it",
+    (await state()) === "dark dark dark theme=dark",
+    await state(),
+  );
+  const kept = (await tab.send("Network.getCookies")).cookies[0];
+  const days = (kept.expires - Date.now() / 1000) / 86400;
+  check(
+    "its cookie is Secure, SameSite=Lax and lasts a year",
+    kept.secure && kept.sameSite === "Lax" && days > 364 && days < 366,
+    JSON.stringify(kept),
+  );
+  await choose("auto");
+  check("back to the automatic mode, no cookie stays", (await state()) === "auto auto light dark ", await state());
+  await tab.eval(`document.cookie = "theme=other; Path=/"`);
+  await tab.open("/mode");
+  check(
+    "a value that is no mode is not applied",
+    (await state()) === "auto auto light dark theme=other",
+    await state(),
+  );
+  await tab.send("Network.clearBrowserCookies");
+}
+
 async function storage(tab) {
   const visits = () => tab.eval("document.getElementById('visites').textContent");
   await tab.open("/stockage");
@@ -287,7 +327,7 @@ try {
   await unitTests(tab);
   tab.violations.length = 0;
   if (!process.env.ONLY_UNIT)
-    for (const test of [language, preferences, storage, proof, errors, statsView]) await test(tab);
+    for (const test of [language, preferences, modeAlone, storage, proof, errors, statsView]) await test(tab);
   await tab.open("/");
   await sleep(300);
   const reported = (await counts()).filter(c => c.kind === "security");
