@@ -1081,6 +1081,16 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
      juger chaque page avec ses seuils, un seuil nul n'étant pas jugé."
     priority should
 
+  REQ-OUT-011 "Page non contrôlée jamais dite sans défaut" : unwanted
+    depends-on REQ-OUT-001, REQ-OUT-002
+    source "FEAT-012"
+    source "tools/audit.mjs"
+    source "test: test/javascript/audit-tests.mjs"
+    :: "socle:REQ-WAC-005 : un site bloque sa mise en ligne sur ce contrôle ; compter zéro défaut quand axe-core n'a rien rendu
+        laisserait passer une page que personne n'a lue. Demandé par escaliers-blues (hephaistox/escaliers-blues#42)"
+    "Si axe-core ne rend aucun résultat pour une page, alors l'audit doit s'arrêter en échec, sans écrire de rapport."
+    priority must
+
   REQ-OUT-007 "Audit sans attente fixe, en parallèle" : ubiquitous
     depends-on REQ-OUT-001, REQ-OUT-002
     source "FEAT-012"

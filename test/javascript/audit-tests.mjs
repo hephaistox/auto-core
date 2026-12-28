@@ -1,10 +1,10 @@
-// The tests of tools/audit.mjs (REQ-OUT-001, REQ-OUT-003, REQ-OUT-010) on a page made for them: what it measures is known.
+// The tests of tools/audit.mjs (REQ-OUT-001, REQ-OUT-003, REQ-OUT-010, REQ-OUT-011) on a page made for them: what it measures is known.
 //
 //   node test/javascript/audit-tests.mjs
 //
 // Run by `bb portfolio-check`. Needs Node 22+ and Chrome ($CHROME, or the usual places).
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,12 +26,14 @@ const svg = kb =>
 const script = `const s = document.createElement("style"); s.textContent = ".x{color:red}".padEnd(${css.length}); document.head.append(s)`;
 // A video still being received, for which Chrome shows its spinner; asked once the page is loaded, not to delay it
 const video = `addEventListener("load", () => { document.querySelector("video").src = "/never-answered"; })`;
+// A page where axe-core gives no result
+const noAxe = `Object.defineProperty(window, "axe", { value: { run: () => Promise.resolve({ violations: { map: () => undefined } }) } })`;
 const html =
   query => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Audit</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css"></head><body style="background:${query ? "#ffffff" : "white"}"><main><h1>Audit</h1>
 <p class="always phone dark still paper ${query.includes("other") ? "other-address" : ""}">Text</p>
 <picture><source media="(max-width: 600px)" srcset="/image.svg?kb=300"><img src="/image.svg?kb=100" alt="" width="10" height="10"></picture>${query.includes("video") ? `<video muted controls aria-label="Film" width="300" height="200"></video><script>${video}</script>` : ""}
-${query.includes("script") ? `<script>${script}</script>` : ""}<div style="height:6000px"></div><img loading="lazy" src="/image.svg?kb=200" alt="" width="10" height="10"></main></body></html>`;
+${query.includes("script") ? `<script>${script}</script>` : ""}${query.includes("no-axe") ? `<script>${noAxe}</script>` : ""}<div style="height:6000px"></div><img loading="lazy" src="/image.svg?kb=200" alt="" width="10" height="10"></main></body></html>`;
 const server = createServer((request, response) => {
   const url = new URL(request.url, "http://localhost");
   const send = (type, body) => response.writeHead(200, { "Content-Type": type }).end(body);
@@ -55,19 +57,21 @@ async function audit(name, config) {
   writeFileSync(configFile, JSON.stringify({ baseUrl, pages: ["/"], tabs: 1, ...config }));
   const child = spawn("node", ["tools/audit.mjs", configFile, reportFile, "--fail-on-threshold"], { stdio: "inherit" });
   const status = await new Promise(r => child.on("exit", r));
+  if (!existsSync(reportFile)) return { status, report: false };
   return { status, ...JSON.parse(readFileSync(reportFile, "utf8")).results.find(r => r.mode === "light") };
 }
 
 try {
   const near = (value, expected, margin) => Math.abs(value - expected) <= margin;
   const displays = { widths: [1366, 390], queries: ["", "?other"] };
-  const [plain, whole, heavy, unjudged, playing, scripted] = await Promise.all([
+  const [plain, whole, heavy, unjudged, playing, scripted, unread] = await Promise.all([
     audit("plain", { thresholds: { usedCodePct: 10 } }),
     audit("whole", { firstLoadWidths: [1366, 390], displays, thresholds: { firstLoadKb: 310, usedCodePct: 60 } }),
     audit("heavy", { firstLoadWidths: [390], pageThresholds: { "/": { firstLoadKb: 250, usedCodePct: 10 } } }),
     audit("unjudged", { thresholds: { pageKb: null, jsKb: null, ecoindex: null, usedCodePct: null } }),
     audit("video", { pages: ["/?video"] }),
     audit("scripted", { pages: ["/?script"] }),
+    audit("unread", { pages: ["/?no-axe"] }),
   ]);
   check("the weight counts what scrolling loads", near(plain.sobriety.kb, 301, 3), plain.sobriety.kb);
   check(
@@ -102,6 +106,10 @@ try {
   check("the style sheet of Chrome's own video player is not counted", near(withVideo, 12, 4), withVideo);
   const { css: withScript } = scripted.sobriety.usedCode;
   check("a style sheet added by a script is counted", near(withScript, 6, 2), withScript);
+  check(
+    "a page axe-core can't check stops the audit, without a report",
+    unread.status === 1 && unread.report === false,
+  );
 } catch (e) {
   failures++;
   console.error(`The tests of the audit stopped: ${e.stack}`);
