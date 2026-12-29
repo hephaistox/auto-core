@@ -39,7 +39,7 @@ const html =
 <link rel="stylesheet" href="/${query.includes("chosen") ? "chosen" : "style"}.css"></head><body style="background:${query ? "#ffffff" : "white"}"><main><h1>Audit</h1>
 <p class="always phone dark still paper ${query.includes("other") ? "other-address" : ""}">Text</p>
 <picture><source media="(max-width: 600px)" srcset="/image.svg?kb=300"><img src="/image.svg?kb=100" alt="" width="10" height="10"></picture>${query.includes("video") ? `<video muted controls aria-label="Film" width="300" height="200"></video><script>${video}</script>` : ""}
-${query.includes("script") ? `<script>${script}</script>` : ""}${query.includes("no-axe") ? `<script>${noAxe}</script>` : ""}<div style="height:6000px"></div><img loading="lazy" src="/image.svg?kb=200" alt="" width="10" height="10"></main></body></html>`;
+${query.includes("defect") ? `<img src="/image.svg?kb=1" width="10" height="10">` : ""}${query.includes("script") ? `<script>${script}</script>` : ""}${query.includes("no-axe") ? `<script>${noAxe}</script>` : ""}<div style="height:6000px"></div><img loading="lazy" src="/image.svg?kb=200" alt="" width="10" height="10"></main></body></html>`;
 const server = createServer((request, response) => {
   const url = new URL(request.url, "http://localhost");
   const send = (type, body) => response.writeHead(200, { "Content-Type": type }).end(body);
@@ -58,11 +58,11 @@ function check(what, ok, detail = "") {
 const folder = mkdtempSync(join(tmpdir(), "audit-tests-"));
 
 // The exit code of the audit with this configuration, and the measures of its page in light mode
-async function audit(name, config) {
+async function audit(name, config, flag = "--fail-on-threshold") {
   const [configFile, reportFile] = ["config", "report"].map(f => join(folder, `${name}-${f}.json`));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
   writeFileSync(configFile, JSON.stringify({ baseUrl, pages: ["/"], tabs: 1, ...config }));
-  const child = spawn("node", ["tools/audit.mjs", configFile, reportFile, "--fail-on-threshold"], { stdio: "inherit" });
+  const child = spawn("node", ["tools/audit.mjs", configFile, reportFile, flag], { stdio: "inherit" });
   const status = await new Promise(r => child.on("exit", r));
   if (!existsSync(reportFile)) return { status, report: false };
   return { status, ...JSON.parse(readFileSync(reportFile, "utf8")).results.find(r => r.mode === "light") };
@@ -72,7 +72,21 @@ try {
   const near = (value, expected, margin) => Math.abs(value - expected) <= margin;
   const displays = { widths: [1366, 390], queries: ["", "?other"] };
   const choices = [{ "data-theme": "dark" }, { class: "printable" }];
-  const [plain, whole, heavy, unjudged, playing, scripted, unread, unchosen, chosen] = await Promise.all([
+  const [
+    plain,
+    whole,
+    heavy,
+    unjudged,
+    playing,
+    scripted,
+    unread,
+    unchosen,
+    chosen,
+    faulty,
+    faultyElsewhere,
+    sound,
+    nothing,
+  ] = await Promise.all([
     audit("plain", { thresholds: { usedCodePct: 10 } }),
     audit("whole", { firstLoadWidths: [1366, 390], displays, thresholds: { firstLoadKb: 310, usedCodePct: 60 } }),
     audit("heavy", { firstLoadWidths: [390], pageThresholds: { "/": { firstLoadKb: 250, usedCodePct: 10 } } }),
@@ -82,6 +96,10 @@ try {
     audit("unread", { pages: ["/?no-axe"] }),
     audit("unchosen", { pages: ["/?chosen"], displays: { widths: [1366, 390] } }),
     audit("chosen", { pages: ["/?chosen"], displays: { widths: [1366, 390], choices } }),
+    audit("faulty", { pages: ["/?defect"] }, "--fail-on-accessibility"),
+    audit("faulty-elsewhere", { a11yPages: ["/?defect"] }, "--fail-on-accessibility"),
+    audit("sound", { thresholds: { pageKb: 1 } }, "--fail-on-accessibility"),
+    audit("nothing", { pages: [] }, "--fail-on-accessibility"),
   ]);
   check("the weight counts what scrolling loads", near(plain.sobriety.kb, 301, 3), plain.sobriety.kb);
   check(
@@ -117,6 +135,18 @@ try {
     heavy.status === 1 && heavy.pass.firstLoadKb === false,
     JSON.stringify(heavy.pass),
   );
+  check(
+    "asked for accessibility, a defect of a page fails: exit code 1",
+    faulty.status === 1 && faulty.accessibility.defects > 0,
+    JSON.stringify(faulty.accessibility),
+  );
+  check("a defect of a page checked for accessibility only fails too", faultyElsewhere.status === 1);
+  check(
+    "asked for accessibility, another threshold not met does not fail: exit code 0",
+    sound.status === 0 && sound.pass.pageKb === false,
+    JSON.stringify(sound.pass),
+  );
+  check("asked for accessibility, no page measured fails", nothing.status === 1);
   check("a threshold set to null is not judged", unjudged.status === 0, JSON.stringify(unjudged.pass));
   const { css: withVideo } = playing.sobriety.usedCode;
   check("the style sheet of Chrome's own video player is not counted", near(withVideo, 12, 4), withVideo);

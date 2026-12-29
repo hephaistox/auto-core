@@ -1114,10 +1114,12 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
 
   REQ-OUT-003 "Rapport sans jugement" : ubiquitous
     source "FEAT-012"
-    source "tools/audit.mjs"
-    :: "socle:REQ-CHD-006 : les mesures accompagnent la version"
-    "auto-core doit rendre chaque mesure avec son seuil et la date, sans échouer sauf si l'échec au seuil est
-     demandé."
+    source "tools/audit.mjs ; auto-core#99"
+    source "test: test/javascript/audit-tests.mjs"
+    :: "socle:REQ-CHD-006 : les mesures accompagnent la version. socle:REQ-WAC-005 : un site peut refuser un défaut
+        d'accessibilité et publier ses autres seuils, tenus ou non (--fail-on-accessibility)"
+    "auto-core doit rendre chaque mesure avec son seuil et la date, sans échouer, sauf si l'échec est demandé, soit pour tout
+     seuil non tenu, soit pour un défaut d'accessibilité seulement ou l'absence de toute page mesurée."
     priority must
 
   REQ-OUT-010 "Sobriété dans chaque affichage d'une page" : optional
