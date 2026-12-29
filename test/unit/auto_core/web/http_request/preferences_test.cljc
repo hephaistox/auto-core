@@ -133,4 +133,17 @@
             :secure true
             :same-site :lax}
            (sut/theme-cookie :dark)))
-    (is (zero? (:max-age (sut/theme-cookie :auto))))))
+    (is (zero? (:max-age (sut/theme-cookie :auto)))))
+  (testing "the site may keep the choices another time (socle:REQ-TST-006)"
+    (let [answer (fn [mode]
+                   (update-vals (:cookies ((sut/handler {:langs [:fr :en]
+                                                         :default-lang :fr
+                                                         :max-age 60})
+                                           (request {"path" "/fr/"
+                                                     "mode" mode
+                                                     "lang" "en"})))
+                                :max-age))]
+      (is (= {"theme" 60
+              "lang" 60}
+             (answer "dark")))
+      (is (= 0 (get (answer "auto") "theme")) "a choice removed is still removed at once"))))

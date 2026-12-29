@@ -71,16 +71,18 @@
                  "Vary" "Accept-Language, Cookie"}})))
 
 (defn lang-cookie
-  "The `lang` cookie of the response to a visitor choosing `lang`: kept a year when it is not the language the
+  "The `lang` cookie of the response to a visitor choosing `lang`: kept `max-age` seconds, a year by default, when it is not the language the
   visitor gets without choosing, else removed, so that no cookie stays for the default (socle:REQ-TRC-003).
   `Secure` and `SameSite=Lax` (socle:REQ-SWB-004); it stays readable by scripts, being a display preference.
   The site puts it in the response's `:cookies` under `\"lang\"`, through ring's `wrap-cookies`."
-  [http-request lang possible-langs default-lang]
-  (merge {:path "/"
-          :secure true
-          :same-site :lax}
-         (if (choice-kept? lang (accept-lang-str http-request) possible-langs default-lang)
-           {:value (name lang)
-            :max-age lang-cookie-max-age}
-           {:value ""
-            :max-age 0})))
+  ([http-request lang possible-langs default-lang]
+   (lang-cookie http-request lang possible-langs default-lang lang-cookie-max-age))
+  ([http-request lang possible-langs default-lang max-age]
+   (merge {:path "/"
+           :secure true
+           :same-site :lax}
+          (if (choice-kept? lang (accept-lang-str http-request) possible-langs default-lang)
+            {:value (name lang)
+             :max-age max-age}
+            {:value ""
+             :max-age 0}))))

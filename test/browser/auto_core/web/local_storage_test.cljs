@@ -37,6 +37,27 @@
   (sut/remove-item! "prefs")
   (is (nil? (sut/get-ls "prefs"))))
 
+(deftest edn-test
+  (let [value {:pace :fast
+               :seen #{1 2}
+               :user/level nil}]
+    (sut/keep-edn! "state" value)
+    (is (= value (sut/kept-edn "state")) "keywords and sets are given back"))
+  (is (nil? (sut/kept-edn "absent")) "nothing for a key never set")
+  (.setItem js/localStorage "state" "{:a")
+  (is (nil? (sut/kept-edn "state")) "what is not EDN is ignored"))
+
+(deftest refused-storage-test
+  (let [refuse (fn [& _] (throw (js/Error. "SecurityError")))
+        prototype (.-prototype js/Storage)
+        set-item (.-setItem prototype)
+        get-item (.-getItem prototype)]
+    (set! (.-setItem prototype) refuse)
+    (set! (.-getItem prototype) refuse)
+    (try (is (nil? (sut/keep-edn! "state" 1)) "nothing kept, nothing fails")
+         (is (nil? (sut/kept-edn "state")))
+         (finally (set! (.-setItem prototype) set-item) (set! (.-getItem prototype) get-item)))))
+
 (def ^:private json-value
   "What JSON writes: texts, whole numbers, booleans, nothing, vectors and maps of keywords."
   (gen/recursive-gen
@@ -47,3 +68,13 @@
  a-value-is-read-as-it-was-written-test
  200
  (prop/for-all [value json-value] (sut/set-ls! "value" value) (= value (sut/get-ls "value"))))
+
+(defspec an-edn-value-is-read-as-it-was-kept-test
+         200
+         (prop/for-all
+          [value
+           (gen/recursive-gen
+            (fn [inner] (gen/one-of [(gen/vector inner) (gen/map gen/keyword-ns inner)]))
+            (gen/one-of [gen/string gen/small-integer gen/boolean gen/keyword gen/keyword-ns]))]
+          (sut/keep-edn! "value" value)
+          (= value (sut/kept-edn "value"))))

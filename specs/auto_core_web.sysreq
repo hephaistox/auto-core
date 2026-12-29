@@ -231,9 +231,9 @@ requirements "Langue" scoped-to Langue {
     source "test: test/unit/auto_core/web/http_request/preferences_test.cljc:handler-test"
     source "test: test/javascript/browser-tests.mjs:preferences"
     :: "socle:REQ-TRC-002, socle:REQ-TRC-003 : aucun cookie pour le mode automatique. Choisir un mode sur une page dans une autre
-        langue, atteinte par un lien, n'est pas choisir cette langue"
-    "Quand un visiteur choisit un mode d'affichage ou une langue, auto-core doit garder un an le mode dans le cookie theme, sauf
-     l'automatique qui le retire, garder la langue comme REQ-LNG-020 si elle n'est pas celle de la page, et ramener le visiteur à la
+        langue, atteinte par un lien, n'est pas choisir cette langue. Durée réglable par le site : socle:REQ-TST-006"
+    "Quand un visiteur choisit un mode d'affichage ou une langue, auto-core doit garder le mode dans le cookie theme, un an ou
+     la durée que le site donne, sauf l'automatique qui le retire, garder la langue comme REQ-LNG-020 si elle n'est pas celle de la page, et ramener le visiteur à la
      même page dans cette langue."
     priority must
 
@@ -311,6 +311,17 @@ requirements "Stockage local" scoped-to StockageLocal {
     :: "Oublier une préférence"
     "Quand une application retire une clé, auto-core doit l'effacer du stockage local."
     priority should
+
+  REQ-STO-004 "Garder une valeur de Clojure" : event-driven
+    source "FEAT-004"
+    source "src/auto_core/web/local_storage.cljs:keep-edn!, kept-edn"
+    source "test: test/browser/auto_core/web/local_storage_test.cljs:edn-test, refused-storage-test"
+    :: "Le JSON rend un mot-clé en texte : l'état d'un écran relu ne serait plus le même. Un navigateur peut refuser son stockage,
+        en navigation privée par exemple : la page marche alors sans rien garder. Écrit d'abord dans auto-sim
+        (hephaistox/auto-sim#97), socle:REQ-COD-003"
+    "Quand une application garde une valeur de Clojure sous une clé, auto-core doit la rendre à l'identique aux visites
+     suivantes, ou ne rien rendre, sans échouer, si le navigateur refuse son stockage ou si le texte gardé n'est pas lisible."
+    priority must
 }
 
 // -----------------------------------------------------------------------------

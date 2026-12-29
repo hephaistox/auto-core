@@ -3,7 +3,7 @@
   server does of a choice. They work without JavaScript (socle:REQ-AFF-001, socle:REQ-SOB-001); with it, `preferences.js` spares
   the button.
 
-  A choice is kept a year in a cookie of its own, `lang` (`auto-core.web.http-request.lang`) and `theme`, only when it is not the
+  A choice is kept, a year or the `:max-age` of [[handler]], in a cookie of its own, `lang` (`auto-core.web.http-request.lang`) and `theme`, only when it is not the
   default (socle:REQ-TRC-002, socle:REQ-TRC-003). The site puts [[controls]] in its pages, the `theme-attribute` on their
   `html` element, and [[handler]] behind ring's `wrap-params` and `wrap-cookies`."
   (:require
@@ -34,16 +34,18 @@
   (if (some #{mode} (rest modes)) (str " data-theme=\"" (name mode) "\"") ""))
 
 (defn theme-cookie
-  "The `theme` cookie of the response to a visitor choosing `mode`: removed for the automatic one."
-  [mode]
-  (merge {:path "/"
-          :secure true
-          :same-site :lax}
-         (if (some #{mode} (rest modes))
-           {:value (name mode)
-            :max-age lang/lang-cookie-max-age}
-           {:value ""
-            :max-age 0})))
+  "The `theme` cookie of the response to a visitor choosing `mode`: kept `max-age` seconds, a year by default, removed
+  for the automatic one."
+  ([mode] (theme-cookie mode lang/lang-cookie-max-age))
+  ([mode max-age]
+   (merge {:path "/"
+           :secure true
+           :same-site :lax}
+          (if (some #{mode} (rest modes))
+            {:value (name mode)
+             :max-age max-age}
+            {:value ""
+             :max-age 0}))))
 
 (def texts
   "What the lists say, by language: each mode names itself, as nothing else tells it in a header (socle:REQ-ACC-009). An
@@ -150,6 +152,8 @@
       [:sequential {:min 1}
        :keyword]]]
     [:default-lang :keyword]
+    [:max-age {:optional true}
+     [:maybe pos-int?]]
     [:invalid {:optional true}
      [:maybe ifn?]]]
    [:fn {:error/message ":default-lang should be one of :langs"
@@ -161,14 +165,16 @@
   back to the page, in the language chosen. The language is a choice only when it is not the one of the page: choosing a
   mode on a page reached by a link never keeps the language of that page.
 
-  A form that is not that of [[controls]] is given to `invalid`, a handler: a 400 by default. The options are checked
+  A form that is not that of [[controls]] is given to `invalid`, a handler: a 400 by default. The choices are kept `max-age`
+  seconds, a year by default (socle:REQ-TST-006). The options are checked
   here, once: an invalid one throws."
-  [{:keys [langs default-lang invalid]
+  [{:keys [langs default-lang invalid max-age]
     :as options}]
   (core-schema/validated handler-schema
                          options
                          "Options of the handler of the preferences are invalid")
-  (let [invalid (or invalid
+  (let [max-age (or max-age lang/lang-cookie-max-age)
+        invalid (or invalid
                     (constantly {:status 400
                                  :headers {"Content-Type" "text/plain; charset=utf-8"}
                                  :body "Unknown choice"}))]
@@ -187,8 +193,9 @@
           {:status 303
            :headers {"Location" (lang/lang-path path chosen-lang langs)
                      "Cache-Control" "no-store"}
-           :cookies (cond-> {"theme" (theme-cookie chosen-mode)}
-                      (not= page-lang chosen-lang)
-                      (assoc "lang"
-                             (http-lang/lang-cookie http-request chosen-lang langs default-lang)))}
+           :cookies
+           (cond-> {"theme" (theme-cookie chosen-mode max-age)}
+             (not= page-lang chosen-lang)
+             (assoc "lang"
+                    (http-lang/lang-cookie http-request chosen-lang langs default-lang max-age)))}
           (invalid http-request))))))

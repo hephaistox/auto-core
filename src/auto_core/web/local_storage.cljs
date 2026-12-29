@@ -1,4 +1,8 @@
-(ns auto-core.web.local-storage "Provide data persistance in local storage for clojurescript.")
+(ns auto-core.web.local-storage
+  "Provide data persistance in local storage for clojurescript: as JSON, which another program can read, or as EDN, which
+  gives any clojure value back as it was."
+  (:require
+   [cljs.reader :as reader]))
 
 (defn set-ls!
   "Set `key` in browser's localStorage to `val`, written as JSON. The keys of its maps are written with their
@@ -31,6 +35,21 @@
   "Remove the browser's localStorage value for the given `key`"
   [key]
   (.removeItem (.-localStorage js/window) key))
+
+(defn keep-edn!
+  "Keeps the clojure `value` under `key` for the next visits, as EDN: its keywords stay keywords, where [[set-ls!]] makes
+  texts of them. Nothing is kept, and nothing fails, when the browser refuses its storage: private browsing, blocked
+  cookies, no room left."
+  [key value]
+  (try (.setItem js/localStorage key (pr-str value)) (catch :default _ nil)))
+
+(defn kept-edn
+  "The value [[keep-edn!]] kept under `key`; `nil` when there is none, when it is not EDN, or when the browser refuses its
+  storage."
+  [key]
+  (try (some-> (.getItem js/localStorage key)
+               reader/read-string)
+       (catch :default _ nil)))
 
 (comment
   (set-ls! "cooc"
