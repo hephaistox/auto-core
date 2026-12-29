@@ -23,4 +23,5 @@
 (deftest a-script-loses-its-lines-of-comment-test
   (is (= "var a = \"// x\"; // y\nif (a)\nb()"
          (js "// why\nvar a = \"// x\"; // y\n\n  if (a)\n    b()\n")))
+  (is (= "var a = `${b}: // c`;" (js "  // why\n  var a = `${b}: // c`;")))
   (is (thrown? clojure.lang.ExceptionInfo (js "var a = `x\n  // y`;"))))
