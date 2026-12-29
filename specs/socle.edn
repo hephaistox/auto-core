@@ -328,9 +328,7 @@
     :preuve
     "auto-core ne dépend que d'auto-build, placé avant lui dans l'ordre des dépendances, par bb.edn : c'est l'outillage, qui ne compte pas dans cet ordre et ne propose aucune fonction à reprendre dans src/ ; deps.edn ne déclare aucun projet de l'organisation. Le code web prend au noyau les langues, le journal et la validation de schéma"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "4a3fb5e726cf"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "4a3fb5e726cf"}
     :raison
     "Une fonction qui relève d'une bibliothèque de l'organisation est prise dans cette bibliothèque, au besoin complétée pour le projet ; le projet ne dépend que de projets placés avant lui"
     :lu "98139dc91bd3"}
@@ -457,9 +455,7 @@
     :preuve
     "specs/socle.edn adopte socle_bibliotheque_web.sysreq : livrer est publier une version (release.yml), la branche d'intégration est main, l'étape d'essai la version candidate, un commit de main que les consommateurs éprouvent (REQ-SOC-001)"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-26"
-           :lu "5ae656e233bd"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "5ae656e233bd"}
     :raison
     "Bibliothèque ou outil : livrer, c'est amener un commit vérifié sur main, sa branche d'intégration ; il s'essaie sur sa branche"
     :lu "1cb4ed8643c8"}
@@ -555,7 +551,7 @@
     :raison
     "Le commit qui termine une issue la nomme par « Closes », et sa livraison sur la branche d'intégration la ferme"
     :le "2026-12-29"
-    :lu "9b9999c12720"}
+    :lu "9b9999c12720" :avis {:verdict :accord, :le "2026-12-29", :lu "944db0d48dbb"}}
    "REQ-EXP-002"
    {:titre "Licence des ressources livrées"
     :statut :tenue
@@ -700,9 +696,7 @@
     :preuve
     ".github/workflows/dependencies.yml : bb deps (épinglages internes au dernier commit de main, antq, shadow-cljs, .github/tool-versions.env) ; .github/dependabot.yml pour npm et les étapes tierces"
     :le "2026-12-26"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "139a950915d7"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "139a950915d7"}
     :raison
     "La chaîne lance bb deps, qui passe chaque dépendance et chaque outil à sa dernière version admise, et les dépendances internes au dernier commit de leur main ; Dependabot fait de même pour npm et les étapes tierces"
     :lu "5a3e419f741d"}
@@ -959,11 +953,7 @@
     "preferences.cljc/controls : chaque liste est, par défaut, dans un label au texte visible ; un site peut demander, dans son en-tête seulement, une étiquette lue sans être affichée (REQ-LNG-027) ; test preferences_test.cljc/controls-test"
     :le "2026-12-26"
     :avis
-    {:commentaire
-     "Cette regle ajoute regulierement aux champs langues et mode sombre des libellés , c'est too much su le header"
-     :verdict :accord
-     :le "2026-12-26"
-     :lu "caac373d5670"}
+    {:verdict :accord, :le "2026-12-29", :lu "caac373d5670", :commentaire "Cette regle ajoute regulierement aux champs langues et mode sombre des libellés , c'est too much su le header"}
     :raison
     "Chaque champ a une étiquette toujours visible ; dans l'en-tête, celles du mode et de la langue sont lues par les liseurs d'écran sans être affichées"
     :lu "3541a774003a"}
@@ -1197,9 +1187,7 @@
     :preuve
     "bb portfolio-check, audit de env/portfolio/audit.json, qui échoue sous 70 % : /scripts 73 %, /fr/preferences 70 %, /menu 75 %, /mode 73 %, /stats/exemple 100 %, /stats/vide 80 % le 2026-12-29, mesurés en clair seulement, plus sévère que la règle, qui compte aussi le sombre, le téléphone et l'impression ; le code cljs se mesure dans l'application qui le compile (REQ-SOC-101)"
     :le "2026-12-29"
-    :avis {:verdict :accord
-           :le "2026-12-28"
-           :lu "d395bf672174"}
+    :avis {:verdict :accord, :le "2026-12-29", :lu "d395bf672174"}
     :raison
     "Chaque page utilise au moins 70 % du code qu'elle charge, mesuré sur la version de production, JavaScript compilé et minifié"
     :lu "7bee1de911df"}
