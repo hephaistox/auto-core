@@ -8,8 +8,11 @@
           ;; an application, but those set aside, with the reason why; read by deploy, prod and tidy
           (def release-consumers
             {:coordinate "com.github.hephaistox/auto-core"
-             :consumers
-             ["hephaistox/auto-opti" "hephaistox/auto-sim" "hephaistox/landing" "hephaistox/agora"]
+             :consumers ["hephaistox/auto-opti"
+                         "hephaistox/auto-sim"
+                         "hephaistox/landing"
+                         "hephaistox/agora"
+                         "hephaistox/box63"]
              :not-awaited {"hephaistox/auto-js" "set aside, see the README of the monorepo"}})
           ;; What is formatted and linted besides the Clojure code
           (def web {:paths [".github" "env" "resources" "test" "tools"]})

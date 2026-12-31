@@ -87,7 +87,7 @@
    {:titre "Version publiée seulement quand tous les consommateurs internes ont validé son commit"
     :statut :tenue
     :preuve
-    "bb.edn, release-consumers, lu par bb prod, puis par bb deploy dans release.yml : version sur un commit de main, épinglé et validé par auto-opti, auto-sim, landing et agora sur leur main (tests deploy-test/version-refusals-test et deploy-test/declaration-gaps-test d'auto-build)"
+    "bb.edn, release-consumers, lu par bb prod, puis par bb deploy dans release.yml : version sur un commit de main, épinglé et validé par auto-opti, auto-sim, landing, agora et box63 sur leur main (tests deploy-test/version-refusals-test et deploy-test/declaration-gaps-test d'auto-build)"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-26"
@@ -169,7 +169,7 @@
    {:titre "Consommateurs internes déclarés"
     :statut :tenue
     :preuve
-    "bb.edn, release-consumers : quatre consommateurs attendus, dépôt privé compris ; auto-js, projet mis de côté, a sa raison (test deploy-test/declaration-gaps-test d'auto-build)"
+    "bb.edn, release-consumers : cinq consommateurs attendus, dépôts privés compris ; auto-js, projet mis de côté, a sa raison (test deploy-test/declaration-gaps-test d'auto-build)"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-26"

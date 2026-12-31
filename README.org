@@ -128,7 +128,7 @@ the priority map.
 Every commit of =main= is a release candidate, and its documentation is published by « Documentation », apart: nothing
 waits for it. A version is published by the « Release » workflow only, started by =bb prod <version>=: it tags a commit of
 =main=, validated, once nothing blocks it on GitHub (no stray branch, pull request nor issue labelled « bloquant », the
-workflows green), and once every internal consumer pins it on its validated =main=: auto-opti, auto-sim, landing and agora,
+workflows green), and once every internal consumer pins it on its validated =main=: auto-opti, auto-sim, landing, agora and box63,
 declared in =bb.edn= (=release-consumers=). Nothing is tested again.
 
 =bb format= and =bb lint= read the JavaScript, the style sheets and the shell scripts with the tools auto-build brings, and
