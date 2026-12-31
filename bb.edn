@@ -55,33 +55,28 @@
                      [auto-build.echo :refer [level1-header]]]
           :task (-> (task-deploy/deploy level1-header "." "main" (current-task) release-consumers)
                     exit)}
-  deps
-  {:doc
-   "Upgrade dependencies: hephaistox pins on their main, clojure ones and tools published since 7 days (at once with --security), shadow-cljs npm on its jar"
-   :requires [[auto-build.tasks.maintenance :as maintenance]
-              [auto-build.echo :refer [level1-header]]]
-   :task (-> (maintenance/upgrade level1-header
-                                  "."
-                                  (boolean (some #{"--security" "-s"} *command-line-args*)))
-             exit)}
-  deps-check
-  {:doc
-   "Dependencies up to date for main: hephaistox pins, no local one, shadow-cljs, socle references and registry"
-   :requires [[auto-build.tasks.maintenance :as maintenance]
-              [auto-build.echo :refer [level1-header]]]
-   :task (-> (or (maintenance/check level1-header ".") 0)
-             exit)}
+  deps {:doc
+        "Upgrade dependencies: hephaistox pins, clojure, tools of 7 days (at once with --security)"
+        :requires [[auto-build.tasks.maintenance :as maintenance]
+                   [auto-build.echo :refer [level1-header]]]
+        :task (-> (maintenance/upgrade level1-header
+                                       "."
+                                       (boolean (some #{"--security" "-s"} *command-line-args*)))
+                  exit)}
+  deps-check {:doc "Dependencies up to date for main, and every requirement of the socle classified"
+              :requires [[auto-build.tasks.maintenance :as maintenance]
+                         [auto-build.echo :refer [level1-header]]]
+              :task (-> (or (maintenance/check level1-header ".") 0)
+                        exit)}
   deps-used {:doc "Fail when a delivered dependency is not used by the code"
              :requires [[auto-build.tasks.deps-used :as build-deps-used]
                         [auto-build.echo :refer [level1-header]]]
              :task (-> (build-deps-used/deps-used level1-header "." ["src"])
                        exit)}
-  docs
-  {:doc
-   "Publish the documentation of a commit, the only one online; run by the Documentation workflow each time main moves"
-   :requires [[auto-build.tasks.docs :as build-docs] [auto-build.echo :refer [level1-header]]]
-   :task (-> (build-docs/docs level1-header "." (current-task) "gh-pages" "codox")
-             exit)}
+  docs {:doc "Publish the documentation of a commit; run by « Documentation » each time main moves"
+        :requires [[auto-build.tasks.docs :as build-docs] [auto-build.echo :refer [level1-header]]]
+        :task (-> (build-docs/docs level1-header "." (current-task) "gh-pages" "codox")
+                  exit)}
   format {:doc "Format source code: Clojure, JavaScript, style sheets and shell scripts"
           :requires [[auto-build.tasks.formatting :as task-format]
                      [auto-build.echo :refer [level1-header]]]
@@ -89,7 +84,7 @@
                     exit)}
   gha
   {:doc
-   "Every test of a commit, exactly what the workflow « Commit validation » runs, part by part: a new one is added here; the long ones are named, see test-long"
+   "Every test of a commit, exactly what « Commit validation » runs; the long ones are only named"
    :requires [[auto-build.tasks.gha :as gha] [auto-build.echo :refer [level1-header]]]
    :task (exit (gha/gha level1-header
                         "."
@@ -112,8 +107,7 @@
   local {:doc "Try by hand, before delivering: a Clojure and ClojureScript REPL"
          :task (shell "bb repl")}
   portfolio
-  {:doc
-   "Portfolio of the web features, each in its states: compiles it, serves it on http://localhost:9606 and opens it"
+  {:doc "Portfolio of the web features, each in its states: compiles it, serves it and opens it"
    :requires [[auto-build.project.chantier :as chantier]
               [babashka.process :as p]
               [babashka.wait :as wait]
@@ -126,8 +120,7 @@
                (p/shell (if (fs/which "open") "open" "xdg-open") "http://localhost:9606/")
                (deref server)))}
   portfolio-check
-  {:doc
-   "Every page of the portfolio in a real Chrome: the cljs tests, each feature, then its axe audit, light and dark; before, the tests of the audit itself"
+  {:doc "Every page of the portfolio in a real Chrome: the cljs tests, each feature, its axe audit"
    :requires [[auto-build.project.chantier :as chantier]]
    :task (do (shell "node test/javascript/audit-tests.mjs")
              (apply shell
@@ -135,11 +128,9 @@
                      "."
                      ["npx" "shadow-cljs" "release" "portfolio" "cljs-browser-test"]))
              (shell "node test/javascript/browser-tests.mjs --audit"))}
-  prod
-  {:doc
-   "Release: `bb prod 1.2.3` tags the current commit of main, once every project using it runs it in production"
-   :requires [[auto-build.tasks.ship :as ship] [auto-build.echo :refer [level1-header]]]
-   :task (exit (ship/promote level1-header "." path))}
+  prod {:doc "Release: `bb prod 1.2.3` tags the current commit of main, once its users run it"
+        :requires [[auto-build.tasks.ship :as ship] [auto-build.echo :refer [level1-header]]]
+        :task (exit (ship/promote level1-header "." path))}
   repl {:doc "Clojure repl based on cider"
         :override-builtin true
         :requires [[auto-build.tasks.repl :as build-repl] [auto-build.echo :refer [level1-header]]]
@@ -160,11 +151,10 @@
              exit)}
   test {:doc "Fast tests: the Clojure ones"
         :task (shell "bb clj-test all")}
-  test-long
-  {:doc
-   "Run the long tests, the benchmark guard: on main and once a week, by the workflow « Long tests », holding nothing back"
-   :requires [[auto-build.tasks.gha :as gha] [auto-build.echo :refer [level1-header]]]
-   :task (exit (gha/test-long level1-header "." long-checks))}
+  test-long {:doc
+             "Run the long tests, the benchmark guard: on main and once a week, by « Long tests »"
+             :requires [[auto-build.tasks.gha :as gha] [auto-build.echo :refer [level1-header]]]
+             :task (exit (gha/test-long level1-header "." long-checks))}
   tidy
   {:doc
    "Check the work is over: nothing uncommitted, unpushed, no stray branch, issue or PR, the chain green"
