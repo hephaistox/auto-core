@@ -57,8 +57,23 @@ function check(what, ok, detail = "") {
 }
 const folder = mkdtempSync(join(tmpdir(), "audit-tests-"));
 
+// At most four audits at once: each opens its own Chrome, and a machine of GitHub running them all no longer answers in time
+let free = 4;
+const waiting = [];
+async function audit(...args) {
+  if (free > 0) free--;
+  else await new Promise(r => waiting.push(r));
+  try {
+    return await runAudit(...args);
+  } finally {
+    // the place goes straight to the next one
+    if (waiting.length) waiting.shift()();
+    else free++;
+  }
+}
+
 // The exit code of the audit with this configuration, and the measures of its page in light mode
-async function audit(name, config, flag = "--fail-on-threshold") {
+async function runAudit(name, config, flag = "--fail-on-threshold") {
   const [configFile, reportFile] = ["config", "report"].map(f => join(folder, `${name}-${f}.json`));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
   writeFileSync(configFile, JSON.stringify({ baseUrl, pages: ["/"], tabs: 1, ...config }));
