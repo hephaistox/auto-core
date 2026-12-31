@@ -1,0 +1,30 @@
+/* What every site prints the same way: dark text on a light background, without menus, forms nor buttons of the printable
+   version (socle:REQ-IMP-001, socle:REQ-IMP-002, auto-core:REQ-OUT-016). Copied into each site by `bb copy` (ext_src.edn):
+   change it in auto-core. The sheet of the site, the one read by the printer and that printable.js applies to the screen,
+   starts with it and adds what is its own:
+     @import url("/css/print-base.css"); */
+
+:root {
+  color-scheme: light !important;
+}
+
+nav,
+form,
+[data-print] {
+  display: none !important;
+}
+
+body,
+body * {
+  min-height: 0 !important;
+  border-color: #999 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: #111 !important;
+}
+
+@media print {
+  [data-print-exit] {
+    display: none !important;
+  }
+}

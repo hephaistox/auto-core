@@ -300,6 +300,12 @@ async function printable(tab) {
     await until(async () => (await state()) === "hidden seen hidden Quitter", 5000),
     await state(),
   );
+  const color = () => tab.eval(`getComputedStyle(document.querySelector("h1")).color`);
+  check(
+    "it is dark on light, as every site prints it",
+    await until(async () => (await color()) === "rgb(17, 17, 17)", 5000),
+    await color(),
+  );
   await tab.send("Emulation.setEmulatedMedia", { media: "print" });
   check("the button to leave is not printed", (await state()).startsWith("hidden hidden hidden"), await state());
   await tab.send("Emulation.setEmulatedMedia", { media: "" });
@@ -313,6 +319,32 @@ async function printable(tab) {
   for (const type of ["keyDown", "keyUp"])
     await tab.send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape" });
   check("Escape on the page itself moves nothing", (await state()) === "seen hidden seen Retour", await state());
+}
+
+async function forms(tab) {
+  const send = action =>
+    tab.eval(`(() => { const f = document.querySelector('form[action="${action}"]');
+    f.message.value = "bonjour"; f.requestSubmit(); })()`);
+  const sent = uri => tab.requests.filter(r => r === uri).length;
+  await tab.open("/formulaire");
+  await send("/formulaire/panne");
+  const failure = () =>
+    tab.eval(`(() => { const f = document.querySelector('form[action="/formulaire/panne"]');
+    return f.querySelector("[role=status]").textContent + " " + f.message.value; })()`);
+  check(
+    "a form that could not be sent says so, what was typed being kept",
+    await until(async () => (await failure()) === "L'envoi a échoué. Réessayez. bonjour", 5000),
+    await failure(),
+  );
+  check("it was sent twice", sent("/formulaire/panne") === 2, String(sent("/formulaire/panne")));
+  await send("/formulaire/recu");
+  const answer = () => tab.eval(`location.pathname + " " + document.title + " " + document.activeElement.textContent`);
+  check(
+    "the answer to a form takes the place of the page, its title reached",
+    await until(async () => (await answer()) === "/formulaire Message reçu — auto-core Message reçu", 5000),
+    await answer(),
+  );
+  check("an answered form is sent once", sent("/formulaire/recu") === 1);
 }
 
 async function storage(tab) {
@@ -400,7 +432,18 @@ try {
   await unitTests(tab);
   tab.violations.length = 0;
   if (!process.env.ONLY_UNIT)
-    for (const test of [language, preferences, modeAlone, foldedMenu, printable, storage, proof, errors, statsView])
+    for (const test of [
+      language,
+      preferences,
+      modeAlone,
+      foldedMenu,
+      printable,
+      storage,
+      proof,
+      forms,
+      errors,
+      statsView,
+    ])
       await test(tab);
   await tab.open("/");
   await sleep(300);

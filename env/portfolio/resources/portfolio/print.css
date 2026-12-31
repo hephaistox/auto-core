@@ -1,10 +1,5 @@
-[data-print],
+@import url("/print-base.css");
+
 a {
   display: none !important;
-}
-
-@media print {
-  [data-print-exit] {
-    display: none !important;
-  }
 }

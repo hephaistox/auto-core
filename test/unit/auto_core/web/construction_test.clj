@@ -1,8 +1,10 @@
 (ns auto-core.web.construction-test
   "An invalid parameter is refused when the object is made, not at its first use (socle:REQ-BIB-005)."
   (:require
+   [auto-core.web.form                     :as form]
    [auto-core.web.http-request.preferences :as preferences]
    [auto-core.web.middleware               :as middleware]
+   [auto-core.web.middleware.guards        :as guards]
    [auto-core.web.middleware.rate-limits   :as rate-limits]
    [auto-core.web.ops.csp-report           :as csp-report]
    [auto-core.web.ops.health               :as health]
@@ -11,6 +13,7 @@
    [auto-core.web.ops.stats                :as stats]
    [auto-core.web.ops.stats-view           :as stats-view]
    [auto-core.web.ops.vigie                :as vigie]
+   [auto-core.web.static                   :as static]
    [clojure.test                           :refer [are deftest is]]))
 
 (def ^:private rule
@@ -46,6 +49,18 @@
                         :realm "a\"\r\nX: 1"})
    (csp-report/handler {})
    (health/handler {:database "ok"})
+   (form/wrap-form identity {"email" 0} (constantly nil))
+   (form/wrap-form identity {"email" 5} nil)
+   (static/published ["css/site.css"])
+   (static/published ["/missing.css"])
+   (guards/wrap-headers identity nil)
+   (guards/wrap-refuse-plain-http-writes identity "event")
+   (guards/wrap-canonical-host identity
+                               {:host "example.org"
+                                :aliases ["www.example.org"]
+                                :not-found identity})
+   (guards/wrap-bounded-headers identity 0)
+   (guards/wrap-timeout identity {:timeout-ms 10})
    (middleware/wrap-lang-in-path identity {:default-lang "fr"})
    (preferences/handler {})
    (preferences/handler {:langs []

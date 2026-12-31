@@ -6,8 +6,8 @@
 // Une exigence d'un autre projet est citée avec le nom de ce projet. « socle: » désigne celles du dépôt
 // hephaistox/auto-socle : celles qu'auto-core réalise pour les sites, et celles qui s'appliquent à lui (specs/socle.edn).
 // Contextes : Langue (LNG), Stockage local (STO), Gestion des erreurs du serveur (ERR), Limites de débit (LIM),
-// Événements de sécurité (EVS), Fréquentation (FRQ), Erreurs JavaScript (ERJ), Vigie (VIG), Santé (SAN), Outils
-// copiés dans les sites (OUT), exigences non fonctionnelles (NFR), Adoption du socle (SOC).
+// Événements de sécurité (EVS), Fréquentation (FRQ), Erreurs JavaScript (ERJ), Vigie (VIG), Santé (SAN), Fichiers,
+// formulaires, gardes et référencement (SRV), Outils copiés dans les sites (OUT), exigences non fonctionnelles (NFR), Adoption du socle (SOC).
 // REQ-NFR et REQ-SOC sont numérotées ici à partir de 101 : auto_core.sysreq emploie les mêmes préfixes, en dessous.
 
 // -----------------------------------------------------------------------------
@@ -1089,6 +1089,105 @@ requirements "Santé" scoped-to Sante {
 }
 
 // -----------------------------------------------------------------------------
+// Fichiers, formulaires, gardes et référencement
+// -----------------------------------------------------------------------------
+
+requirements "Fichiers, formulaires, gardes et référencement" scoped-to AutoWeb {
+  prd-source "auto_core_web.prd"
+
+  REQ-SRV-001 "Seuls les fichiers publiés" : ubiquitous
+    source "FEAT-013"
+    source "src/auto_core/web/static.clj:published ; src/auto_core/web/static.clj:file"
+    source "test: test/unit/auto_core/web/static_test.clj:published-test ; test/unit/auto_core/web/static_test.clj:fingerprints-test"
+    :: "socle:REQ-SWB-014 : écrit d'abord pour Agora, comme toute cette partie (hephaistox/agora#135)"
+    "auto-core ne doit servir que les fichiers dont le site donne la liste, et doit lever une exception au démarrage si l'un
+     d'eux manque ou est d'une sorte inconnue."
+    priority must
+
+  REQ-SRV-002 "Fichier nommé par son contenu" : event-driven
+    source "FEAT-013"
+    source "src/auto_core/web/static.clj:with-fingerprints ; src/auto_core/web/static.clj:file"
+    source "test: test/unit/auto_core/web/static_test.clj:fingerprints-test"
+    :: "socle:REQ-SOB-006, socle:REQ-DEP-001 : gardé un an par le navigateur, remplacé dès qu'il change. Une page chargée
+        juste avant un déploiement trouve encore son style"
+    "Quand un fichier publié est demandé, auto-core doit le rendre gardé un an si l'adresse porte l'empreinte de son contenu,
+     et vérifié à chaque usage si elle n'en porte pas ou en porte une autre."
+    priority must
+
+  REQ-SRV-003 "Réponse compressée et jamais renvoyée pour rien" : event-driven
+    source "FEAT-013"
+    source "src/auto_core/web/static.clj:respond"
+    source "test: test/unit/auto_core/web/static_test.clj:respond-test"
+    :: "socle:REQ-SOB-004"
+    "Quand un contenu est demandé, auto-core doit le rendre compressé si c'est un texte et que le navigateur l'accepte, et
+     répondre 304 sans contenu à celui qui l'a déjà."
+    priority should
+
+  REQ-SRV-004 "Champs d'un formulaire" : unwanted
+    source "FEAT-013"
+    source "src/auto_core/web/form.clj:problem ; src/auto_core/web/form.clj:wrap-form"
+    source "test: test/unit/auto_core/web/form_test.clj"
+    :: "socle:REQ-SEC-004, socle:REQ-SEC-006, socle:REQ-SWB-017 : vérifié avant que rien ne lise le formulaire"
+    "Si un formulaire porte un champ que son point d'entrée ne nomme pas, un champ répété, un champ trop long ou le champ
+     piège rempli, ou si le contenu envoyé n'est pas un formulaire, alors auto-core doit le refuser par la réponse du site, en
+     lui disant la sorte du défaut."
+    priority must
+
+  REQ-SRV-005 "Jeton des formulaires d'une session" : unwanted
+    source "FEAT-013"
+    source "src/auto_core/web/form.clj:token ; src/auto_core/web/form.clj:with-token ; src/auto_core/web/form.clj:wrap-form"
+    source "test: test/unit/auto_core/web/form_test.clj:token-test ; test/unit/auto_core/web/form_test.clj:wrap-form-test"
+    :: "socle:REQ-SWB-003 : calculé depuis le secret de la session, donc gardé nulle part, et sans rien en dire"
+    "Si le formulaire d'un visiteur connecté ne porte pas le jeton de sa session, alors auto-core doit le refuser."
+    priority must
+
+  REQ-SRV-006 "Écritures refusées" : unwanted
+    source "FEAT-013"
+    source "src/auto_core/web/middleware/guards.clj:wrap-refuse-plain-http-writes ; src/auto_core/web/middleware/guards.clj:wrap-refuse-cross-site-writes ; src/auto_core/web/middleware/guards.clj:wrap-refuse-write-query"
+    source "test: test/unit/auto_core/web/middleware/guards_test.clj:refused-writes-test"
+    :: "socle:REQ-SEC-002, socle:REQ-SWB-016, socle:REQ-SEC-004"
+    "Si une écriture arrive sans HTTPS, d'un autre site ou avec un paramètre dans son adresse, alors auto-core doit la refuser
+     et signaler un événement de sécurité."
+    priority must
+
+  REQ-SRV-007 "En-têtes de sécurité" : ubiquitous
+    source "FEAT-013"
+    source "src/auto_core/web/middleware/guards.clj:security-headers ; src/auto_core/web/middleware/guards.clj:content-security-policy ; src/auto_core/web/middleware/guards.clj:wrap-headers"
+    source "test: test/unit/auto_core/web/middleware/guards_test.clj:security-headers-test"
+    :: "socle:REQ-SWB-013, socle:REQ-JRW-002 : le site ne nomme que ce qui s'écarte du commun"
+    "auto-core doit donner à chaque réponse les en-têtes de sécurité du socle, les fonctions du navigateur que le site
+     n'utilise pas étant refusées."
+    priority must
+
+  REQ-SRV-008 "Une seule adresse pour le site" : event-driven
+    source "FEAT-013"
+    source "src/auto_core/web/middleware/guards.clj:wrap-canonical-host"
+    source "test: test/unit/auto_core/web/middleware/guards_test.clj:canonical-host-test"
+    :: "socle:REQ-LAN-005"
+    "Quand une page est demandée à un autre nom du site, auto-core doit rediriger vers la même adresse sous le nom de
+     référence, sauf si elle porte un caractère qu'une redirection ne doit pas recopier."
+    priority should
+
+  REQ-SRV-009 "Requête bornée" : unwanted
+    source "FEAT-013"
+    source "src/auto_core/web/middleware/guards.clj:wrap-bounded-headers ; src/auto_core/web/middleware/guards.clj:wrap-timeout"
+    source "test: test/unit/auto_core/web/middleware/guards_test.clj:bounded-headers-test ; test/unit/auto_core/web/middleware/guards_test.clj:timeout-test"
+    :: "Un serveur borne chaque ligne d'en-tête, pas toujours leur somme"
+    "Si les en-têtes d'une requête dépassent en tout la taille donnée, ou si son traitement dépasse le délai donné, alors
+     auto-core doit répondre 431, ou interrompre le traitement et répondre 503 en disant quand réessayer."
+    priority must
+
+  REQ-SRV-010 "Pages connues des moteurs et des réseaux" : ubiquitous
+    source "FEAT-013"
+    source "src/auto_core/web/domain/references.cljc"
+    source "test: test/unit/auto_core/web/domain/references_test.cljc"
+    :: "socle:REQ-REF-001, socle:REQ-REF-004, socle:REQ-REF-006, socle:REQ-REF-007"
+    "auto-core doit écrire, pour les pages que le site lui donne, l'adresse de référence, celle de chaque langue, les balises
+     d'aperçu d'un lien, le plan du site et le fichier robots.txt."
+    priority should
+}
+
+// -----------------------------------------------------------------------------
 // Outils copiés dans les sites
 // -----------------------------------------------------------------------------
 
@@ -1185,6 +1284,27 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
         Demandé par Anthony Caumond le 2026-12-28 pour escaliers-blues (hephaistox/escaliers-blues#42)"
     "Quand un visiteur demande la version imprimable d'une page, auto-core doit appliquer à l'écran la feuille de style de
      l'impression, montrer le bouton qui la quitte et lui donner le focus, et rétablir la page à ce bouton ou à la touche Échap."
+    priority should
+
+  REQ-OUT-015 "Formulaire envoyé sans quitter la page" : event-driven
+    source "FEAT-013"
+    source "resources/auto_core/web/js/form.js"
+    source "test: test/javascript/browser-tests.mjs:forms"
+    :: "socle:REQ-SWB-018 : écrit d'abord pour Agora (hephaistox/agora#135). Près d'une limite, proof.js calcule la preuve
+        demandée ; sans JavaScript, le navigateur envoie le formulaire"
+    "Quand un visiteur envoie un formulaire marqué data-send, auto-core doit l'envoyer sans quitter la page, une seconde fois si
+     rien ne répond dans le délai ou si le serveur est en erreur, puis mettre la réponse à la place du contenu, ou dire
+     l'échec en gardant la saisie."
+    priority should
+
+  REQ-OUT-016 "Base de la feuille d'impression" : ubiquitous
+    source "FEAT-013"
+    source "resources/auto_core/web/css/print-base.css"
+    source "test: test/javascript/browser-tests.mjs:printable"
+    :: "socle:REQ-IMP-001, socle:REQ-IMP-002 : ce que chaque site écrivait à l'identique ; la feuille du site l'importe et y ajoute
+        ce qui lui est propre"
+    "auto-core doit livrer aux sites la base de leur feuille d'impression : texte sombre sur fond clair, sans menu, ni
+     formulaire, ni bouton de la version imprimable."
     priority should
 
   REQ-OUT-007 "Audit sans attente fixe, en parallèle" : ubiquitous

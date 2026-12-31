@@ -25,6 +25,7 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
     consumes SuiviDesErreursJs
     consumes SuiviDeLaVigie
     consumes EtatDeSante
+    consumes PagesDuSite
     consumes GestionDesErreurs
     consumes LangueDeLaRequete
     consumes Langue
@@ -128,6 +129,13 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
       safe verifier(1: required string service) returns EtatDUnService
     }
 
+    interface PagesDuSite satisfies [REQ-SRV-001, REQ-SRV-002, REQ-SRV-003, REQ-SRV-004, REQ-SRV-005, REQ-SRV-006, REQ-SRV-007, REQ-SRV-008, REQ-SRV-009] {
+      fichier(1: required map<string, string> publies, 2: required Requete requete) returns Reponse
+      formulaire(1: required Traitement traitement, 2: required map<string, int> champs, 3: required Traitement refus) returns Traitement
+      garder(1: required Traitement traitement, 2: optional map<string, string> options) returns Traitement
+        :: "Une fonction par garde, chacune placée par le site"
+    }
+
     interface GestionDesErreurs satisfies [REQ-ERR-001, REQ-ERR-002, REQ-ERR-003, REQ-ERR-004] {
       envelopper(1: required Traitement traitement) returns Traitement
     }
@@ -219,6 +227,11 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
         provides EtatDeSante
         requires ServicesDuSite
       }
+      component Pages :: "Fichiers publiés, formulaires et gardes (auto-core.web.static, auto-core.web.form, auto-core.web.middleware.guards)"
+          satisfies [REQ-SRV-001, REQ-SRV-002, REQ-SRV-003, REQ-SRV-004, REQ-SRV-005, REQ-SRV-006, REQ-SRV-007, REQ-SRV-008, REQ-SRV-009] {
+        provides PagesDuSite
+        requires SuiviDeSecurite
+      }
       component Secrets :: "Secret reçu comparé au secret attendu, en temps constant (auto-core.web.secret)"
           satisfies [REQ-NFR-105]
       component Erreurs :: "Filet des exceptions (auto-core.web.middleware)"
@@ -246,6 +259,9 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
       component Domaine :: "Règles, comptes, décisions et textes de l'exploitation, sans technologie (auto-core.web.domain.*)"
           satisfies [REQ-NFR-115]
 
+      component Referencement :: "Adresses de référence, aperçu des liens, plan du site (auto-core.web.domain.references)"
+          satisfies [REQ-SRV-010]
+
       component Langues :: "Traduction, langues acceptées, langue dans le chemin (auto-core.web.lang)"
           satisfies [REQ-LNG-001, REQ-LNG-002, REQ-LNG-003, REQ-LNG-004, REQ-LNG-005, REQ-LNG-016, REQ-LNG-019] {
         provides Langue
@@ -268,7 +284,7 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
 
     container OutilsCopies :: "Fichiers que les sites copient par bb copy (ext_src.edn)"
         technology "JavaScript (navigateur, Node.js 22), Chrome sans interface, axe-core"
-        satisfies [REQ-OUT-005, REQ-OUT-013, REQ-OUT-014] {
+        satisfies [REQ-OUT-005, REQ-OUT-013, REQ-OUT-014, REQ-OUT-015, REQ-OUT-016] {
       component PreuveNavigateur :: "proof.js, et proof-solver.js qu'il charge au premier envoi : calcul de la preuve et second envoi"
           satisfies [REQ-LIM-024] {
         requires LimitationDeDebit
@@ -300,6 +316,8 @@ architecture AutoWebArchitecture :: "Mécanismes web du socle communs aux sites 
     connect SiteHephaistox -> ErreursJs.SuiviDesErreursJs over "Appel de fonction" sync
     connect SiteHephaistox -> SurveillanceDeLaVigie.SuiviDeLaVigie over "Appel de fonction" sync
     connect SiteHephaistox -> Sante.EtatDeSante over "Appel de fonction" sync
+    connect SiteHephaistox -> Pages.PagesDuSite over "Appel de fonction" sync
+    connect Pages.SuiviDeSecurite -> EvenementsDeSecurite.SuiviDeSecurite over "Appel de fonction" sync :: "Par le crochet du site"
     connect SiteHephaistox -> Erreurs.GestionDesErreurs over "Appel de fonction" sync
     connect SiteHephaistox -> LangueServeur.LangueDeLaRequete over "Appel de fonction" sync
     connect SiteHephaistox -> Langues.Langue over "Appel de fonction" sync

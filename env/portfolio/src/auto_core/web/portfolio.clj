@@ -65,6 +65,7 @@
    ["/mode" "Choix du mode d'affichage d'un site sans serveur : le navigateur le garde"]
    ["/menu" "Menu replié derrière un bouton"]
    ["/impression" "Version imprimable : la feuille de l'imprimante, appliquée à l'écran"]
+   ["/formulaire" "Formulaire envoyé sans quitter la page : réponse, puis panne du serveur"]
    ["/stockage" "Stockage local"]
    ["/preuve" "Preuve de calcul près d'une limite, et refus au-delà"]
    ["/erreurs" "Remontée des erreurs JavaScript"]
@@ -157,6 +158,25 @@
    :body str/replace-first
    "</head>" (str "<link rel=\"stylesheet\" href=\"/print.css\" media=\"print\" data-printable>"
                   "<script src=\"/js/printable.js\" defer></script></head>")))
+
+(defn- a-form
+  "A form `form.js` sends to `action`."
+  [action button]
+  (str "<form method=\"post\" action=\"" action
+       "\" data-send>" "<p><label>Message <input name=\"message\" autocomplete=\"off\"></label></p>"
+       "<button>" button
+       "</button><p role=\"status\"></p>"
+       "<template><span>L'envoi a échoué. Réessayez.</span></template></form>"))
+
+(defn- sent-forms
+  "The forms: one is answered, the server of the other fails."
+  [_req]
+  (page "fr"
+        "Formulaire"
+        (a-form "/formulaire/recu" "Envoyer")
+        (a-form "/formulaire/panne" "Envoyer à un serveur en panne")
+        back
+        "<script src=\"/js/proof.js\" defer></script><script src=\"/js/form.js\" defer></script>"))
 
 (def ^:private choose
   "The choices of the page above; the cookies are written as ring's `wrap-cookies` does, one header for both."
@@ -308,8 +328,14 @@
     "/menu.css" (file "text/css; charset=utf-8" (io/resource "portfolio/menu.css"))
     "/menu" folded-menu
     "/print.css" (file "text/css; charset=utf-8" (io/resource "portfolio/print.css"))
+    "/print-base.css" (file "text/css; charset=utf-8"
+                            (io/resource "auto_core/web/css/print-base.css"))
     "/impression" printable
     "/mode" mode-alone
+    "/formulaire" sent-forms
+    "/formulaire/recu" (fn [_req] (page "fr" "Message reçu" back))
+    "/formulaire/panne" (constantly {:status 500
+                                     :headers {}})
     "/stockage" storage
     "/preuve" proof
     "/erreurs" errors
@@ -342,6 +368,7 @@
     "/tests/js/test.js" (file javascript (io/file "target/portfolio/tests/js/test.js"))}
    (into {}
          (for [f ["errors.js"
+                  "form.js"
                   "menu.js"
                   "preferences.js"
                   "printable.js"
