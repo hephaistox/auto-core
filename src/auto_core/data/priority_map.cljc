@@ -17,13 +17,13 @@
   change, so entries of equal priority are sorted by `order`; and a map from key to its `[priority order]`.
 
   Performance, see `auto-core.data.priority-map-bench`: rescheduling one key, then reading the minimum, against a
-  vector sorted again at each operation (mean time per operation, criterium, JDK 27, Apple M1 Pro, 2026-12-08):
+  vector sorted again at each operation (mean time per operation, criterium, JDK 21, Linux amd64, 4 cores, 2027-01-01):
 
-  | size | priority map | sorted vector | gain      |
-  |------|--------------|---------------|-----------|
-  | 10^3 | 0.95 µs      | 118.5 µs      | x125      |
-  | 10^5 | 1.4 µs       | 12.5 ms       | x8 900    |
-  | 10^6 | 1.7 µs       | 293.6 ms      | x175 000  |"
+  | size | priority map | sorted vector | gain     |
+  |------|--------------|---------------|----------|
+  | 10^3 | 1.1 µs       | 129.1 µs      | x117     |
+  | 10^5 | 2.1 µs       | 25.9 ms       | x12 506  |
+  | 10^6 | 2.0 µs       | 375.4 ms      | x189 438 |"
   (:refer-clojure :exclude [assoc contains? count dissoc empty? peek pop seq]))
 
 (defn- entry-comparator
