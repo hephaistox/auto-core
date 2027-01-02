@@ -41,8 +41,8 @@
   browser's, light or dark."
   (str
    ":root{color-scheme:light dark}"
-   "body{background:Canvas;color:CanvasText;font-family:system-ui,sans-serif;margin:1rem;overflow-wrap:anywhere}"
-   ;; the margin of the body is the site's, once it puts its own header around the view
+   "body{background:Canvas;color:CanvasText;font-family:system-ui,sans-serif;margin:0;overflow-wrap:anywhere}"
+   ;; the margin is the one of the view: a site puts its own header and footer around it, up to the edges
    "#contenu{max-width:70rem;margin:0 auto;padding:1rem}"
    "main nav a{display:inline-block;min-width:1.5rem;padding:.5rem .5rem .5rem 0}"
    "th,td{padding:.25rem 1rem .25rem 0;text-align:left}"))
@@ -71,7 +71,7 @@
       "</head><body>"
       (when framed? "<a class=\"skip\" href=\"#contenu\">Aller au contenu</a>")
       header
-      (if framed? "<main id=\"contenu\">" "<main>")
+      "<main id=\"contenu\">"
       "<h1>Fréquentation des "
       days
       " derniers jours</h1>"

@@ -26,7 +26,7 @@
   (is (not (sut/valid-query? "days=91" {:max 90})) "the site's own maximum"))
 
 (deftest the-page-is-in-its-main-zone-test
-  (is (re-find #"<body><main><h1>.*</main></body>" (sut/page {} 30))))
+  (is (re-find #"<body><main id=\"contenu\"><h1>.*</main></body>" (sut/page {} 30))))
 
 (deftest the-frame-of-the-site-test
   (let [html (sut/page {}
