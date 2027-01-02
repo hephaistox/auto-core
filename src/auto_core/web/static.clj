@@ -5,9 +5,10 @@
   `/css/site.34f0a84f.css`, see [[with-fingerprints]]: kept a year by the browser, and replaced as soon as it changes
   (socle:REQ-SOB-006, socle:REQ-DEP-001). Its plain name is served too, checked again at each use."
   (:require
-   [auto-core.schema :as core-schema]
-   [clojure.java.io  :as io]
-   [clojure.string   :as str])
+   [auto-core.schema            :as core-schema]
+   [auto-core.web.domain.static :as static]
+   [clojure.java.io             :as io]
+   [clojure.string              :as str])
   (:import (java.io ByteArrayOutputStream)
            (java.security MessageDigest)
            (java.util.zip GZIPOutputStream)))
@@ -64,14 +65,9 @@
        :body (if zip? gzipped bytes)})))
 
 (defn- compact
-  "The style sheet `css` without its comments and its layout, which no page needs (socle:REQ-SOB-004)."
+  "The bytes of the style sheet `css`, without what no page needs."
   [^bytes css]
-  (-> (String. css "UTF-8")
-      (str/replace #"(?s)/\*.*?\*/\s*" "")
-      (str/replace #"\s+" " ")
-      (str/replace #"\s*([{};,])\s*" "$1")
-      (str/replace ";}" "}")
-      (.getBytes "UTF-8")))
+  (.getBytes ^String (static/compact (String. css "UTF-8")) "UTF-8"))
 
 (defn published
   "`{address body}` of the files at `paths`, `/css/site.css`, each read once in the resources under `root`, `public` by
@@ -96,16 +92,12 @@
 (defn fingerprinted
   "The address of the file `path` of `files`, see [[published]], that carries its hash; `path` itself when it is not one."
   [files path]
-  (if-let [{:keys [hash]} (files path)]
-    (str/replace path #"\.([a-z0-9]+)$" (str "." hash ".$1"))
-    path))
+  (static/fingerprinted files path))
 
 (defn with-fingerprints
   "`html` where each of the `files` is cited by its fingerprinted address."
   [files html]
-  (str/replace html
-               #"(href|src)=\"(/[^\"]+)\""
-               (fn [[_ k path]] (str k "=\"" (fingerprinted files path) "\""))))
+  (static/with-fingerprints files html))
 
 (defn file
   "The response to a request for one of the `files`, nil when its address is not one's. A hash of another version leads to

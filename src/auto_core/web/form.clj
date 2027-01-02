@@ -7,14 +7,14 @@
 
   `form.js`, copied by the site, sends such a form without leaving the page."
   (:require
-   [auto-core.schema     :as core-schema]
-   [auto-core.web.secret :as secret]
-   [clojure.string       :as str])
+   [auto-core.schema          :as core-schema]
+   [auto-core.web.domain.form :as form]
+   [auto-core.web.secret      :as secret])
   (:import (java.util Base64)
            (javax.crypto Mac)
            (javax.crypto.spec SecretKeySpec)))
 
-(def token-field "token")
+(def token-field "The field holding the token of the session." form/token-field)
 
 (defn token
   "The token of the forms of the session whose secret is `session-token`: worked out from it, so kept nowhere, and saying
@@ -28,26 +28,17 @@
 (defn with-token
   "`html`, each form that sends something holding `token`."
   [html token]
-  (str/replace html
-               #"<form\b[^>]*\bmethod=\"post\"[^>]*>"
-               #(str % "<input type=\"hidden\" name=\"" token-field "\" value=\"" token "\" />")))
+  (form/with-token html token))
 
 (def trap
   "The field a robot fills in and a visitor does not see: the site hides it from the screen and from screen readers."
-  "website")
+  form/trap)
 
 (defn problem
   "Why the `form-params` are not those of a form of `fields`, `{name longest length}`: `:unknown-field`,
   `:repeated-field`, `:too-long` or `:trap`; nil when they are."
   [fields form-params]
-  (some (fn [[field value]]
-          (cond
-            (not (string? value)) :repeated-field
-            (= trap field) (when-not (str/blank? value) :trap)
-            (= token-field field) (when (< 64 (count value)) :too-long)
-            (not (contains? fields field)) :unknown-field
-            (< (fields field) (count value)) :too-long))
-        form-params))
+  (form/problem fields form-params))
 
 (defn- unreadable?
   "Whether `request` has a body that is no form."
