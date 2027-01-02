@@ -5,8 +5,8 @@
    {:titre "Code indépendant de la technologie"
     :statut :tenue
     :preuve
-    "Relecture du 2026-12-23 de src/ : domaine en cljc ; technologies à part (log/tools_logging.clj, log/print.cljs) ; code web : src/auto_core/web/domain/*.cljc, lang.cljc et http_request/*.cljc sans technologie ; ring, cryptographie, JSON et horloge dans ops/*.clj et middleware/ ; navigateur dans lang_fe.cljs et local_storage.cljs"
-    :le "2026-12-25"
+    "Relecture du 2026-12-23 de src/ : domaine en cljc ; technologies à part (log/tools_logging.clj, log/print.cljs) ; code web : src/auto_core/web/domain/*.cljc, lang.cljc et http_request/*.cljc sans technologie, dont les règles d'un formulaire (domain/form.cljc) et les textes des fichiers publiés (domain/static.cljc), relus le 2027-01-02 ; ring, cryptographie, JSON et horloge dans form.clj, static.clj, ops/*.clj et middleware/ ; navigateur dans lang_fe.cljs et local_storage.cljs"
+    :le "2027-01-02"
     :avis {:verdict :accord
            :le "2026-12-26"
            :lu "1a9edc4c143f"}
@@ -357,6 +357,15 @@
     "Aucune fonction de src/ ne relève d'une bibliothèque placée avant auto-core : seul auto-build, l'outillage, le précède"
     :raison "Aucune fonction écrite sur place ne relève d'une bibliothèque placée avant le projet"
     :lu "638070d39d9a"}
+   "REQ-COD-004"
+   {:titre "Domaine métier indépendant de la technique"
+    :statut :tenue
+    :preuve
+    "Relecture du 2027-01-02 des :require de src/auto_core/web/domain/*.cljc, le code d'auto_core_web.domain : Clojure, auto-core.schema et le domaine lui-même ; ring, JSON, cryptographie et horloge sont hors de lui, dont web/ops/*.clj et web/middleware/*.clj, qui l'appellent ; ses tests passent sans serveur ni navigateur (test/unit/auto_core/web/domain/*.cljc)"
+    :raison
+    "Le code du domaine ne dépend ni d'une base de données, ni du réseau, ni de l'affichage ; le reste du projet reprend ses noms, ses règles et ses refus"
+    :le "2027-01-02"
+    :lu "f4f412529a93"}
    "REQ-DPT-001"
    {:titre "Chaque changement vérifié"
     :statut :tenue
@@ -657,7 +666,7 @@
    {:titre "Pas de dépendance inutile livrée"
     :statut :tenue
     :preuve
-    "bb deps-used, dans bb gha tests et release.yml (réussi le 2026-12-23) ; dans deps.edn, outils et bibliothèques de test ne sont que dans les alias"
+    "bb deps-used, dans bb gha, à chaque push ; dans deps.edn, outils et bibliothèques de test ne sont que dans les alias"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-28"
@@ -679,7 +688,7 @@
    {:titre "Spécifications publiées à chaque livraison"
     :statut :tenue
     :preuve
-    ".github/workflows/docs.yml, appelé par release.yml : bb docs publie les modèles de specs/ sur gh-pages ; specy convert --strict réussit sur les sept (2026-12-25)"
+    ".github/workflows/docs.yml, après une « Commit validation » réussie sur main : bb docs publie les modèles de specs/ sur gh-pages ; specy convert --strict réussit sur les sept (2026-12-25)"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-27"
@@ -691,7 +700,7 @@
    {:titre "Code documenté à chaque livraison"
     :statut :tenue
     :preuve
-    ".github/workflows/docs.yml, appelé par release.yml : bb docs lit src/ avec codox, à côté des spécifications ; lien vers chaque source par :source-uri de l'alias :codox de deps.edn"
+    ".github/workflows/docs.yml, après une « Commit validation » réussie sur main : bb docs lit src/ avec codox, à côté des spécifications ; lien vers chaque source par :source-uri de l'alias :codox de deps.edn"
     :le "2026-12-26"
     :avis {:verdict :accord
            :le "2026-12-27"
