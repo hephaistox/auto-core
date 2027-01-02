@@ -1341,9 +1341,12 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
     source "FEAT-012"
     source "tools/ci-tools.sh ; .github/tool-versions.env"
     :: "socle:REQ-CHD-011, socle:REQ-CHD-012, socle:REQ-CHD-018, socle:REQ-MAJ-008 : bb deps change les versions, jamais le
-        script, qui fait partie de la chaîne. Vérifiée hors test : « Commit validation » installe ainsi Chrome et shellcheck"
+        script, qui fait partie de la chaîne. lftp, qui envoie un site chez son hébergeur, n'est publié qu'en paquet : à une
+        date fixée, l'archive d'Ubuntu n'en a qu'une version, signée, et bb deps avance cette date (hephaistox/auto-core#108).
+        Vérifiée hors test : « Commit validation » installe ainsi Chrome et shellcheck"
     "Quand un workflow demande un outil, l'installation doit le télécharger à la version de .github/tool-versions.env, en réessayant
-     quatre fois après un délai croissant, et ne l'installer que si son SHA-256 est celui de ce fichier."
+     quatre fois après un délai croissant, et ne l'installer que si son SHA-256 est celui de ce fichier, ou, pour lftp, s'il
+     vient de l'archive d'Ubuntu à la date de ce fichier et que sa signature est valide."
     priority must
 
   REQ-OUT-006 "Remontée des erreurs JavaScript" : event-driven
