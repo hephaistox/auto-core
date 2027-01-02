@@ -41,7 +41,9 @@
     :statut :derogation
     :par "REQ-SOC-002"
     :le "2026-12-25"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "e5b322ecfabb"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "e5b322ecfabb"}
     :raison
     "Règles de journal et clés sensibles, lues à l'expansion des macros et à l'écriture, restent dans deux atomes ; aucun autre état, vérifié dans src/ le 2026-12-25 ; code web sans état propre : ses atomes naissent dans rate-limiter, tracker et watcher, que l'application crée"
     :lu "a3fe9197038d"}
@@ -157,7 +159,9 @@
     :statut :derogation
     :par "REQ-SOC-103"
     :le "2026-12-25"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "4675a0bab0f5"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "4675a0bab0f5"}
     :raison
     "Les seuls tirages d'auto-core sont les sels, un secret et l'aléa des défis de son code web : rejoués à partir d'une graine, ils laisseraient retrouver une adresse ou forger une preuve"
     :lu "a8c08baae95e"}
@@ -358,10 +362,13 @@
     :statut :tenue
     :preuve
     "Relecture du 2027-01-02 des :require de src/auto_core/web/domain/*.cljc, le code d'auto_core_web.domain : Clojure, auto-core.schema et le domaine lui-même ; ring, JSON, cryptographie et horloge sont hors de lui, dont web/ops/*.clj et web/middleware/*.clj, qui l'appellent ; ses tests passent sans serveur ni navigateur (test/unit/auto_core/web/domain/*.cljc)"
+    :le "2027-01-02"
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "ef064ef3c5c5"}
     :raison
     "Le code du domaine ne dépend ni d'une base de données, ni du réseau, ni de l'affichage ; le reste du projet reprend ses noms, ses règles et ses refus"
-    :le "2027-01-02"
-    :lu "f4f412529a93" :avis {:verdict :accord, :le "2027-01-02", :lu "ef064ef3c5c5"}}
+    :lu "f4f412529a93"}
    "REQ-DPT-001"
    {:titre "Chaque changement vérifié"
     :statut :tenue
@@ -594,7 +601,9 @@
     :issue 106
     :le "2027-01-01"
     :lu "391ceae17506"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "2e16e75e7461"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "2e16e75e7461"}
     :detail
     "Ports fixes : 9606 (`bb portfolio`), 7002 (`bb repl`), 9502 et 7102 (shadow-cljs). Les tests dans le navigateur prennent déjà un port libre"
     :raison
@@ -605,7 +614,9 @@
     :issue 106
     :le "2027-01-01"
     :lu "f3875362f693"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "ab75044e3d94"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "ab75044e3d94"}
     :detail
     "tools/audit.mjs n'arrête ses Chrome qu'à l'événement « exit », absent quand node reçoit SIGINT ou SIGTERM ; test/javascript/browser-tests.mjs lance son serveur détaché et ne l'arrête que dans son « finally », sauté à l'interruption ; `bb portfolio` lance le sien sans :shutdown ; après un arrêt brutal, rien n'est repris au lancement suivant"
     :raison
@@ -615,10 +626,13 @@
     :statut :tenue
     :preuve
     "Relecture du 2027-01-02 : les raisons écrites ou modifiées dans specs/socle.edn depuis l'arrivée de la règle ; les autres, déjà acceptées, ne sont pas à réécrire"
+    :le "2027-01-02"
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "cba1de59efae"}
     :raison
     "Chaque raison écrite ou modifiée dans le registre est une phrase complète, avec des exemples concrets, qui dit ce que fait le projet et le relie à l'exigence : le mainteneur peut en juger sans ouvrir le code"
-    :le "2027-01-02"
-    :lu "766ac6f01586" :avis {:verdict :accord, :le "2027-01-02", :lu "cba1de59efae"}}
+    :lu "766ac6f01586"}
    "REQ-EXP-002"
    {:titre "Licence des ressources livrées"
     :statut :tenue
@@ -763,7 +777,9 @@
     :preuve
     ".github/workflows/dependencies.yml : bb deps (épinglages internes au dernier commit de main, antq, shadow-cljs, .github/tool-versions.env) ; .github/dependabot.yml pour npm et les étapes tierces"
     :le "2026-12-26"
-    :avis {:verdict :accord, :le "2027-01-02", :lu "139a950915d7"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "139a950915d7"}
     :raison
     "La chaîne lance bb deps, qui passe chaque dépendance et chaque outil à sa dernière version admise, et les dépendances internes au dernier commit de leur main ; Dependabot fait de même pour npm et les étapes tierces"
     :lu "5a3e419f741d"}
@@ -914,7 +930,9 @@
    "REQ-SEC-025"
    {:titre "Réglages d'un poste gardés hors du clone"
     :statut :sans-objet
-    :avis {:verdict :accord, :le "2027-01-02", :lu "f3f79ea04902"}
+    :avis {:verdict :accord
+           :le "2027-01-02"
+           :lu "f3f79ea04902"}
     :raison
     "Le projet ne lit sur un poste aucun secret, ni aucun réglage gardé dans un fichier ignoré par git"
     :le "2027-01-01"

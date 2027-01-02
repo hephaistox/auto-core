@@ -28,6 +28,24 @@
 (deftest the-page-is-in-its-main-zone-test
   (is (re-find #"<body><main><h1>.*</main></body>" (sut/page {} 30))))
 
+(deftest the-frame-of-the-site-test
+  (let [html (sut/page {}
+                       30
+                       {:header "<header>H</header>"
+                        :footer "<footer>F</footer>"
+                        :head "<link rel=\"stylesheet\" href=\"/site.css\">"
+                        :theme "dark"})]
+    (is
+     (re-find
+      #"<body><a class=\"skip\" href=\"#contenu\">Aller au contenu</a><header>H</header><main id=\"contenu\"><h1>.*</main><footer>F</footer></body>"
+      html)
+     "REQ-FRQ-017: a link to the content, the header, the view, the footer")
+    (is (str/includes? html "?format=css\"><link rel=\"stylesheet\" href=\"/site.css\"></head>")
+        "the style of the site after that of the view, so it wins")
+    (is (str/includes? html "<html lang=\"fr\" data-theme=\"dark\">")))
+  (is (str/includes? (sut/page {} 30 {:footer "<footer>F</footer>"}) "href=\"#contenu\""))
+  (is (not (str/includes? (sut/page {} 30) "#contenu")) "nothing around the view, nothing to skip"))
+
 (deftest no-inline-script-nor-style-test
   (let [html (sut/page {["2026-12-08" "view" "/a"] 3
                         ["2026-12-08" "js-error" "/a — <script>alert(1)</script>"] 1}

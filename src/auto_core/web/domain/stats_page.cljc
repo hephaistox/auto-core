@@ -42,51 +42,67 @@
   (str
    ":root{color-scheme:light dark}"
    "body{background:Canvas;color:CanvasText;font-family:system-ui,sans-serif;margin:1rem;overflow-wrap:anywhere}"
-   "nav a{display:inline-block;min-width:1.5rem;padding:.5rem .5rem .5rem 0}"
+   ;; the margin of the body is the site's, once it puts its own header around the view
+   "#contenu{max-width:70rem;margin:0 auto;padding:1rem}"
+   "main nav a{display:inline-block;min-width:1.5rem;padding:.5rem .5rem .5rem 0}"
    "th,td{padding:.25rem 1rem .25rem 0;text-align:left}"))
 
 (defn page
-  "The view of `counts` over `days` days."
-  [counts days]
-  (let [reqs (into {} (totals counts "req"))
-        ms (into {} (totals counts "ms"))
-        by-day (->> counts
-                    (filter (fn [[[_ k _] _]] (= k "view")))
-                    (reduce (fn [m [[d _ _] v]] (update m d (fnil + 0) v)) {})
-                    (sort-by key #(compare %2 %1)))]
-    (str
-     "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\">"
-     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-     "<meta name=\"robots\" content=\"noindex\"><title>Fréquentation</title>"
-     "<link rel=\"stylesheet\" href=\"?format=css\"></head><body><main>"
-     "<h1>Fréquentation des "
-     days
-     " derniers jours</h1>"
-     "<p>Comptes anonymes, en heure UTC, mis à jour chaque minute.</p>"
-     "<nav aria-label=\"Période\"><a href=\"?days=1\">1 jour</a> <a href=\"?days=7\">7 jours</a> "
-     "<a href=\"?days=30\">30 jours</a> <a href=\"?days=365\">1 an</a></nav>"
-     (table "Pages consultées par jour" ["Jour" "Consultations"] by-day)
-     (table "Pages consultées" ["Page" "Consultations"] (take 50 (totals counts "view")))
-     (table "Sites d'origine" ["Domaine" "Consultations"] (take 50 (totals counts "referrer")))
-     (table "Sites d'origine par page"
-            ["Page ← domaine" "Consultations"]
-            (take 80 (totals counts "referrer-page")))
-     (table "Robots" ["Page ou point d'entrée" "Requêtes"] (take 50 (totals counts "bot")))
-     (table "Vigie (surveillance de l'exploitant)"
-            ["Page ou point d'entrée" "Requêtes"]
-            (take 50 (totals counts "vigie")))
-     (table "Temps de réponse"
-            ["Page ou point d'entrée" "Requêtes" "Temps moyen (ms)"]
-            (for [[n c] (take 50 (sort-by (comp - val) reqs))] [n c (quot (get ms n 0) (max 1 c))]))
-     (table "Codes de réponse"
-            ["Page ou point d'entrée, code" "Réponses"]
-            (take 80 (totals counts "status")))
-     (table "Erreurs JavaScript" ["Page — message" "Fois"] (take 50 (totals counts "js-error")))
-     (table "Événements de sécurité" ["Sorte" "Événements"] (take 50 (totals counts "security")))
-     (table "Événements de sécurité par page ou point d'entrée"
-            ["Page ou point d'entrée — sorte" "Événements"]
-            (take 80 (totals counts "security-entry")))
-     "</main></body></html>")))
+  "The view of `counts` over `days` days. `frame`, the site's own HTML around it, each part optional and put as it is, so never
+  a text a visitor wrote: `:header` and `:footer`, shown before and after the view, after a link straight to its
+  content (class `skip`); `:head`, added to the end of the head (the site's style sheets, its scripts); `:theme`, the `data-theme` of the page."
+  ([counts days] (page counts days nil))
+  ([counts days {:keys [header footer head theme]}]
+   (let [framed? (or header footer)
+         reqs (into {} (totals counts "req"))
+         ms (into {} (totals counts "ms"))
+         by-day (->> counts
+                     (filter (fn [[[_ k _] _]] (= k "view")))
+                     (reduce (fn [m [[d _ _] v]] (update m d (fnil + 0) v)) {})
+                     (sort-by key #(compare %2 %1)))]
+     (str
+      "<!DOCTYPE html><html lang=\"fr\""
+      (when theme (str " data-theme=\"" (esc theme) "\""))
+      "><head><meta charset=\"utf-8\">"
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+      "<meta name=\"robots\" content=\"noindex\"><title>Fréquentation</title>"
+      "<link rel=\"stylesheet\" href=\"?format=css\">"
+      head
+      "</head><body>"
+      (when framed? "<a class=\"skip\" href=\"#contenu\">Aller au contenu</a>")
+      header
+      (if framed? "<main id=\"contenu\">" "<main>")
+      "<h1>Fréquentation des "
+      days
+      " derniers jours</h1>"
+      "<p>Comptes anonymes, en heure UTC, mis à jour chaque minute.</p>"
+      "<nav aria-label=\"Période\"><a href=\"?days=1\">1 jour</a> <a href=\"?days=7\">7 jours</a> "
+      "<a href=\"?days=30\">30 jours</a> <a href=\"?days=365\">1 an</a></nav>"
+      (table "Pages consultées par jour" ["Jour" "Consultations"] by-day)
+      (table "Pages consultées" ["Page" "Consultations"] (take 50 (totals counts "view")))
+      (table "Sites d'origine" ["Domaine" "Consultations"] (take 50 (totals counts "referrer")))
+      (table "Sites d'origine par page"
+             ["Page ← domaine" "Consultations"]
+             (take 80 (totals counts "referrer-page")))
+      (table "Robots" ["Page ou point d'entrée" "Requêtes"] (take 50 (totals counts "bot")))
+      (table "Vigie (surveillance de l'exploitant)"
+             ["Page ou point d'entrée" "Requêtes"]
+             (take 50 (totals counts "vigie")))
+      (table "Temps de réponse"
+             ["Page ou point d'entrée" "Requêtes" "Temps moyen (ms)"]
+             (for [[n c] (take 50 (sort-by (comp - val) reqs))]
+               [n c (quot (get ms n 0) (max 1 c))]))
+      (table "Codes de réponse"
+             ["Page ou point d'entrée, code" "Réponses"]
+             (take 80 (totals counts "status")))
+      (table "Erreurs JavaScript" ["Page — message" "Fois"] (take 50 (totals counts "js-error")))
+      (table "Événements de sécurité" ["Sorte" "Événements"] (take 50 (totals counts "security")))
+      (table "Événements de sécurité par page ou point d'entrée"
+             ["Page ou point d'entrée — sorte" "Événements"]
+             (take 80 (totals counts "security-entry")))
+      "</main>"
+      footer
+      "</body></html>"))))
 
 (def default-days
   "The period of the view: `:default` when `?days=` is not given, at most `:max` days."

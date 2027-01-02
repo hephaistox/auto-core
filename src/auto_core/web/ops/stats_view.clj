@@ -56,6 +56,8 @@
    ;; copied in a header, between quotes
    [:realm {:optional true}
     [:maybe [:re #"^[^\"\\\r\n]*$"]]]
+   [:frame {:optional true}
+    [:maybe ifn?]]
    [:not-found {:optional true}
     ifn?]])
 
@@ -69,9 +71,10 @@
   "The view. `:password` `(fn [])` the expected password, nil: no view, the site's `:not-found` `(fn [req])`
   answers, in the visitor's language (socle:REQ-LAN-006), a bare 404 by default; `:counts` `(fn [days])` the
   counts of the last `days` days; `:days` the period, see [[auto-core.web.domain.stats-page/default-days]]; `:on-bad-password` `(fn [req])`;
-  `:realm`, the name the browser's prompt shows. Checked here, once: an invalid one
+  `:realm`, the name the browser's prompt shows; `:frame` `(fn [req])` the header and the footer of the site, see
+  [[auto-core.web.domain.stats-page/page]]. Checked here, once: an invalid one
   throws."
-  [{:keys [password counts on-bad-password realm not-found days]
+  [{:keys [password counts on-bad-password realm not-found days frame]
     :or {not-found (constantly {:status 404
                                 :headers {}})}
     :as opts}]
@@ -95,11 +98,11 @@
                    "Cache-Control" "no-store"}
          :body "Unknown parameter or value"}
         :else (let [days (stats-page/days-asked (:query-string req) days)
-                    [content-type body] (case (asked-format (:query-string req))
-                                          "json" ["application/json"
-                                                  (counts-json (counts days) days)]
-                                          "css" ["text/css" stats-page/stylesheet]
-                                          ["text/html" (stats-page/page (counts days) days)])]
+                    [content-type body]
+                    (case (asked-format (:query-string req))
+                      "json" ["application/json" (counts-json (counts days) days)]
+                      "css" ["text/css" stats-page/stylesheet]
+                      ["text/html" (stats-page/page (counts days) days (when frame (frame req)))])]
                 {:status 200
                  :headers {"Content-Type" (str content-type "; charset=utf-8")
                            "Cache-Control" "no-store"

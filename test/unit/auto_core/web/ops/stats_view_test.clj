@@ -38,6 +38,15 @@
         "a value the view does not know is refused (REQ-FRQ-016)")
     (is (= 401 (:status (view "s3cret" nil "days=abc"))) "the password first")))
 
+(deftest the-frame-of-the-site-test
+  (let [view (sut/handler {:password (constantly "s3cret")
+                           :counts (constantly {})
+                           :frame (fn [{:keys [uri]}] {:header (str "<header>" uri "</header>")})})]
+    (is (str/includes? (:body (view {:uri "/stats"
+                                     :headers {"authorization" (basic "a" "s3cret")}}))
+                       "<header>/stats</header>")
+        "REQ-FRQ-017")))
+
 (deftest a-blank-password-opens-nothing-test
   (let [req {:headers {"authorization" (basic "a" "")}}]
     (is (not (sut/authorized? req "")))
