@@ -852,6 +852,16 @@ requirements "Fréquentation" scoped-to Frequentation {
      point d'entrée, sans indexation par les moteurs."
     priority must
 
+  REQ-FRQ-017 "Vue présentée comme une page du site" : optional
+    depends-on REQ-FRQ-011
+    source "FEAT-008 ; box63#140"
+    :: "La vue n'avait ni le menu, ni le pied de page du site qui l'affiche : depuis elle, l'exploitant ne revenait nulle part, et
+        le titulaire des droits n'y était pas écrit (socle:REQ-LEG-008, socle:REQ-CPT-036). Chaque site a les siens : auto-core
+        les place, sans les écrire. Le lien d'accès direct au contenu évite de parcourir le menu au clavier"
+    "Là où un site donne un en-tête et un pied de page pour la vue des comptes, auto-core doit les afficher autour d'elle,
+     précédés d'un lien d'accès direct à son contenu."
+    priority should
+
   REQ-FRQ-012 "Période et format" : event-driven
     source "FEAT-008"
     source "src/auto_core/web/domain/stats_page.cljc:days-asked ; src/auto_core/web/ops/stats_view.clj:counts-json"
