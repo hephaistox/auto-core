@@ -112,32 +112,49 @@
   portfolio
   {:doc "Portfolio of the web features, each in its states: compiles it, serves it and opens it"
    :requires [[auto-build.project.chantier :as chantier]
-              [babashka.process :as p]
+              [auto-build.echo :refer [level1-header]]
+              [auto-build.tasks.programs :as programs]
               [babashka.wait :as wait]
               [babashka.fs :as fs]]
    :task (do (apply shell (chantier/shadow-cmd "." ["npx" "shadow-cljs" "release" "portfolio"]))
-             (let [server (apply p/process
-                                 {:inherit true}
-                                 (chantier/clojure-cmd "." ["clojure" "-M:portfolio"]))]
-               (wait/wait-for-port "localhost" 9606 {:timeout 120000})
-               (p/shell (if (fs/which "open") "open" "xdg-open") "http://localhost:9606/")
-               (deref server)))}
+             (exit (programs/run!
+                    level1-header
+                    "."
+                    {:name "portfolio"
+                     :ports {"PORTFOLIO_PORT" 9606}
+                     :cmd (fn [{port "PORTFOLIO_PORT"}]
+                            ;; opened once it answers
+                            (future (when (wait/wait-for-port "localhost"
+                                                              port
+                                                              {:timeout 120000
+                                                               :default nil})
+                                      (shell (if (fs/which "open") "open" "xdg-open")
+                                             (str "http://localhost:" port "/"))))
+                            (chantier/clojure-cmd "." ["clojure" "-M:portfolio" (str port)]))})))}
   portfolio-check
   {:doc "Every page of the portfolio in a real Chrome: the cljs tests, each feature, its axe audit"
-   :requires [[auto-build.project.chantier :as chantier]]
-   :task (do (shell "node test/javascript/audit-tests.mjs")
-             (apply shell
-                    (chantier/shadow-cmd
-                     "."
-                     ["npx" "shadow-cljs" "release" "portfolio" "cljs-browser-test"]))
-             (shell "node test/javascript/browser-tests.mjs --audit"))}
+   :requires [[auto-build.project.chantier :as chantier]
+              [auto-build.echo :refer [level1-header]]
+              [auto-build.tasks.programs :as programs]]
+   :task (let [check (fn [& cmd]
+                       (let [code (programs/run! level1-header
+                                                 "."
+                                                 {:name "portfolio-check"
+                                                  :cmd (vec cmd)})]
+                         (when-not (zero? code) (exit code))))]
+           (check "node" "test/javascript/audit-tests.mjs")
+           (apply shell
+                  (chantier/shadow-cmd
+                   "."
+                   ["npx" "shadow-cljs" "release" "portfolio" "cljs-browser-test"]))
+           (check "node" "test/javascript/browser-tests.mjs" "--audit"))}
   prod {:doc "Release: `bb prod 1.2.3` tags the current commit of main, once its users run it"
         :requires [[auto-build.tasks.ship :as ship] [auto-build.echo :refer [level1-header]]]
         :task (exit (ship/promote level1-header "." path))}
   repl {:doc "Clojure repl based on cider"
         :override-builtin true
         :requires [[auto-build.tasks.repl :as build-repl] [auto-build.echo :refer [level1-header]]]
-        :task (-> (build-repl/repl level1-header "." (current-task) [:cljs-deps :test-clj] 7002)
+        :task (-> (build-repl/repl level1-header "." (current-task) [:cljs-deps :test-clj])
                   exit)}
   resources {:doc
              "Fail when an image, a font or a sound is not listed with its licence in README.org"

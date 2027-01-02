@@ -95,6 +95,9 @@ function chromePath() {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const tabs = Math.max(1, Number(process.env.AUDIT_TABS || config.tabs || 4));
+// Interrupted, a program of node is over without an "exit" event, and leaves what it started: it is told to exit instead
+for (const [signal, number] of Object.entries({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 }))
+  process.on(signal, () => process.exit(128 + number));
 let nextPort = 9400 + Math.floor(Math.random() * 400);
 
 // A headless Chrome of its own, driven by the DevTools protocol through its page: its requests, style sheets and
@@ -114,7 +117,7 @@ async function openTab() {
     ],
     { stdio: "ignore" },
   );
-  process.on("exit", () => chrome.kill()); // an audit that stops on an error leaves no Chrome behind
+  process.on("exit", () => chrome.kill()); // an audit that stops on an error, or is interrupted, leaves no Chrome behind
   let targets;
   for (let i = 0; i < 100 && !targets; i++) {
     try {

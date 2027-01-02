@@ -9,6 +9,4 @@
           :portfolio {:modules {:main {:init-fn auto-core.web.portfolio-ui/init}}
                       :output-dir "target/portfolio/ui"
                       :target :browser}}
- :deps {:aliases [:cljs-deps]}
- :http {:port 9502}
- :nrepl {:port 7102}}
+ :deps {:aliases [:cljs-deps]}}

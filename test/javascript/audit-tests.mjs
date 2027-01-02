@@ -3,7 +3,7 @@
 //   node test/javascript/audit-tests.mjs
 //
 // Run by `bb portfolio-check`. Needs Node 22+ and Chrome ($CHROME, or the usual places).
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -50,6 +50,14 @@ const server = createServer((request, response) => {
 });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 
+const audits = new Set();
+process.on("exit", () => {
+  for (const a of audits) a.kill();
+});
+// Interrupted, a program of node is over without an "exit" event, and leaves what it started: it is told to exit instead
+for (const [signal, number] of Object.entries({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 }))
+  process.on(signal, () => process.exit(128 + number));
+
 let failures = 0;
 function check(what, ok, detail = "") {
   if (!ok) failures++;
@@ -78,9 +86,39 @@ async function runAudit(name, config, flag = "--fail-on-threshold") {
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
   writeFileSync(configFile, JSON.stringify({ baseUrl, pages: ["/"], tabs: 1, ...config }));
   const child = spawn("node", ["tools/audit.mjs", configFile, reportFile, flag], { stdio: "inherit" });
+  audits.add(child);
   const status = await new Promise(r => child.on("exit", r));
+  audits.delete(child);
   if (!existsSync(reportFile)) return { status, report: false };
   return { status, ...JSON.parse(readFileSync(reportFile, "utf8")).results.find(r => r.mode === "light") };
+}
+
+// The Chromes an audit leaves when it alone is sent `signal`, its page never loaded: those whose profile is in its own folder
+async function leftAfter(signal) {
+  const own = mkdtempSync(join(folder, "interrupted-"));
+  const chromes = () => spawnSync("pgrep", ["-f", `user-data-dir=${own}`], { encoding: "utf8" }).stdout.trim();
+  const within = async (ms, f) => {
+    for (const end = Date.now() + ms; Date.now() < end; await new Promise(r => setTimeout(r, 100)))
+      if (f()) return true;
+    return false;
+  };
+  const configFile = join(own, "config.json");
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  writeFileSync(configFile, JSON.stringify({ baseUrl, pages: ["/never-answered"], tabs: 1 }));
+  const child = spawn("node", ["tools/audit.mjs", configFile, join(own, "report.json")], {
+    stdio: "ignore",
+    env: { ...process.env, TMPDIR: own },
+  });
+  audits.add(child);
+  const over = new Promise(r => child.on("exit", r));
+  const opened = await within(20000, chromes);
+  child.kill(signal);
+  const status = await over;
+  audits.delete(child);
+  const stopped = await within(5000, () => !chromes());
+  // what a failing audit leaves, this test does not
+  if (!stopped) spawnSync("pkill", ["-f", `user-data-dir=${own}`]);
+  return { opened, status, stopped };
 }
 
 try {
@@ -171,6 +209,14 @@ try {
     "a page axe-core can't check stops the audit, without a report",
     unread.status === 1 && unread.report === false,
   );
+  for (const [signal, status] of Object.entries({ SIGINT: 130, SIGTERM: 143 })) {
+    const left = await leftAfter(signal);
+    check(
+      `an audit sent ${signal} leaves no Chrome`,
+      left.opened && left.stopped && left.status === status,
+      JSON.stringify(left),
+    );
+  }
 } catch (e) {
   failures++;
   console.error(`The tests of the audit stopped: ${e.stack}`);

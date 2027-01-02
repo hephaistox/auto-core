@@ -7,7 +7,7 @@
 //
 // Run it by `bb portfolio-check`, which builds the pages first. With --audit, tools/audit.mjs then measures the pages of
 // env/portfolio/audit.json, and a threshold not met is a failure. Needs Node 22+ and Chrome ($CHROME, or the usual places).
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -29,6 +29,21 @@ if (!chromePath) {
 const server = spawn("clojure", ["-M:portfolio", "0"], { stdio: ["ignore", "pipe", "inherit"], detached: true });
 const profile = mkdtempSync(join(tmpdir(), "browser-tests-"));
 let chrome;
+let audit;
+// Interrupted, a program of node is over without an "exit" event, and leaves what it started: it is told to exit instead
+for (const [signal, number] of Object.entries({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 }))
+  process.on(signal, () => process.exit(128 + number));
+function stop() {
+  chrome?.kill();
+  audit?.kill();
+  // the server and the JVM it started
+  try {
+    process.kill(-server.pid);
+  } catch {
+    /* already over */
+  }
+}
+process.on("exit", stop);
 let failures = 0;
 function check(what, ok, detail = "") {
   if (!ok) failures++;
@@ -458,24 +473,17 @@ try {
     const config = Object.assign(JSON.parse(readFileSync("env/portfolio/audit.json", "utf8")), { baseUrl });
     const configFile = join(profile, "audit.json");
     writeFileSync(configFile, JSON.stringify(config));
-    const { status } = spawnSync(
-      "node",
-      ["tools/audit.mjs", configFile, "target/audit-report.json", "--fail-on-threshold"],
-      { stdio: "inherit" },
-    );
+    audit = spawn("node", ["tools/audit.mjs", configFile, "target/audit-report.json", "--fail-on-threshold"], {
+      stdio: "inherit",
+    });
+    const status = await new Promise(r => audit.on("exit", r));
     check("accessibility and sobriety of the portfolio", status === 0);
   }
 } catch (e) {
   failures++;
   console.error("The browser tests stopped: " + e.stack);
 } finally {
-  chrome?.kill();
-  // the server and the JVM it started
-  try {
-    process.kill(-server.pid);
-  } catch {
-    /* already over */
-  }
+  stop();
   await sleep(300);
   rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 }
