@@ -238,7 +238,8 @@
                             :supplied? (some? proof)
                             :valid? (boolean fresh?)})
                  (if fresh?
-                   (handler request)
+                   ;; a proof spares the refusal, not the slow-down
+                   (handler (delayed request delay-ms sleep))
                    (do (swap! state limits/unhit rules src request)
                        (proof-required (challenge secret now lifetime-ms) difficulty))))
                proof? (handler (delayed request delay-cap sleep))

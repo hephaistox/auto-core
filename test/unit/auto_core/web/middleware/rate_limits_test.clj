@@ -116,8 +116,11 @@
           [_ c d] (re-find #"\"challenge\":\"([^\"]+)\",\"difficulty\":(\d+)" (:body r))]
       (is (= 428 (:status r)) "a client that can compute is asked a proof")
       (let [proof (solve c (parse-long d))]
+        (reset! slept [])
         (is (= 200 (:status (h (req "203.0.113.5" (assoc capable "x-proof" proof)))))
             "a right proof is served")
+        (is (and (= 1 (count @slept)) (< 0 (first @slept) limits/max-delay-ms))
+            "REQ-LIM-006: slowed down as any request past 80 %, less than without a proof")
         (is (= 428 (:status (h (req "203.0.113.5" (assoc capable "x-proof" proof))))) "not twice")))
     (testing "a wrong or forged proof is not accepted"
       (let [{:keys [h]} (harness [{:name :minute
