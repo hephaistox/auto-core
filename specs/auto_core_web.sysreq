@@ -852,6 +852,7 @@ requirements "Fréquentation" scoped-to Frequentation {
      point d'entrée, sans indexation par les moteurs."
     priority must
 
+  // avis : accord 2027-01-02 888c6f488252
   REQ-FRQ-017 "Vue présentée comme une page du site" : optional
     depends-on REQ-FRQ-011
     source "FEAT-008 ; box63#140"
@@ -1347,6 +1348,7 @@ requirements "Outils copiés dans les sites" scoped-to Outils {
      l'installation des outils de la chaîne, que les sites copient sans les modifier."
     priority must
 
+  // avis : accord 2027-01-02 610d96ac0ee8
   REQ-OUT-009 "Outils de la chaîne installés" : event-driven
     source "FEAT-012"
     source "tools/ci-tools.sh ; .github/tool-versions.env"
